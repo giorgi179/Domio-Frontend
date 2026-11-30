@@ -136,6 +136,31 @@ export interface AdminProductCreate {
   ownerId: string | null;
 }
 
+export interface AdminProductDto {
+  title: string;
+  description: string | null;
+  dealType: string;
+  propertyType: string;
+  condition: string | null;
+  status: ListingStatus | string;
+  price: number;
+  currency: string;
+  pledgeAmount: number | null;
+  deposit: number | null;
+  areaM2: number;
+  landAreaM2?: number | null;
+  rooms: number | null;
+  bedrooms: number | null;
+  bathrooms?: number | null;
+  floor: number | null;
+  totalFloors: number | null;
+  yearBuilt?: number | null;
+  city: string;
+  district: string;
+  address: string;
+  categoryId: string | null;
+}
+
 export interface AdminProductImage {
   id: string;
   url: string;

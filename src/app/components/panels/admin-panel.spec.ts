@@ -1,9 +1,41 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { provideRouter } from '@angular/router';
-import { of, throwError } from 'rxjs';
+import { Subject, of, throwError } from 'rxjs';
 import { AdminService } from '../../services/admin';
 import { AdminPanelComponent } from './admin-panel';
+
+function listingDetails(images: Array<{ id: string; url: string; sortOrder: number; isMain: boolean }>) {
+  return {
+    title: 'House in Vake',
+    description: 'Sunny home',
+    dealType: 'Sale',
+    propertyType: 'House',
+    condition: 'OldBuild',
+    status: 'Pending',
+    price: 120000,
+    currency: 'GEL',
+    pledgeAmount: null,
+    deposit: null,
+    areaM2: 120,
+    landAreaM2: 300,
+    rooms: 4,
+    bedrooms: 3,
+    bathrooms: 2,
+    floor: 1,
+    totalFloors: 2,
+    yearBuilt: 2018,
+    city: 'Tbilisi',
+    district: 'Vake',
+    address: 'Example street',
+    isPromoted: false,
+    promotedUntil: null,
+    expiresAt: null,
+    categoryId: 'category-id',
+    ownerId: null,
+    images
+  };
+}
 
 describe('AdminPanelComponent', () => {
   let fixture: ComponentFixture<AdminPanelComponent>;
@@ -14,6 +46,7 @@ describe('AdminPanelComponent', () => {
   let setProductStatus: ReturnType<typeof vi.fn>;
   let categories: ReturnType<typeof vi.fn>;
   let uploadProductImages: ReturnType<typeof vi.fn>;
+  let productDetails: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     users = vi.fn(() => of({ items: [], page: 1, pageSize: 20, totalCount: 0 }));
@@ -23,6 +56,7 @@ describe('AdminPanelComponent', () => {
     setProductStatus = vi.fn(() => of(null));
     categories = vi.fn(() => of([{ id: 'category-id', categoryName: 'House', productCount: 0 }]));
     uploadProductImages = vi.fn(() => of([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]));
+    productDetails = vi.fn(() => of(listingDetails([])));
     await TestBed.configureTestingModule({
       imports: [AdminPanelComponent],
       providers: [
@@ -44,7 +78,7 @@ describe('AdminPanelComponent', () => {
             setUserVerified: () => of(null),
             createAgentUser,
             createProduct,
-            product: () => of({ images: [] }),
+            product: productDetails,
             uploadProductImages,
             updateProduct: () => of(null),
             setProductStatus,
@@ -183,6 +217,28 @@ describe('AdminPanelComponent', () => {
     confirm.mockRestore();
   });
 
+  it('includes the pledge amount in the supported payload for a valid pledge listing', () => {
+    const component = fixture.componentInstance;
+    component.updateProductField('title', 'Pledged apartment');
+    component.updateProductField('city', 'Tbilisi');
+    component.updateProductField('district', 'Vake');
+    component.updateProductField('address', 'Example street');
+    component.updateProductField('categoryId', 'category-id');
+    component.updateProductNumber('price', '100000');
+    component.updateProductNumber('areaM2', '80');
+    component.updateProductField('dealType', 'Pledge');
+    component.updateProductNumber('pledgeAmount', '25000');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.saveProduct();
+
+    expect(createProduct).toHaveBeenCalledWith(expect.objectContaining({
+      dealType: 'Pledge',
+      pledgeAmount: 25000
+    }));
+    confirm.mockRestore();
+  });
+
   it('loads categories from the Admin API when the listing editor opens', () => {
     const component = fixture.componentInstance;
     component.selectSection('listings');
@@ -193,18 +249,166 @@ describe('AdminPanelComponent', () => {
     expect(component.categoryError()).toBe('');
   });
 
+  it('shows category loading and empty states without inventing options', () => {
+    const component = fixture.componentInstance;
+    const categoryResponse = new Subject<Array<{ id: string; categoryName: string; productCount: number }>>();
+    categories.mockReturnValue(categoryResponse);
+
+    component.selectSection('listings');
+    component.openNewProduct();
+    fixture.detectChanges();
+    expect(component.categoryLoading()).toBe(true);
+    expect(fixture.nativeElement.textContent).toContain(component.i18n.t('common.loading'));
+
+    categoryResponse.next([]);
+    categoryResponse.complete();
+    fixture.detectChanges();
+    expect(component.categories()).toEqual([]);
+    expect(fixture.nativeElement.textContent).toContain(component.i18n.t('admin.noCategories'));
+    expect(fixture.nativeElement.querySelector('.product-form app-custom-select button[disabled]')).not.toBeNull();
+  });
+
+  it('renders every relevant create field, branded selects, and an image picker in the workflow', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    component.selectSection('listings');
+    component.openNewProduct();
+    fixture.detectChanges();
+
+    const form = fixture.nativeElement.querySelector('.product-form') as HTMLFormElement;
+    const selectNames = Array.from(form.querySelectorAll('app-custom-select button'))
+      .map(select => select.getAttribute('name'));
+    expect(form.querySelectorAll('select')).toHaveLength(0);
+    expect(selectNames).toEqual(expect.arrayContaining([
+      'dealType', 'propertyType', 'condition', 'status', 'currency', 'category'
+    ]));
+    expect(form.querySelector('input[name="title"]')).not.toBeNull();
+    expect(form.querySelector('textarea')).not.toBeNull();
+    const fieldLabels = [
+      component.i18n.t('admin.price'),
+      component.i18n.t('admin.area'),
+      component.i18n.t('admin.rooms'),
+      component.i18n.t('admin.bedrooms'),
+      component.i18n.t('admin.bathrooms'),
+      component.i18n.t('admin.floor'),
+      component.i18n.t('admin.totalFloors'),
+      component.i18n.t('admin.yearBuilt'),
+      component.i18n.t('admin.city'),
+      component.i18n.t('admin.district'),
+      component.i18n.t('admin.address')
+    ];
+    for (const label of fieldLabels) {
+      expect(form.textContent).toContain(label);
+    }
+    component.updateProductField('propertyType', 'House');
+    component.updateProductField('dealType', 'Pledge');
+    fixture.detectChanges();
+    expect(form.textContent).toContain(component.i18n.t('admin.landArea'));
+    expect(form.querySelector('input[name="pledgeAmount"]')).not.toBeNull();
+    component.updateProductField('dealType', 'Rent');
+    fixture.detectChanges();
+    expect(form.textContent).toContain(component.i18n.t('admin.deposit'));
+    const imageInput = form.querySelector('input[type="file"]') as HTMLInputElement;
+    expect(imageInput.multiple).toBe(true);
+    expect(imageInput.accept).toContain('image/jpeg');
+    expect(form.textContent).toContain('Listing images');
+  });
+
   it('surfaces an API-backed category load error without inventing fallback categories', () => {
     categories.mockImplementation(() => throwError(() => new Error('unauthorized')));
     const component = fixture.componentInstance;
     component.i18n.setLanguage('en');
 
-    component.selectSection('categories');
+    component.selectSection('listings');
+    component.openNewProduct();
     fixture.detectChanges();
 
     expect(component.categories()).toEqual([]);
     expect(component.categoryError()).toContain('Categories could not be loaded');
     expect(fixture.nativeElement.textContent).toContain('Categories could not be loaded');
     expect(fixture.nativeElement.textContent).toContain('Retry');
+  });
+
+  it('sends exactly the supported property DTO fields when creating a listing', () => {
+    const component = fixture.componentInstance;
+    component.productForm.update(form => ({
+      ...form,
+      title: 'Family home in Vake',
+      description: 'Sunny renovated home',
+      dealType: 'Rent',
+      propertyType: 'House',
+      condition: 'OldBuild',
+      status: 'Pending',
+      price: 2500,
+      currency: 'USD',
+      pledgeAmount: null,
+      deposit: 500,
+      areaM2: 160,
+      landAreaM2: 400,
+      rooms: 5,
+      bedrooms: 3,
+      bathrooms: 2,
+      floor: 2,
+      totalFloors: 2,
+      yearBuilt: 2018,
+      city: 'Tbilisi',
+      district: 'Vake',
+      address: '12 Example Street',
+      categoryId: 'category-id'
+    }));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.saveProduct();
+
+    expect(createProduct).toHaveBeenCalledWith({
+      title: 'Family home in Vake',
+      description: 'Sunny renovated home',
+      dealType: 'Rent',
+      propertyType: 'House',
+      condition: 'OldBuild',
+      status: 'Pending',
+      price: 2500,
+      currency: 'USD',
+      pledgeAmount: null,
+      deposit: 500,
+      areaM2: 160,
+      landAreaM2: 400,
+      rooms: 5,
+      bedrooms: 3,
+      bathrooms: 2,
+      floor: 2,
+      totalFloors: 2,
+      yearBuilt: 2018,
+      city: 'Tbilisi',
+      district: 'Vake',
+      address: '12 Example Street',
+      categoryId: 'category-id'
+    });
+    const payload = createProduct.mock.calls[0][0] as Record<string, unknown>;
+    expect(payload).not.toHaveProperty('ownerId');
+    expect(payload).not.toHaveProperty('isPromoted');
+    expect(payload).not.toHaveProperty('expiresAt');
+    confirm.mockRestore();
+  });
+
+  it('shows property-specific fields and removes values when they become irrelevant', () => {
+    const component = fixture.componentInstance;
+    component.selectSection('listings');
+    component.openNewProduct();
+    component.productForm.update(form => ({ ...form, landAreaM2: 250, rooms: 4, bedrooms: 2, bathrooms: 1 }));
+    component.updateProductField('propertyType', 'Land');
+    fixture.detectChanges();
+
+    expect(component.showBuildingFields()).toBe(false);
+    expect(component.showLandAreaField()).toBe(true);
+    expect(component.productForm().rooms).toBeNull();
+    expect(component.productForm().bedrooms).toBeNull();
+    expect(fixture.nativeElement.querySelector('.product-form input[type="number"][min="0"][max="100"]')).toBeNull();
+
+    component.updateProductField('dealType', 'Pledge');
+    fixture.detectChanges();
+    expect(component.showDepositField()).toBe(false);
+    expect(fixture.nativeElement.querySelector('.product-form input[name="pledgeAmount"]')).not.toBeNull();
   });
 
   it('creates the listing first and persists selected images through the image API', () => {
@@ -218,6 +422,8 @@ describe('AdminPanelComponent', () => {
     component.updateProductNumber('price', '120000');
     component.updateProductNumber('areaM2', '120');
     const image = new File(['image'], 'house.jpg', { type: 'image/jpeg' });
+    const savedImage = { id: 'image-id', url: 'https://images.example/house.jpg', sortOrder: 0, isMain: true };
+    productDetails.mockReturnValue(of(listingDetails([savedImage])));
     component.imageFiles.set([image]);
     const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
 
@@ -230,6 +436,9 @@ describe('AdminPanelComponent', () => {
       areaM2: 120
     }));
     expect(uploadProductImages).toHaveBeenCalledWith('product-id', [image]);
+    expect(productDetails).toHaveBeenCalledWith('product-id');
+    expect(component.productImages()).toEqual([savedImage]);
+    expect(component.showProductEditor()).toBe(true);
     expect(component.productSuccess()).toContain('Listing and images were saved');
     expect(component.imageFiles()).toEqual([]);
     confirm.mockRestore();
@@ -259,7 +468,56 @@ describe('AdminPanelComponent', () => {
     expect(component.imageFiles()).toEqual([image]);
     expect(component.imagePreviews()).toHaveLength(1);
     expect(component.showProductEditor()).toBe(true);
+    expect(component.productSuccess()).toBe('');
+    expect(component.pendingImageUploadForCreatedListing()).toBe(true);
     expect(component.error()).toBe(component.i18n.t('admin.errors.listingCreatedImageUpload'));
+
+    component.closeProductEditor();
+    expect(component.showProductEditor()).toBe(true);
+
+    const savedImage = { id: 'image-id', url: 'https://images.example/house.jpg', sortOrder: 0, isMain: true };
+    uploadProductImages.mockReturnValue(of([savedImage]));
+    productDetails.mockReturnValue(of(listingDetails([savedImage])));
+    component.uploadImages();
+    expect(component.imageFiles()).toEqual([]);
+    expect(component.pendingImageUploadForCreatedListing()).toBe(false);
+    expect(component.productImages()).toEqual([savedImage]);
+    expect(component.productSuccess()).toContain('Listing and images were saved');
+    confirm.mockRestore();
+  });
+
+  it('does not report photo success until persisted images reload from the product endpoint', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    component.selectSection('listings');
+    component.openNewProduct();
+    component.updateProductField('title', 'House in Vake');
+    component.updateProductField('city', 'Tbilisi');
+    component.updateProductField('district', 'Vake');
+    component.updateProductField('address', 'Test street 1');
+    component.updateProductField('categoryId', 'category-id');
+    component.updateProductNumber('price', '120000');
+    component.updateProductNumber('areaM2', '120');
+    component.imageFiles.set([new File(['image'], 'house.jpg', { type: 'image/jpeg' })]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.saveProduct();
+
+    expect(component.productSuccess()).toBe('');
+    expect(component.pendingImageRefreshForCreatedListing()).toBe(true);
+    expect(component.imageFiles()).toHaveLength(1);
+    expect(component.error()).toContain('could not be reloaded from the server');
+    expect(uploadProductImages).toHaveBeenCalledTimes(1);
+
+    const savedImage = { id: 'image-id', url: 'https://images.example/house.jpg', sortOrder: 0, isMain: true };
+    productDetails.mockReturnValue(of(listingDetails([savedImage])));
+    component.refreshCreatedListingImages();
+
+    expect(uploadProductImages).toHaveBeenCalledTimes(1);
+    expect(component.pendingImageRefreshForCreatedListing()).toBe(false);
+    expect(component.imageFiles()).toEqual([]);
+    expect(component.productImages()).toEqual([savedImage]);
+    expect(component.productSuccess()).toContain('Listing and images were saved');
     confirm.mockRestore();
   });
 

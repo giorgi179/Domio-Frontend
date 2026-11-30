@@ -371,6 +371,11 @@ const translations = {
   , 'admin.editListing': { ka: 'განცხადების რედაქტირება', en: 'EDIT LISTING', ru: 'ИЗМЕНИТЬ ОБЪЯВЛЕНИЕ' }
   , 'admin.newListing': { ka: 'ახალი განცხადება', en: 'NEW LISTING', ru: 'НОВОЕ ОБЪЯВЛЕНИЕ' }
   , 'admin.listingDetails': { ka: 'განცხადების დეტალები', en: 'Listing details', ru: 'Данные объявления' }
+  , 'admin.listingBasicsHint': { ka: 'სათაური, გარიგება, ფასი და ქონების ტიპი', en: 'Title, deal, price, and property type', ru: 'Заголовок, сделка, цена и тип недвижимости' }
+  , 'admin.propertyDetailsSection': { ka: 'ქონების მახასიათებლები', en: 'Property details', ru: 'Характеристики недвижимости' }
+  , 'admin.propertyDetailsHint': { ka: 'ველი იცვლება ქონების ტიპის მიხედვით', en: 'Fields adapt to the selected property type', ru: 'Поля зависят от типа недвижимости' }
+  , 'admin.locationSection': { ka: 'მდებარეობა', en: 'Location', ru: 'Местоположение' }
+  , 'admin.locationHint': { ka: 'ქალაქი, უბანი, მისამართი და კატეგორია', en: 'City, district, address, and category', ru: 'Город, район, адрес и категория' }
   , 'admin.createListing': { ka: 'განცხადების შექმნა', en: 'Create listing', ru: 'Создать объявление' }
   , 'admin.title': { ka: 'სათაური', en: 'Title', ru: 'Заголовок' }
   , 'admin.description': { ka: 'აღწერა', en: 'Description', ru: 'Описание' }
@@ -413,6 +418,8 @@ const translations = {
   , 'admin.imageUploadHint': { ka: 'ფოტოები ბაზაში შეინახება განცხადების შექმნის შემდეგ', en: 'Images are saved to the listing in the database after creation', ru: 'Фото сохраняются в базе данных после создания объявления' }
   , 'admin.imagePreview': { ka: 'არჩეული ფოტოს გადახედვა', en: 'Selected image preview', ru: 'Предпросмотр выбранного фото' }
   , 'admin.errors.listingCreatedImageUpload': { ka: 'განცხადება შეიქმნა, მაგრამ ფოტოები ვერ აიტვირთა. ფორმა დარჩა გასახსნელი, ატვირთვა ხელახლა სცადეთ.', en: 'The listing was created, but its images were not uploaded. The editor remains open so you can retry.', ru: 'Объявление создано, но фото не загружены. Форма осталась открытой — повторите загрузку.' }
+  , 'admin.errors.listingCreatedImageRefresh': { ka: 'ფოტოების ატვირთვა დასრულდა, მაგრამ სერვერიდან განახლებული სიის წაკითხვა ვერ მოხერხდა. ატვირთვა ხელახლა არ დაიწყოთ — სცადეთ ფოტოების ხელახლა ჩატვირთვა.', en: 'Image upload completed, but the saved images could not be reloaded from the server. Do not upload again; retry loading the images.', ru: 'Загрузка фото завершена, но обновлённый список не удалось получить с сервера. Не загружайте фото повторно — попробуйте обновить список.' }
+  , 'admin.errors.listingCreatedMissingImageId': { ka: 'განცხადება შეიქმნა, მაგრამ სერვერმა მისი ID არ დააბრუნა, ამიტომ ფოტოები ვერ აიტვირთა. ფოტოები შენარჩუნებულია; განაახლეთ სია და სცადეთ განცხადების რედაქტირება.', en: 'The listing was created, but the server returned no listing ID, so images could not be uploaded. Your selected files are preserved; refresh the list and retry from the listing editor.', ru: 'Объявление создано, но сервер не вернул его ID, поэтому фото не загружены. Выбранные файлы сохранены; обновите список и повторите загрузку из редактора.' }
   , 'admin.success.listingCreated': { ka: 'განცხადება წარმატებით შეიქმნა ბაზაში.', en: 'Listing was created successfully in the database.', ru: 'Объявление успешно создано в базе данных.' }
   , 'admin.success.listingAndImagesCreated': { ka: 'განცხადება და ფოტოები წარმატებით შეინახა ბაზაში.', en: 'Listing and images were saved successfully in the database.', ru: 'Объявление и фотографии успешно сохранены в базе данных.' }
   , 'admin.success.listingUpdated': { ka: 'განცხადების მონაცემები წარმატებით განახლდა.', en: 'Listing details were updated successfully.', ru: 'Данные объявления успешно обновлены.' }

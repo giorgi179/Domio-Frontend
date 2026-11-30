@@ -63,6 +63,74 @@ describe('AdminService', () => {
     request.flush([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]);
   });
 
+  it('creates listings with only the AdminProductDto properties', () => {
+    const payload = {
+      title: 'House in Vake',
+      description: 'Renovated house',
+      dealType: 'Sale',
+      propertyType: 'House',
+      condition: 'OldBuild',
+      status: 'Pending',
+      price: 250000,
+      currency: 'GEL',
+      pledgeAmount: null,
+      deposit: null,
+      areaM2: 140,
+      landAreaM2: 300,
+      rooms: 4,
+      bedrooms: 3,
+      bathrooms: 2,
+      floor: 1,
+      totalFloors: 2,
+      yearBuilt: 2015,
+      city: 'Tbilisi',
+      district: 'Vake',
+      address: 'Example street',
+      categoryId: 'category-id'
+    };
+    service.createProduct(payload).subscribe(id => expect(id).toBe('listing-id'));
+
+    const request = http.expectOne(`${environment.apiUrl}/admin/products`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toEqual(payload);
+    request.flush('listing-id');
+  });
+
+  it('reloads a listing and its persisted images from the Admin product endpoint', () => {
+    const listing = {
+      title: 'House in Vake',
+      description: null,
+      dealType: 'Sale',
+      propertyType: 'House',
+      condition: null,
+      status: 'Pending',
+      price: 250000,
+      currency: 'GEL',
+      pledgeAmount: null,
+      deposit: null,
+      areaM2: 140,
+      rooms: 4,
+      bedrooms: 3,
+      bathrooms: 2,
+      floor: 1,
+      totalFloors: 2,
+      city: 'Tbilisi',
+      district: 'Vake',
+      address: 'Example street',
+      isPromoted: false,
+      promotedUntil: null,
+      expiresAt: null,
+      categoryId: 'category-id',
+      ownerId: null,
+      images: [{ id: 'image-id', url: 'https://images.example/house.jpg', sortOrder: 0, isMain: true }]
+    };
+    service.product('listing-id').subscribe(details => expect(details.images).toEqual(listing.images));
+
+    const request = http.expectOne(`${environment.apiUrl}/admin/products/listing-id`);
+    expect(request.request.method).toBe('GET');
+    request.flush(listing);
+  });
+
   it('loads archived listings and changes their status without deleting the product', () => {
     service.products('', 'villa', 2, 20, true).subscribe();
     const request = http.expectOne(request =>

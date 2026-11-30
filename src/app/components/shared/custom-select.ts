@@ -8,11 +8,6 @@ export interface CustomSelectOption {
 @Component({
   selector: 'app-custom-select',
   standalone: true,
-  host: {
-    '[attr.name]': 'name',
-    '[attr.aria-invalid]': 'invalid',
-    '[attr.tabindex]': '0'
-  },
   template: `
     <div class="custom-select" [class.is-open]="open()" [class.is-disabled]="disabled">
       <button
@@ -26,6 +21,7 @@ export interface CustomSelectOption {
         [attr.aria-expanded]="open()"
         [attr.aria-controls]="listId"
         [attr.aria-disabled]="disabled"
+        [attr.aria-activedescendant]="open() && activeIndex() >= 0 ? optionId(activeIndex()) : null"
         [disabled]="disabled"
         (click)="toggle()"
         (keydown)="onTriggerKeydown($event)"
@@ -44,10 +40,10 @@ export interface CustomSelectOption {
           [attr.aria-label]="ariaLabel"
         >
           @for (option of options; track option.value; let index = $index) {
-            <button
-              type="button"
+            <div
               class="custom-select-option"
               role="option"
+              tabindex="-1"
               [attr.id]="optionId(index)"
               [attr.aria-selected]="option.value === value"
               [class.is-active]="index === activeIndex()"
@@ -61,7 +57,7 @@ export interface CustomSelectOption {
                   <path d="m4.5 10 3.6 3.6 7.4-7.4" />
                 </svg>
               }
-            </button>
+            </div>
           }
         </div>
       }
@@ -178,6 +174,7 @@ export class CustomSelectComponent {
   }
 
   selectOption(option: CustomSelectOption): void {
+    if (this.disabled) return;
     this.value = option.value;
     this.valueChange.emit(option.value);
     this.close();
@@ -193,16 +190,36 @@ export class CustomSelectComponent {
       this.close();
       return;
     }
-    if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
-      event.preventDefault();
-      if (!this.open()) this.open.set(true);
-      const direction = event.key === 'ArrowDown' ? 1 : -1;
-      const next = this.activeIndex() + direction;
-      this.activeIndex.set(Math.min(this.options.length - 1, Math.max(0, next)));
+    if (event.key === 'Tab') {
+      this.close();
       return;
     }
-    if ((event.key === 'Enter' || event.key === ' ') && this.open()) {
+    if (event.key === 'ArrowDown' || event.key === 'ArrowUp' || event.key === 'Home' || event.key === 'End') {
       event.preventDefault();
+      if (!this.options.length) return;
+      const wasOpen = this.open();
+      if (!wasOpen) {
+        this.open.set(true);
+      }
+      if (event.key === 'Home') {
+        this.activeIndex.set(0);
+      } else if (event.key === 'End') {
+        this.activeIndex.set(this.options.length - 1);
+      } else if (!wasOpen) {
+        this.activeIndex.set(Math.max(0, this.options.findIndex(option => option.value === this.value)));
+      } else {
+        const direction = event.key === 'ArrowDown' ? 1 : -1;
+        const next = this.activeIndex() + direction;
+        this.activeIndex.set((next + this.options.length) % this.options.length);
+      }
+      return;
+    }
+    if (event.key === 'Enter' || event.key === ' ') {
+      event.preventDefault();
+      if (!this.open()) {
+        this.toggle();
+        return;
+      }
       const index = this.activeIndex();
       if (index >= 0 && this.options[index]) this.selectOption(this.options[index]);
     }

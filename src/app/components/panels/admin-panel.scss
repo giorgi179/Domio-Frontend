@@ -67,17 +67,6 @@
 .admin-form .wide { grid-column:span 2; }
 .manage-categories-link { justify-self:start;min-height:34px;padding:0 10px;color:#34794a;background:#edf5ec;border:1px solid #dce9dc;border-radius:8px;font-size:.68rem;font-weight:800; }
 .admin-form input[aria-invalid='true'],.admin-form select[aria-invalid='true'],.admin-form textarea[aria-invalid='true'] { border-color:#b3402f;background:#fff8f6;box-shadow:0 0 0 1px rgba(179,64,47,.12); }
-.admin-image-step { margin-top:16px;padding:16px;background:#f8faf8;border:1px solid #dde7df;border-radius:13px; }
-.admin-image-step .card-heading { align-items:center;min-height:44px;border-bottom:1px solid #edf2ee; }
-.admin-image-step .card-heading h3 { margin:4px 0 0;font-size:.95rem; }
-.admin-image-step .card-heading small { color:#718176; }
-.admin-image-drop { display:grid;min-height:150px;place-items:center;align-content:center;gap:6px;margin-top:12px;padding:16px;color:#34794a;background:#fff;border:1.5px dashed #a9c9a9;border-radius:12px;text-align:center;cursor:pointer; }
-.admin-image-drop input { position:absolute;width:1px;height:1px;opacity:0; }
-.admin-image-drop strong { font-size:.82rem; }
-.admin-image-drop small { color:#718176;font-size:.68rem; }
-.admin-preview-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px; }
-.admin-preview-grid img { width:100%;height:120px;object-fit:cover;border:1px solid #dde7df;border-radius:9px; }
-.admin-image-clear { width:100%;min-height:40px;margin-top:10px;color:#9a4c40!important;background:#fff0ed!important;border:1px solid #f1d2cb!important; }
 .vip-duration { align-items:center; }
 .vip-duration label { flex:0 0 150px!important; }
 .vip-duration input { width:100%; }
@@ -94,6 +83,23 @@
 .product-form .check-field { display:flex;align-items:center;gap:8px;min-height:38px; }
 .product-form .check-field input { width:auto;min-height:0; }
 .product-form button { min-height:38px;padding:0 12px;color:#fff;background:#34794a;border:0;border-radius:8px;font-size:.72rem;font-weight:800; }
+.product-form .wide,.admin-image-step.wide { grid-column:1/-1; }
+.form-section-heading { display:flex;align-items:center;gap:10px;padding-top:4px;color:#17362a; }
+.form-section-heading>span { width:28px;height:28px;display:grid;place-items:center;flex:none;color:#34794a;background:#eaf4e9;border-radius:50%;font-weight:900; }
+.form-section-heading strong,.form-section-heading small { display:block; }
+.form-section-heading small { color:#718176;font-size:.64rem; }
+.admin-image-step { margin-top:2px;padding:14px;background:#f8fbf8;border:1px solid #dce8dd;border-radius:12px; }
+.admin-image-step .card-heading { align-items:center;min-height:42px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #edf2ee; }
+.admin-image-step .card-heading h3 { margin:0;font-size:.85rem; }
+.admin-image-step .card-heading>small { color:#718176;text-align:right;font-size:.64rem; }
+.admin-image-drop { position:relative;display:grid;min-height:140px;place-items:center;align-content:center;gap:6px;margin-top:12px;padding:16px;color:#34794a;background:#fff;border:1.5px dashed #91bd91;border-radius:12px;text-align:center;cursor:pointer; }
+.admin-image-drop:hover,.admin-image-drop:focus-within { background:#f6fbf5;border-color:#34794a; }
+.admin-image-drop input { position:absolute;inset:0;width:100%;height:100%;min-height:0;padding:0;opacity:0;cursor:pointer; }
+.admin-preview-grid { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px; }
+.admin-preview-grid img { width:100%;height:120px;object-fit:cover;border:1px solid #dde7df;border-radius:9px; }
+.admin-preview-grid article { min-width:0;padding:6px;background:#fff;border:1px solid #e1ebe2;border-radius:9px; }
+.admin-preview-grid article span,.admin-preview-grid article small { display:block;overflow:hidden;color:#718176;font-size:.64rem;text-overflow:ellipsis;white-space:nowrap; }
+.product-form .admin-image-clear { width:100%;min-height:38px;margin-top:10px;color:#9a4c40;background:#fff0ed;border:1px solid #f1d2cb; }
 .image-manager { margin-top:18px;padding-top:14px;border-top:1px solid #dde7df; }
 .image-manager h3 { margin:0 0 12px;font-size:.86rem; }
 .image-list { display:flex;flex-wrap:wrap;gap:10px; }

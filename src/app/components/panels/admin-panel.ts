@@ -4,10 +4,11 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, debounceTime, distinctUntilChanged, finalize, forkJoin, switchMap, tap, timer } from 'rxjs';
-import { AdminDashboard, AdminUser, AdminProduct, AdminCategory, AdminProductCreate, AdminProductDetails, AdminProductImage, PagedResult, VipLevel, AdminUserProfileInput } from '../../models/admin';
+import { AdminDashboard, AdminUser, AdminProduct, AdminCategory, AdminProductCreate, AdminProductDetails, AdminProductDto, AdminProductImage, PagedResult, VipLevel, AdminUserProfileInput } from '../../models/admin';
 import { AdminService } from '../../services/admin';
 import { LocalizationService, TranslationKey } from '../../services/localization';
 import { LISTING_CONDITIONS, LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES } from '../../models/listing-options';
+import { CustomSelectComponent, CustomSelectOption } from '../shared/custom-select';
 
 type AdminSection = 'overview' | 'users' | 'listings' | 'categories' | 'vip';
 const PAGE_SIZE = 20;
@@ -63,7 +64,7 @@ interface SearchQuery {
 @Component({
   selector: 'app-admin-panel',
   standalone: true,
-  imports: [RouterLink, DatePipe, DecimalPipe],
+  imports: [RouterLink, DatePipe, DecimalPipe, CustomSelectComponent],
   templateUrl: './admin-panel.html',
   styleUrl: './admin-panel.scss'
 })
@@ -94,6 +95,8 @@ export class AdminPanelComponent implements OnInit {
   readonly productEditorLoading = signal(false);
   readonly productSaving = signal(false);
   readonly productEditingId = signal<string | null>(null);
+  readonly pendingImageUploadForCreatedListing = signal(false);
+  readonly pendingImageRefreshForCreatedListing = signal(false);
   readonly productImages = signal<AdminProductImage[]>([]);
   readonly imagePreviews = signal<string[]>([]);
   readonly categoryLoading = signal(false);
@@ -123,7 +126,55 @@ export class AdminPanelComponent implements OnInit {
   readonly propertyTypes = LISTING_PROPERTY_TYPES;
   readonly dealTypes = LISTING_DEAL_TYPES;
   readonly conditions = LISTING_CONDITIONS;
+  readonly statuses = ['Draft', 'Pending', 'Active', 'Reserved', 'Sold', 'Rented', 'Expired', 'Rejected', 'Archived'];
+  readonly currencyOptions: CustomSelectOption[] = [
+    { value: 'GEL', label: 'GEL' },
+    { value: 'USD', label: 'USD' },
+    { value: 'EUR', label: 'EUR' }
+  ];
+  readonly dealOptions = () => this.dealTypes.map(type => ({
+    value: type,
+    label: this.i18n.dealTypeName(type)
+  }));
+  readonly propertyOptions = () => this.propertyTypes.map(type => ({
+    value: type,
+    label: this.i18n.propertyTypeName(type)
+  }));
+  readonly conditionOptions = () => [
+    { value: '', label: this.i18n.t('common.notSpecified') },
+    ...this.conditions.map(condition => ({
+      value: condition,
+      label: this.i18n.conditionName(condition)
+    }))
+  ];
+  readonly statusOptions = () => this.statuses.map(status => ({
+    value: status,
+    label: this.i18n.listingStatusName(status)
+  }));
+  readonly categoryOptions = () => [
+    { value: '', label: this.i18n.t('admin.selectCategory') },
+    ...this.categories().map(category => ({
+      value: category.id,
+      label: this.i18n.propertyTypeName(category.categoryName)
+    }))
+  ];
   readonly currentYearPlusFive = new Date().getUTCFullYear() + 5;
+
+  showLandAreaField(): boolean {
+    return ['Land', 'House', 'Cottage', 'Commercial', 'Warehouse', 'Hotel'].includes(this.productForm().propertyType);
+  }
+
+  showBuildingFields(): boolean {
+    return this.productForm().propertyType !== 'Land';
+  }
+
+  showBedroomFields(): boolean {
+    return ['Apartment', 'House', 'Cottage', 'Hotel'].includes(this.productForm().propertyType);
+  }
+
+  showDepositField(): boolean {
+    return ['Rent', 'DailyRent', 'RoomRent', 'Lease', 'RentToOwn'].includes(this.productForm().dealType);
+  }
 
   constructor() {
     this.pageRequests.pipe(
@@ -444,6 +495,8 @@ export class AdminPanelComponent implements OnInit {
 
   openNewProduct(): void {
     this.productEditingId.set(null);
+    this.pendingImageUploadForCreatedListing.set(false);
+    this.pendingImageRefreshForCreatedListing.set(false);
     this.productImages.set([]);
     this.imageFiles.set([]);
     this.imagePreviews.set([]);
@@ -458,6 +511,8 @@ export class AdminPanelComponent implements OnInit {
 
   editProduct(product: AdminProduct): void {
     this.productEditingId.set(product.id);
+    this.pendingImageUploadForCreatedListing.set(false);
+    this.pendingImageRefreshForCreatedListing.set(false);
     this.showProductEditor.set(true);
     this.productEditorLoading.set(true);
     this.productImages.set([]);
@@ -480,7 +535,7 @@ export class AdminPanelComponent implements OnInit {
   }
 
   closeProductEditor(): void {
-    if (this.productSaving()) return;
+    if (this.productSaving() || this.pendingImageUploadForCreatedListing() || this.pendingImageRefreshForCreatedListing()) return;
     this.showProductEditor.set(false);
     this.imageFiles.set([]);
     this.imagePreviews.set([]);
@@ -495,8 +550,32 @@ export class AdminPanelComponent implements OnInit {
       switch (field) {
         case 'title': return { ...form, title: value };
         case 'description': return { ...form, description: value || null };
-        case 'dealType': return { ...form, dealType: value };
-        case 'propertyType': return { ...form, propertyType: value };
+        case 'dealType': return {
+          ...form,
+          dealType: value,
+          ...(value === 'Pledge' ? {} : { pledgeAmount: null }),
+          ...(['Rent', 'DailyRent', 'RoomRent', 'Lease', 'RentToOwn'].includes(value) ? {} : { deposit: null })
+        };
+        case 'propertyType': return {
+          ...form,
+          propertyType: value,
+          ...(value === 'Land' ? {
+            condition: null,
+            rooms: null,
+            bedrooms: null,
+            bathrooms: null,
+            floor: null,
+            totalFloors: null,
+            yearBuilt: null
+          } : {}),
+          ...(['Apartment', 'House', 'Cottage', 'Hotel'].includes(value) ? {} : {
+            bedrooms: null,
+            bathrooms: null
+          }),
+          ...(['Land', 'House', 'Cottage', 'Commercial', 'Warehouse', 'Hotel'].includes(value)
+            ? {}
+            : { landAreaM2: null })
+        };
         case 'condition': return { ...form, condition: value || null };
         case 'status': return { ...form, status: value };
         case 'currency': return { ...form, currency: value };
@@ -586,12 +665,16 @@ export class AdminPanelComponent implements OnInit {
     ))) return;
     this.productSaving.set(true);
     this.error.set('');
+    this.productSuccess.set('');
     this.productFieldErrors.set({});
     const id = this.productEditingId();
-    const request = id ? this.admin.updateProduct(id, dto) : this.admin.createProduct(dto);
-    request.pipe(finalize(() => this.productSaving.set(false))).subscribe({
+    const request = id
+      ? this.admin.updateProduct(id, dto)
+      : this.admin.createProduct(this.toProductDto(dto));
+    request.subscribe({
       next: result => {
         if (id) {
+          this.productSaving.set(false);
           this.showProductEditor.set(false);
           this.imageFiles.set([]);
           this.imagePreviews.set([]);
@@ -602,40 +685,107 @@ export class AdminPanelComponent implements OnInit {
 
         const createdId = typeof result === 'string' ? result : '';
         const files = this.imageFiles();
+        if (files.length && !createdId) {
+          this.productSaving.set(false);
+          this.error.set(this.i18n.t('admin.errors.listingCreatedMissingImageId'));
+          this.loadProducts(1);
+          return;
+        }
         if (createdId && files.length) {
-          this.productSaving.set(true);
-          this.admin.uploadProductImages(createdId, files)
-            .pipe(finalize(() => this.productSaving.set(false)))
-            .subscribe({
-              next: () => {
-                this.showProductEditor.set(false);
-                this.imageFiles.set([]);
-                this.imagePreviews.set([]);
-                this.productSuccess.set(this.i18n.t('admin.success.listingAndImagesCreated'));
-                this.loadProducts(1);
-              },
-              error: () => {
-                this.productEditingId.set(createdId);
-                this.admin.product(createdId).subscribe({
-                  next: details => this.productImages.set(details.images ?? []),
-                  error: () => this.productImages.set([])
-                });
-                this.productSuccess.set(this.i18n.t('admin.success.listingCreated'));
-                this.loadProducts(1);
-                this.error.set(this.i18n.t('admin.errors.listingCreatedImageUpload'));
-              }
-            });
+          this.uploadCreatedListingImages(createdId, files);
           return;
         }
 
+        this.productSaving.set(false);
         this.showProductEditor.set(false);
         this.imageFiles.set([]);
         this.imagePreviews.set([]);
         this.productSuccess.set(this.i18n.t('admin.success.listingCreated'));
         this.loadProducts(1);
       },
-      error: error => this.handleProductSaveError(error)
+      error: error => {
+        this.productSaving.set(false);
+        this.handleProductSaveError(error);
+      }
     });
+  }
+
+  private uploadCreatedListingImages(id: string, files: File[]): void {
+    this.productEditingId.set(id);
+    this.showProductEditor.set(true);
+    this.admin.uploadProductImages(id, files).subscribe({
+      next: () => {
+        this.pendingImageRefreshForCreatedListing.set(true);
+        this.refreshCreatedListingDetails(id, files.length);
+      },
+      error: () => {
+        this.productSaving.set(false);
+        this.pendingImageUploadForCreatedListing.set(true);
+        this.productSuccess.set('');
+        this.loadProducts(1);
+        this.error.set(this.i18n.t('admin.errors.listingCreatedImageUpload'));
+      }
+    });
+  }
+
+  refreshCreatedListingImages(): void {
+    const id = this.productEditingId();
+    if (!id || !this.pendingImageRefreshForCreatedListing() || this.productSaving()) return;
+    this.productSaving.set(true);
+    this.error.set('');
+    this.refreshCreatedListingDetails(id, this.imageFiles().length);
+  }
+
+  private refreshCreatedListingDetails(id: string, expectedImageCount: number): void {
+    this.admin.product(id)
+      .pipe(finalize(() => this.productSaving.set(false)))
+      .subscribe({
+        next: details => {
+          const images = details.images ?? [];
+          this.productImages.set(images);
+          if (images.length < expectedImageCount) {
+            this.error.set(this.i18n.t('admin.errors.listingCreatedImageRefresh'));
+            return;
+          }
+
+          this.productForm.set(this.toEditorForm(details));
+          this.pendingImageUploadForCreatedListing.set(false);
+          this.pendingImageRefreshForCreatedListing.set(false);
+          this.imageFiles.set([]);
+          this.imagePreviews.set([]);
+          this.error.set('');
+          this.productSuccess.set(this.i18n.t('admin.success.listingAndImagesCreated'));
+          this.loadProducts(1);
+        },
+        error: () => this.error.set(this.i18n.t('admin.errors.listingCreatedImageRefresh'))
+      });
+  }
+
+  private toProductDto(form: AdminProductCreate): AdminProductDto {
+    return {
+      title: form.title.trim(),
+      description: form.description?.trim() || null,
+      dealType: form.dealType,
+      propertyType: form.propertyType,
+      condition: form.condition,
+      status: form.status,
+      price: form.price,
+      currency: form.currency,
+      pledgeAmount: form.pledgeAmount,
+      deposit: form.deposit,
+      areaM2: form.areaM2,
+      landAreaM2: form.landAreaM2 ?? null,
+      rooms: form.rooms,
+      bedrooms: form.bedrooms,
+      bathrooms: form.bathrooms ?? null,
+      floor: form.floor,
+      totalFloors: form.totalFloors,
+      yearBuilt: form.yearBuilt ?? null,
+      city: form.city.trim(),
+      district: form.district.trim(),
+      address: form.address.trim(),
+      categoryId: form.categoryId
+    };
   }
 
   productFieldMessages(field: string): string[] {
@@ -653,6 +803,7 @@ export class AdminPanelComponent implements OnInit {
   selectImageFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    if (!files.length) return;
     const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
     if (files.some(file => !allowed.has(file.type) || file.size > 8 * 1024 * 1024)) {
       this.error.set(this.i18n.t('admin.errors.imageType'));
@@ -671,17 +822,20 @@ export class AdminPanelComponent implements OnInit {
     }
     this.error.set('');
     this.imageFiles.set(files);
-    const previews: string[] = [];
-    for (const file of files) {
+    input.value = '';
+    const previews = new Array<string>(files.length);
+    let loaded = 0;
+    files.forEach((file, index) => {
       const reader = new FileReader();
       reader.onload = () => {
         if (typeof reader.result === 'string') {
-          previews.push(reader.result);
-          if (previews.length === files.length) this.imagePreviews.set(previews);
+          previews[index] = reader.result;
+          loaded += 1;
+          if (loaded === files.length) this.imagePreviews.set(previews);
         }
       };
       reader.readAsDataURL(file);
-    }
+    });
   }
 
   uploadImages(): void {
@@ -690,13 +844,30 @@ export class AdminPanelComponent implements OnInit {
     if (!id || !files.length) return;
     this.productSaving.set(true);
     this.error.set('');
-    this.admin.uploadProductImages(id, files).pipe(finalize(() => this.productSaving.set(false))).subscribe({
+    this.admin.uploadProductImages(id, files).subscribe({
       next: images => {
+        if (this.pendingImageUploadForCreatedListing()) {
+          this.pendingImageUploadForCreatedListing.set(false);
+          this.pendingImageRefreshForCreatedListing.set(true);
+          this.refreshCreatedListingDetails(id, files.length);
+          return;
+        }
+
         this.productImages.update(current => [...current, ...images]);
         this.imageFiles.set([]);
         this.imagePreviews.set([]);
+        this.error.set('');
+        this.productSaving.set(false);
+        this.loadProducts(this.page());
       },
-      error: () => this.error.set(this.i18n.t('admin.errors.imageUpload'))
+      error: () => {
+        this.productSaving.set(false);
+        this.error.set(this.i18n.t(
+          this.pendingImageUploadForCreatedListing()
+            ? 'admin.errors.listingCreatedImageUpload'
+            : 'admin.errors.imageUpload'
+        ));
+      }
     });
   }
 

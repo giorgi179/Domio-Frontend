@@ -2,7 +2,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../enviroments/environment.development';
-import { AdminCategory, AdminDashboard, AdminProduct, AdminProductCreate, AdminProductDetails, AdminStaffInput, AdminUser, AdminUserProfileInput, PagedResult, VipLevel } from '../models/admin';
+import { AdminCategory, AdminDashboard, AdminProduct, AdminProductCreate, AdminProductDetails, AdminProductDto, AdminStaffInput, AdminUser, AdminUserProfileInput, PagedResult, VipLevel } from '../models/admin';
 
 @Injectable({ providedIn: 'root' })
 export class AdminService {
@@ -94,7 +94,7 @@ export class AdminService {
     return this.http.get<AdminProductDetails>(`${this.api}/admin/products/${id}`);
   }
 
-  createProduct(dto: AdminProductCreate): Observable<string> {
+  createProduct(dto: AdminProductDto | AdminProductCreate): Observable<string> {
     return this.http.post<string>(`${this.api}/admin/products`, dto);
   }
 

@@ -203,8 +203,9 @@ describe('AgentPanelComponent', () => {
 
     expect(component.fieldMessages('propertyType')).toEqual(['Choose a valid property type']);
     expect(component.error()).toBe('Please correct the listing');
-    expect(fixture.nativeElement.querySelector('[name="property"]')?.getAttribute('aria-invalid')).toBe('true');
-    expect(document.activeElement).toBe(fixture.nativeElement.querySelector('[name="property"]'));
+    const propertySelect = fixture.nativeElement.querySelector('[name="property"] button[role="combobox"]');
+    expect(propertySelect?.getAttribute('aria-invalid')).toBe('true');
+    expect(document.activeElement).toBe(propertySelect);
   });
 
   it('deactivates an owned listing through status PATCH and requests archived rows', () => {
