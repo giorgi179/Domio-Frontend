@@ -10,6 +10,16 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
   const localization = inject(LocalizationService);
   const isApiRequest = request.url.startsWith(`${environment.apiUrl}/`);
   const token = auth.accessToken;
+  const isPublicAuthenticationRequest =
+    request.url.startsWith(`${environment.apiUrl}/User/`) ||
+    [
+      '/Auth/check-identifier',
+      '/Auth/facebook',
+      '/Auth/google',
+      '/Auth/login',
+      '/Auth/logout',
+      '/admin/auth/login'
+    ].some(path => request.url === `${environment.apiUrl}${path}`);
   const outgoing = isApiRequest
     ? request.clone({
       setHeaders: {
@@ -25,7 +35,9 @@ export const authInterceptor: HttpInterceptorFn = (request, next) => {
         !(error instanceof HttpErrorResponse) ||
         error.status !== 401 ||
         !token ||
-        !request.url.endsWith('/Auth/me')
+        !isApiRequest ||
+        isPublicAuthenticationRequest ||
+        request.url.endsWith('/Auth/refresh')
       ) {
         return throwError(() => error);
       }

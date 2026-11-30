@@ -3,6 +3,7 @@ import { provideHttpClient, withInterceptors } from '@angular/common/http';
 import { provideHttpClientTesting, HttpTestingController } from '@angular/common/http/testing';
 import { environment } from '../enviroments/environment.development';
 import { AuthSession, AuthTokens, RegisterUserDto } from '../models/auth';
+import { SupportMessagesService } from './support-messages';
 import {
   AUTH_PENDING_EMAIL_STORAGE_KEY,
   AUTH_SESSION_STORAGE_KEY,
@@ -289,6 +290,47 @@ describe('AuthService authentication requests', () => {
     retry.flush(response);
 
     expect(currentUser).toEqual(response);
+  });
+
+  it('refreshes and retries support requests after an expired access token', () => {
+    loginUser();
+
+    let conversations: unknown;
+    TestBed.inject(SupportMessagesService).list().subscribe(result => (conversations = result));
+    const request = http.expectOne(`${environment.apiUrl}/support/conversations?page=1&pageSize=20`);
+    expect(request.request.headers.get('Authorization')).toBe('Bearer access-token-1');
+    request.flush(
+      { message: 'expired' },
+      { status: 401, statusText: 'Unauthorized' }
+    );
+
+    const refresh = http.expectOne(`${environment.apiUrl}/Auth/refresh`);
+    refresh.flush({
+      message: 'refreshed',
+      data: { ...session, accessToken: 'access-token-2', refreshToken: 'refresh-token-2' }
+    });
+
+    const retry = http.expectOne(`${environment.apiUrl}/support/conversations?page=1&pageSize=20`);
+    expect(retry.request.headers.get('Authorization')).toBe('Bearer access-token-2');
+    const response = { items: [], page: 1, pageSize: 20, totalCount: 0 };
+    retry.flush(response);
+
+    expect(conversations).toEqual(response);
+  });
+
+  it('does not refresh or clear the current session when login credentials are rejected', () => {
+    loginUser();
+
+    service.login({ identifier: registration.email, password: 'WrongPass123!' }).subscribe({
+      error: () => undefined
+    });
+    http.expectOne(`${environment.apiUrl}/Auth/login`).flush(
+      { message: 'invalid credentials' },
+      { status: 401, statusText: 'Unauthorized' }
+    );
+
+    http.expectNone(`${environment.apiUrl}/Auth/refresh`);
+    expect(service.accessToken).toBe('access-token-1');
   });
 
   it('logs out with the refresh token and clears the in-memory session', () => {
