@@ -36,10 +36,16 @@ describe('Footer', () => {
 
   it('links to all company information pages and credits the creator', () => {
     const footer = fixture.nativeElement as HTMLElement;
-    const links = Array.from(footer.querySelectorAll('a')).map(link => link.getAttribute('href'));
+    const anchors = Array.from(footer.querySelectorAll('a'));
+    const links = anchors.map(link => link.getAttribute('href'));
 
     expect(links).toEqual(expect.arrayContaining(['/about', '/help', '/contact', '/terms', '/privacy']));
     expect(footer.textContent).toContain('Giorgi Meshveliani');
+    expect(footer.textContent).toContain('Giorgimeshveliani03@gmail.com');
+    expect(footer.textContent).toContain('+995 597 04 00 55');
+    expect(footer.textContent).toContain('+995 574 15 18 50');
+    expect(links).toContain('https://wa.me/995597040055');
+    expect(links).toContain('https://wa.me/995574151850');
   });
 
   it('uses the selected language for its navigation labels', () => {

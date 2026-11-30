@@ -42,12 +42,14 @@
             </svg>
             <span>{{ contact.email }}</span>
           </a>
-          <a [href]="'tel:' + contact.phone.replaceAll(' ', '')">
+          @for (phone of contact.phones; track phone.number) {
+          <a [href]="'tel:+' + phone.number">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
               <path d="M6.1 2.8h2.5l1.2 3.1-1.6 1.5a12 12 0 0 0 4.4 4.4l1.5-1.6 3.1 1.2v2.5c0 .8-.7 1.5-1.5 1.5A13.2 13.2 0 0 1 4.6 4.3c0-.8.7-1.5 1.5-1.5Z" />
             </svg>
-            <span>{{ contact.phone }}</span>
+            <span>{{ phone.display }}</span>
           </a>
+          }
           <span class="contact-location">
             <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
               <path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" />
@@ -56,6 +58,21 @@
             <span>{{ contact.location[i18n.language()] }}</span>
           </span>
         </address>
+        <nav class="social-links" [attr.aria-label]="i18n.t('contact.socialLinks')">
+          <app-whatsapp-chooser />
+          @if (contact.socialLinks.facebook; as facebookUrl) {
+            <a [href]="facebookUrl" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 8h3V4h-3a5 5 0 0 0-5 5v3H6v4h3v4h4v-4h3l1-4h-4V9a1 1 0 0 1 1-1Z"/></svg>
+              {{ i18n.t('contact.facebook') }}
+            </a>
+          }
+          @if (contact.socialLinks.instagram; as instagramUrl) {
+            <a [href]="instagramUrl" target="_blank" rel="noopener noreferrer">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg>
+              {{ i18n.t('contact.instagram') }}
+            </a>
+          }
+        </nav>
       </div>
 
       <nav class="footer-group" [attr.aria-label]="i18n.t('footer.explore')">

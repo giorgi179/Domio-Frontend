@@ -1,8 +1,18 @@
 import { Language } from '../../services/localization';
 
+const phones = [
+  { number: '995597040055', display: '+995 597 04 00 55' },
+  { number: '995574151850', display: '+995 574 15 18 50' }
+] as const;
+
 export const siteContact = {
-  email: 'hello@domio.ge',
-  phone: '+995 555 00 00 00',
+  email: 'Giorgimeshveliani03@gmail.com',
+  phone: phones[0].display,
+  phones,
+  socialLinks: {
+    facebook: null as string | null,
+    instagram: null as string | null
+  },
   location: {
     ka: 'თბილისი, საქართველო',
     en: 'Tbilisi, Georgia',

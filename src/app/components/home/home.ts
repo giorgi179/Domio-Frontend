@@ -30,7 +30,7 @@ export class Home {
   private readonly destroyRef = inject(DestroyRef);
 
   readonly supportPhone = siteContact.phone;
-  readonly supportPhoneHref = `tel:${siteContact.phone.replace(/[^\d+]/g, '')}`;
+  readonly supportPhoneHref = `tel:+${siteContact.phones[0].number}`;
 
   // ძებნის ფორმა
   readonly searchLocation = signal('');

@@ -229,6 +229,43 @@
   }
 }
 
+.social-links {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  margin-top: 0.75rem;
+
+  > a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.5rem;
+    padding: 0.45rem 0.6rem;
+    color: #d3e2d6;
+    border: 1px solid rgb(206 230 208 / 12%);
+    border-radius: 0.65rem;
+    font-size: 0.78rem;
+    text-decoration: none;
+
+    &:hover,
+    &:focus-visible {
+      color: #c6e99f;
+      background: rgb(255 255 255 / 6%);
+    }
+  }
+
+  svg {
+    width: 1rem;
+    height: 1rem;
+    fill: none;
+    stroke: #a9d87c;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.6;
+  }
+}
+
 .footer-group {
   min-width: 0;
 

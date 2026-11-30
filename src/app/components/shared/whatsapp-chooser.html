@@ -1,0 +1,21 @@
+<details class="whatsapp-picker" [class.whatsapp-picker-card]="appearance === 'card'">
+  <summary>
+    <svg class="whatsapp-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path d="M20 11.6a8 8 0 0 1-11.8 7L4 20l1.4-4.1A8 8 0 1 1 20 11.6Z" />
+      <path d="M9 8.5c.3-.6.7-.5 1-.2l.8 1.3c.2.3.1.5-.2.8l-.5.5c.5 1 1.3 1.7 2.3 2.2l.5-.6c.2-.3.5-.3.8-.1l1.2.7c.4.2.4.6.2.9-.4.7-1.1 1-1.8 1-2.4-.2-5.3-3-5.4-5.2 0-.6.3-1.1 1.1-1.3Z" />
+    </svg>
+    <span>{{ i18n.t('contact.whatsapp') }}</span>
+    <svg class="whatsapp-chevron" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="m4 6 4 4 4-4" />
+    </svg>
+  </summary>
+  <div class="whatsapp-options">
+    <p>{{ i18n.t('contact.chooseWhatsAppNumber') }}</p>
+    @for (phone of phones; track phone.number) {
+      <a [href]="whatsappHref(phone.number)" target="_blank" rel="noopener noreferrer">
+        <span>{{ phone.display }}</span>
+        <small>{{ i18n.t('contact.whatsappMessage') }}</small>
+      </a>
+    }
+  </div>
+</details>

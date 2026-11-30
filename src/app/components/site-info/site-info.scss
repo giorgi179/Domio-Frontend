@@ -199,6 +199,51 @@
   }
 }
 
+.contact-values {
+  display: grid;
+  gap: 0.35rem;
+  max-width: 100%;
+  margin-top: 0.4rem;
+
+  a {
+    color: #203d2c;
+    font-size: 0.87rem;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: #317746;
+    text-decoration: underline;
+  }
+}
+
+.contact-socials {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+  margin-top: 1rem;
+
+  a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.7rem;
+    padding: 0.6rem 0.9rem;
+    color: #276d3b;
+    background: #edf6e9;
+    border: 1px solid #dcebd7;
+    border-radius: 0.65rem;
+    font-size: 0.82rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  a:hover {
+    background: #e2f1dc;
+  }
+}
+
 .contact-icon {
   display: grid;
   place-items: center;

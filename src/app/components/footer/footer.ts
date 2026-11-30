@@ -2,12 +2,13 @@ import { Component, computed, inject } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { LocalizationService } from '../../services/localization';
 import { AuthService } from '../../services/auth';
+import { WhatsAppChooserComponent } from '../shared/whatsapp-chooser';
 import { siteContact } from './site-contact';
 
 @Component({
   selector: 'app-footer',
   standalone: true,
-  imports: [RouterLink],
+  imports: [RouterLink, WhatsAppChooserComponent],
   templateUrl: './footer.html',
   styleUrl: './footer.scss'
 })
