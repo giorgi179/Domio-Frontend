@@ -1,5 +1,5 @@
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, REQUEST } from '@angular/core';
 import { Observable } from 'rxjs';
 import { environment } from '../enviroments/environment.development';
 import { ListingQuery, PublicListingDetails, PublicListingPage, PublicSummary } from '../models/public';
@@ -12,7 +12,10 @@ import { ListingQuery, PublicListingDetails, PublicListingPage, PublicSummary } 
 @Injectable({ providedIn: 'root' })
 export class CatalogService {
   private readonly http = inject(HttpClient);
-  private readonly api = environment.apiUrl;
+  private readonly request = inject(REQUEST, { optional: true });
+  private readonly api = this.request && environment.apiUrl.startsWith('/')
+    ? new URL(environment.apiUrl, this.request.url).toString().replace(/\/$/, '')
+    : environment.apiUrl;
 
   listings(query: ListingQuery = {}): Observable<PublicListingPage> {
     let params = new HttpParams()

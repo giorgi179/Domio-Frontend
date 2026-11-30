@@ -5,6 +5,7 @@ import { DecimalPipe } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { PublicListing } from '../../models/public';
 import { CatalogService } from '../../services/catalog';
+import { SeoService } from '../../services/seo';
 import { LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES, ListingDealType } from '../../models/listing-options';
 import { LocalizationService } from '../../services/localization';
 
@@ -19,6 +20,7 @@ export class ProductsPageComponent implements OnInit {
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly catalog = inject(CatalogService);
+  private readonly seo = inject(SeoService);
   private readonly destroyRef = inject(DestroyRef);
   readonly i18n = inject(LocalizationService);
 
@@ -95,6 +97,7 @@ export class ProductsPageComponent implements OnInit {
       next: value => {
         this.products.set(value.items);
         this.totalCount.set(value.totalCount);
+        this.updateSeo(value.items);
         this.loading.set(false);
       },
       error: () => {
@@ -102,6 +105,46 @@ export class ProductsPageComponent implements OnInit {
         this.products.set([]);
         this.totalCount.set(0);
         this.loading.set(false);
+      }
+    });
+  }
+
+  private updateSeo(items: PublicListing[]): void {
+    const location = this.city().trim() || this.search().trim();
+    const title = location
+      ? `${location}-ში უძრავი ქონება | Domio`
+      : 'უძრავი ქონების განცხადებები საქართველოში | Domio';
+    const description = location
+      ? `დაათვალიერეთ ${location}-ში გასაყიდი და გასაქირავებელი ბინები, სახლები და სხვა უძრავი ქონება Domio-ზე.`
+      : 'დაათვალიერეთ გასაყიდი და გასაქირავებელი ბინები, სახლები და კომერციული ფართები საქართველოს მასშტაბით.';
+    const filtered = Boolean(location || this.dealType() || this.propertyType() || this.page() > 1);
+
+    this.seo.update({
+      title,
+      description,
+      noIndex: filtered,
+      structuredData: {
+        '@context': 'https://schema.org',
+        '@type': 'CollectionPage',
+        name: title,
+        description,
+        url: this.seo.canonicalUrl(),
+        mainEntity: {
+          '@type': 'ItemList',
+          itemListElement: items.map((item, index) => {
+            const url = this.seo.absoluteUrl(`/products/${encodeURIComponent(item.id)}`);
+            return {
+              '@type': 'ListItem',
+              position: index + 1,
+              item: {
+                '@type': 'Residence',
+                name: item.title,
+                url,
+                image: item.mainImageUrl ? this.seo.absoluteUrl(item.mainImageUrl) : undefined
+              }
+            };
+          })
+        }
       }
     });
   }

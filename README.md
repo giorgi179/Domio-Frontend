@@ -57,3 +57,9 @@ Angular CLI does not come with an end-to-end testing framework by default. You c
 ## Additional Resources
 
 For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+
+## Production SSR and API proxy
+
+The Node server renders public pages for search engines and social link previews. On Render, the public origin is read from `RENDER_EXTERNAL_URL`; set `SITE_URL` to override it when using a custom domain. The origin hostname is added to Angular's SSR allowlist. Add any additional frontend hostnames to the comma-separated `NG_ALLOWED_HOSTS` variable. The API origin is configured in `src/app/enviroments/environment.ts` and `environment.development.ts`; the backend must allow the public frontend origin through its CORS `Cors:Origins` setting.
+
+The Angular development server continues to use `proxy.conf.json` for local backend development.

@@ -514,6 +514,9 @@ const translations = {
   , 'detail.gallery': { ka: 'ქონების ფოტოგალერეა', en: 'Property photo gallery', ru: 'Фотогалерея объекта' }
   , 'detail.previousImage': { ka: 'წინა ფოტო', en: 'Previous photo', ru: 'Предыдущее фото' }
   , 'detail.nextImage': { ka: 'შემდეგი ფოტო', en: 'Next photo', ru: 'Следующее фото' }
+  , 'detail.share': { ka: 'განცხადების გაზიარება', en: 'Share listing', ru: 'Поделиться объявлением' }
+  , 'detail.shareCopied': { ka: 'ბმული დაკოპირდა', en: 'Link copied', ru: 'Ссылка скопирована' }
+  , 'detail.shareError': { ka: 'გაზიარება ვერ მოხერხდა. სცადეთ ბმულის ხელახლა გაზიარება.', en: 'Sharing failed. Please try again.', ru: 'Не удалось поделиться. Попробуйте ещё раз.' }
 
   , 'agent.nav': { ka: 'აგენტის ნავიგაცია', en: 'Agent navigation', ru: 'Навигация агента' }
   , 'agent.workspace': { ka: 'სამუშაო სივრცე', en: 'Workspace', ru: 'Рабочее пространство' }

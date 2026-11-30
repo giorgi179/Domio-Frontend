@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /agent
+Disallow: /support
+Disallow: /auth/account
+Disallow: /auth/login
+Disallow: /auth/register
+Disallow: /auth/verify

@@ -10,7 +10,19 @@ import { join } from 'node:path';
 const browserDistFolder = join(import.meta.dirname, '../browser');
 
 const app = express();
-const angularApp = new AngularNodeAppEngine();
+const siteUrl = process.env['SITE_URL'] ?? process.env['RENDER_EXTERNAL_URL'];
+const parsedSiteUrl = siteUrl ? new URL(siteUrl) : undefined;
+if (parsedSiteUrl && !['http:', 'https:'].includes(parsedSiteUrl.protocol)) {
+  throw new Error('SITE_URL must be an HTTP(S) URL.');
+}
+const siteHost = parsedSiteUrl?.hostname;
+const allowedHosts = [
+  'localhost',
+  '127.0.0.1',
+  ...(siteHost ? [siteHost] : []),
+  ...(process.env['NG_ALLOWED_HOSTS']?.split(',').map(host => host.trim()).filter(Boolean) ?? [])
+];
+const angularApp = new AngularNodeAppEngine({ allowedHosts });
 
 /**
  * Example Express Rest API endpoints can be defined here.
@@ -24,9 +36,6 @@ const angularApp = new AngularNodeAppEngine();
  * ```
  */
 
-/**
- * Serve static files from /browser
- */
 app.use(
   express.static(browserDistFolder, {
     maxAge: '1y',

@@ -8,7 +8,16 @@
       <nav class="detail-breadcrumb" [attr.aria-label]="i18n.t('detail.breadcrumb')"><a routerLink="/auth/home">Domio</a><span>/</span><a routerLink="/products">{{ i18n.t('catalog.breadcrumb') }}</a><span>/</span><strong>{{ item.title }}</strong></nav>
       <header class="detail-header">
         <div><span class="kicker">{{ i18n.propertyTypeName(item.propertyType) }} · {{ i18n.dealTypeName(item.dealType) }}</span><h1>{{ item.title }}</h1><p><span>⌖</span>{{ item.address }}, {{ item.district }}, {{ item.city }}</p></div>
-        <div class="detail-price"><small>{{ i18n.t('detail.askingPrice') }}</small><strong>{{ item.price | number:'1.0-0' }} {{ item.currency }}</strong>@if (item.isPromoted) { <span>{{ i18n.t('catalog.vip') }}</span> }</div>
+        <div class="detail-head-actions">
+          <button class="share-button" type="button" (click)="shareListing(item)">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="m8.7 10.6 6.6-4.2m-6.6 7 6.6 4.1"></path></svg>
+            {{ i18n.t('detail.share') }}
+          </button>
+          @if (shareStatus(); as status) {
+            <span class="share-feedback" role="status" aria-live="polite">{{ i18n.t(status === 'copied' ? 'detail.shareCopied' : 'detail.shareError') }}</span>
+          }
+          <div class="detail-price"><small>{{ i18n.t('detail.askingPrice') }}</small><strong>{{ item.price | number:'1.0-0' }} {{ item.currency }}</strong>@if (item.isPromoted) { <span>{{ i18n.t('catalog.vip') }}</span> }</div>
+        </div>
       </header>
 
       <section
