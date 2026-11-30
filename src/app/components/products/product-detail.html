@@ -1,0 +1,72 @@
+<div class="detail-page">
+  @if (loading()) {
+    <div class="detail-loading"><span></span><span></span></div>
+  } @else if (error()) {
+    <section class="detail-error"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span><h1>{{ i18n.t('detail.unavailable') }}</h1><p>{{ i18n.t('detail.unavailableText') }}</p><a routerLink="/products">{{ i18n.t('detail.back') }}</a></section>
+  } @else if (product(); as item) {
+    <section class="detail-shell">
+      <nav class="detail-breadcrumb" [attr.aria-label]="i18n.t('detail.breadcrumb')"><a routerLink="/auth/home">Domio</a><span>/</span><a routerLink="/products">{{ i18n.t('catalog.breadcrumb') }}</a><span>/</span><strong>{{ item.title }}</strong></nav>
+      <header class="detail-header">
+        <div><span class="kicker">{{ i18n.propertyTypeName(item.propertyType) }} · {{ i18n.dealTypeName(item.dealType) }}</span><h1>{{ item.title }}</h1><p><span>⌖</span>{{ item.address }}, {{ item.district }}, {{ item.city }}</p></div>
+        <div class="detail-price"><small>{{ i18n.t('detail.askingPrice') }}</small><strong>{{ item.price | number:'1.0-0' }} {{ item.currency }}</strong>@if (item.isPromoted) { <span>{{ i18n.t('catalog.vip') }}</span> }</div>
+      </header>
+
+      <section
+        class="property-gallery"
+        [attr.aria-label]="i18n.t('detail.gallery')"
+        (touchstart)="onGalleryTouchStart($event)"
+        (touchend)="onGalleryTouchEnd($event)"
+      >
+        <div class="gallery-main">
+          @for (image of galleryImages(item); track image; let i = $index) {
+            @if (galleryIndex() === i) {
+              <img [src]="image" [alt]="item.title + ' — ' + (i + 1)" />
+            }
+          }
+          @if (galleryImages(item).length > 1) {
+            <button class="gallery-arrow gallery-prev" type="button" [attr.aria-label]="i18n.t('detail.previousImage')" (click)="previousImage()">‹</button>
+            <button class="gallery-arrow gallery-next" type="button" [attr.aria-label]="i18n.t('detail.nextImage')" (click)="nextImage()">›</button>
+            <span class="gallery-count">{{ galleryIndex() + 1 }} / {{ galleryImages(item).length }}</span>
+          }
+        </div>
+        @if (galleryImages(item).length > 1) {
+          <div class="gallery-thumbnails" role="tablist" [attr.aria-label]="i18n.t('detail.gallery')">
+            @for (image of galleryImages(item); track image; let i = $index) {
+              <button
+                type="button"
+                role="tab"
+                [attr.aria-selected]="galleryIndex() === i"
+                [class.is-active]="galleryIndex() === i"
+                (click)="showGalleryImage(i)"
+              >
+                <img [src]="image" [alt]="item.title + ' — ' + (i + 1)" loading="lazy" />
+              </button>
+            }
+          </div>
+        }
+      </section>
+
+      <div class="detail-grid">
+        <main class="detail-content">
+          <section class="detail-card"><span class="card-kicker">{{ i18n.t('detail.overview') }}</span><h2>{{ i18n.t('detail.description') }}</h2><p>{{ item.description || i18n.t('detail.noDescription') }}</p></section>
+          <section class="detail-card"><span class="card-kicker">{{ i18n.t('detail.features') }}</span><h2>{{ i18n.t('detail.details') }}</h2><div class="spec-grid">
+            <div><small>{{ i18n.t('detail.area') }}</small><strong>{{ item.areaM2 }} m²</strong></div>
+            @if (item.landAreaM2 != null) { <div><small>{{ i18n.t('detail.landArea') }}</small><strong>{{ item.landAreaM2 }} m²</strong></div> }
+            @if (item.rooms != null) { <div><small>{{ i18n.t('detail.rooms') }}</small><strong>{{ item.rooms }}</strong></div> }
+            @if (item.bedrooms != null) { <div><small>{{ i18n.t('detail.bedrooms') }}</small><strong>{{ item.bedrooms }}</strong></div> }
+            @if (item.bathrooms != null) { <div><small>{{ i18n.t('detail.bathrooms') }}</small><strong>{{ item.bathrooms }}</strong></div> }
+            @if (item.floor != null || item.totalFloors != null) { <div><small>{{ i18n.t('detail.floor') }}</small><strong>{{ item.floor ?? '—' }} / {{ item.totalFloors ?? '—' }}</strong></div> }
+            @if (item.yearBuilt != null) { <div><small>{{ i18n.t('detail.yearBuilt') }}</small><strong>{{ item.yearBuilt }}</strong></div> }
+            @if (item.condition) { <div><small>{{ i18n.t('detail.condition') }}</small><strong>{{ i18n.conditionName(item.condition) }}</strong></div> }
+          </div></section>
+        </main>
+        <aside class="detail-aside">
+          <section class="contact-card"><span class="card-kicker">{{ i18n.t('detail.interested') }}</span><h2>{{ i18n.format('detail.contactOwner', { name: item.ownerName || i18n.t('account.defaultUser') }) }}</h2><p>{{ i18n.t('detail.askSchedule') }}</p><a [href]="inquiryHref()">{{ i18n.t('detail.sendInquiry') }}</a>@if (phoneHref(item.contactPhone); as tel) { <a class="secondary" [href]="tel">{{ item.contactPhone }}</a> }</section>
+          @if (item.deposit || item.pledgeAmount) {
+            <section class="detail-card financial"><span class="card-kicker">{{ i18n.t('detail.financial') }}</span><h2>{{ i18n.t('detail.additionalAmounts') }}</h2>@if (item.deposit) { <div><span>{{ i18n.t('detail.deposit') }}</span><strong>{{ item.deposit | number:'1.0-0' }} {{ item.currency }}</strong></div>}@if (item.pledgeAmount) { <div><span>{{ i18n.t('detail.pledge') }}</span><strong>{{ item.pledgeAmount | number:'1.0-0' }} {{ item.currency }}</strong></div>}</section>
+          }
+        </aside>
+      </div>
+    </section>
+  }
+</div>

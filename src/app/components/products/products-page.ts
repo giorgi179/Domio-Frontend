@@ -1,0 +1,108 @@
+import { Component, DestroyRef, OnInit, computed, inject, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { DecimalPipe } from '@angular/common';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { PublicListing } from '../../models/public';
+import { CatalogService } from '../../services/catalog';
+import { LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES, ListingDealType } from '../../models/listing-options';
+import { LocalizationService } from '../../services/localization';
+
+@Component({
+  standalone: true,
+  selector: 'app-products-page',
+  imports: [FormsModule, RouterLink, DecimalPipe],
+  templateUrl: './products-page.html',
+  styleUrl: './products-page.scss'
+})
+export class ProductsPageComponent implements OnInit {
+  private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly catalog = inject(CatalogService);
+  private readonly destroyRef = inject(DestroyRef);
+  readonly i18n = inject(LocalizationService);
+
+  readonly products = signal<PublicListing[]>([]);
+  readonly loading = signal(true);
+  readonly failed = signal(false);
+  readonly totalCount = signal(0);
+  readonly search = signal('');
+  readonly city = signal('');
+  readonly dealType = signal<ListingDealType | ''>('');
+  readonly dealTypes = LISTING_DEAL_TYPES;
+  readonly propertyType = signal('');
+  readonly propertyTypes = LISTING_PROPERTY_TYPES;
+  readonly page = signal(1);
+  readonly pageSize = 20;
+  readonly pageCount = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize)));
+
+  ngOnInit(): void {
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(params => {
+      this.search.set(params.get('search') ?? '');
+      this.city.set(params.get('city') ?? '');
+      const dealType = params.get('dealType');
+      this.dealType.set(LISTING_DEAL_TYPES.find(type => type === dealType) ?? '');
+      this.propertyType.set(params.get('propertyType') ?? '');
+      const requestedPage = Number(params.get('page') ?? 1);
+      this.page.set(Number.isInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1);
+      this.load();
+    });
+  }
+
+  applyFilters(): void {
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: {
+        search: this.search() || null,
+        city: this.city() || null,
+        dealType: this.dealType() || null,
+        propertyType: this.propertyType() || null,
+        page: 1
+      },
+      replaceUrl: true
+    });
+  }
+
+  clearFilters(): void {
+    void this.router.navigate(['/products'], { replaceUrl: true });
+  }
+
+  goToPage(page: number): void {
+    if (page < 1 || page > this.pageCount() || page === this.page()) return;
+    void this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { page },
+      queryParamsHandling: 'merge',
+      replaceUrl: true
+    });
+  }
+
+  retry(): void {
+    this.load();
+  }
+
+  private load(): void {
+    this.loading.set(true);
+    this.failed.set(false);
+    this.catalog.listings({
+      search: this.search(),
+      city: this.city(),
+      dealType: this.dealType() || undefined,
+      propertyType: this.propertyType(),
+      page: this.page(),
+      pageSize: this.pageSize
+    }).pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: value => {
+        this.products.set(value.items);
+        this.totalCount.set(value.totalCount);
+        this.loading.set(false);
+      },
+      error: () => {
+        this.failed.set(true);
+        this.products.set([]);
+        this.totalCount.set(0);
+        this.loading.set(false);
+      }
+    });
+  }
+}

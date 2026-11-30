@@ -1,0 +1,596 @@
+// ─────────────────────────────────────────────────────────────
+// Login · უძრავი ქონების პლატფორმა
+//
+// იდეა: ბარათი პატარა სახლია (სახურავი + ბუხარი), უკან კი ეკრანის
+// მთელ სიგანეზე გაშლილი გათენების უბანი. შესვლისას სიტყვასიტყვით
+// "აშენდება": მზე ამოდის, სამი რიგი სახლი ამოიწევა, შემდეგ კი
+// ფანჯრებში შუქი ინთება და ბარათი ჩნდება.
+// ─────────────────────────────────────────────────────────────
+
+// ── უბნის ფენები (SVG, რომელიც ჰორიზონტალურად მეორდება → ყოველთვის სრულ სიგანეს ფარავს)
+$far: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='640' height='200'%3E%3Cg fill='%23c9e5d4' stroke='%23c9e5d4' stroke-width='1' stroke-linejoin='round'%3E%3Cpolygon points='0,200 0,120 55,72 110,120 110,200'/%3E%3Cpolygon points='110,200 110,92 155,52 200,92 200,200'/%3E%3Cpolygon points='200,200 200,130 265,78 330,130 330,200'/%3E%3Cpolygon points='330,200 330,100 380,56 430,100 430,200'/%3E%3Cpolygon points='430,200 430,140 490,92 550,140 550,200'/%3E%3Cpolygon points='550,200 550,110 595,66 640,110 640,200'/%3E%3Crect x='0' y='140' width='640' height='60'/%3E%3C/g%3E%3C/svg%3E";
+
+$mid: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='520' height='170'%3E%3Cg fill='%23a4d2b4' stroke='%23a4d2b4' stroke-width='1' stroke-linejoin='round'%3E%3Cpolygon points='0,170 0,100 50,58 100,100 100,170'/%3E%3Cpolygon points='100,170 100,118 140,78 180,118 180,170'/%3E%3Cpolygon points='180,170 180,86 240,40 300,86 300,170'/%3E%3Cpolygon points='300,170 300,112 345,70 390,112 390,170'/%3E%3Cpolygon points='390,170 390,96 455,52 520,96 520,170'/%3E%3Crect x='262' y='44' width='10' height='26'/%3E%3Crect x='0' y='118' width='520' height='52'/%3E%3C/g%3E%3C/svg%3E";
+
+$front: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='130'%3E%3Cg fill='%2371b48c' stroke='%2371b48c' stroke-width='1' stroke-linejoin='round'%3E%3Cpolygon points='0,130 0,70 60,24 120,70 120,130'/%3E%3Cpolygon points='120,130 120,92 165,56 210,92 210,130'/%3E%3Cpolygon points='210,130 210,60 280,16 350,60 350,130'/%3E%3Cpolygon points='350,130 350,84 405,44 460,84 460,130'/%3E%3Crect x='312' y='22' width='12' height='24'/%3E%3Crect x='0' y='92' width='460' height='38'/%3E%3C/g%3E%3C/svg%3E";
+
+// ანთებული ფანჯრები (იგივე ზომის ფილა, რაც წინა ფენას აქვს)
+$lights: "%3Csvg xmlns='http://www.w3.org/2000/svg' width='460' height='130'%3E%3Cg fill='%23ffd27a'%3E%3Crect x='34' y='82' width='14' height='18' rx='2'/%3E%3Crect x='72' y='82' width='14' height='18' rx='2'/%3E%3Crect x='140' y='104' width='12' height='16' rx='2'/%3E%3Crect x='172' y='104' width='12' height='16' rx='2'/%3E%3Crect x='234' y='74' width='14' height='18' rx='2'/%3E%3Crect x='266' y='74' width='14' height='18' rx='2'/%3E%3Crect x='298' y='74' width='14' height='18' rx='2'/%3E%3Ccircle cx='280' cy='44' r='6'/%3E%3Crect x='370' y='94' width='12' height='16' rx='2'/%3E%3Crect x='418' y='94' width='12' height='16' rx='2'/%3E%3C/g%3E%3C/svg%3E";
+
+:host {
+  --ink: #12262c;
+  --ink-soft: #4b6168;
+  --ink-faint: #7b8d93;
+  --paper: #ffffff;
+  --paper-tint: #f4f7f8;
+  --line: #d9e2e5;
+  --line-strong: #b9c7cc;
+  --brand-green: #2f7e43;
+  --brand-green-dark: #216536;
+  --brand-green-light: #54a64a;
+  --brand-green-soft: #e9f4e8;
+  --brand-leaf: #a9d87c;
+  --danger: #b3261e;
+  --danger-soft: #fdecea;
+
+  --font-display: 'Noto Serif Georgian', 'Sylfaen', Georgia, serif;
+  --font-body: 'Noto Sans Georgian', 'Sylfaen', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --roof: 3.25rem; // სახურავის სიმაღლე
+
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  padding: 1.5rem 1rem;
+  font-family: var(--font-body);
+  color: var(--ink);
+}
+
+:host(.modal-mode) {
+  display: block;
+  min-height: 0;
+  padding: 0;
+}
+
+// ═════════════ ფონის სცენა ═════════════
+.scene {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(to top, #fbe6c6 0%, #eef5e9 36%, #d9eee6 100%);
+}
+
+.sun {
+  position: absolute;
+  right: 12%;
+  bottom: 130px;
+  width: 7rem;
+  height: 7rem;
+  border-radius: 50%;
+  background: #ffe2a1;
+  box-shadow:
+    0 0 0 1.5rem rgba(255, 226, 161, 0.38),
+    0 0 0 3.5rem rgba(255, 226, 161, 0.2),
+    0 0 0 6.5rem rgba(255, 226, 161, 0.1);
+  animation: sunrise 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+.layer {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background-repeat: repeat-x;
+  animation: rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.layer-far {
+  height: 236px;
+  background-image:
+    linear-gradient(#c9e5d4, #c9e5d4),
+    url("data:image/svg+xml,#{$far}");
+  background-repeat: no-repeat, repeat-x;
+  background-size: 100% 40px, 640px 200px;
+  background-position: left bottom, left top;
+}
+
+.layer-mid {
+  height: 170px;
+  background-image: url("data:image/svg+xml,#{$mid}");
+  background-size: 520px 170px;
+  background-position: left bottom;
+  animation-delay: 120ms;
+}
+
+.layer-front {
+  height: 130px;
+  background-image: url("data:image/svg+xml,#{$front}");
+  background-size: 460px 130px;
+  background-position: left bottom;
+  animation-delay: 240ms;
+}
+
+.layer-lights {
+  height: 130px;
+  background-image: url("data:image/svg+xml,#{$lights}");
+  background-size: 460px 130px;
+  background-position: left bottom;
+  filter: drop-shadow(0 0 5px rgba(255, 196, 100, 0.9));
+  animation:
+    rise 900ms cubic-bezier(0.2, 0.8, 0.2, 1) 240ms both,
+    lights-on 1100ms ease-out 1.2s both;
+}
+
+@keyframes rise {
+  from { transform: translateY(70px); }
+  to   { transform: none; }
+}
+
+@keyframes sunrise {
+  from { transform: translateY(120px); opacity: 0; }
+  to   { transform: none; opacity: 1; }
+}
+
+@keyframes lights-on {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+// ═════════════ ბარათი = სახლი ═════════════
+.door {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 28rem;
+  margin: var(--roof) 0 0;
+  padding: 2.25rem 2.25rem 2rem;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-top: 0;
+  border-radius: 0 0 1.25rem 1.25rem;
+  box-shadow:
+    inset 0 8px 10px -8px rgba(33, 101, 54, 0.28), // სახურავის ჩრდილი კედელზე
+    0 1px 2px rgba(18, 38, 44, 0.06),
+    0 24px 48px -20px rgba(33, 101, 54, 0.3);
+  animation: door-in 650ms cubic-bezier(0.2, 0.7, 0.2, 1) 450ms both;
+
+  // სახურავი: ორი ტონი = ორი ფერდი
+  &::before {
+    content: '';
+    position: absolute;
+    left: -1.25rem;
+    right: -1.25rem;
+    bottom: 100%;
+    height: var(--roof);
+    background: linear-gradient(90deg, var(--brand-green-light) 50%, var(--brand-green) 50%);
+    clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  }
+
+  // ბუხარი სპილენძის თავსახურავით
+  &::after {
+    content: '';
+    position: absolute;
+    right: 17%;
+    bottom: 100%;
+    box-sizing: border-box;
+    width: 1.15rem;
+    height: calc(var(--roof) * 0.45 + 1rem);
+    background: var(--brand-green-dark);
+    border-top: 0.3rem solid var(--brand-leaf);
+  }
+}
+
+:host(.modal-mode) .modal-door {
+  max-width: none;
+  margin: 0;
+  padding: 2rem 2rem 1.75rem;
+  border: 1px solid var(--line);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 2px rgba(18, 38, 44, 0.06),
+    0 24px 48px -20px rgba(33, 101, 54, 0.3);
+  animation: none;
+}
+
+:host(.modal-mode) .modal-door::before,
+:host(.modal-mode) .modal-door::after {
+  display: none;
+}
+
+@keyframes door-in {
+  from { opacity: 0; transform: translateY(14px); }
+  to   { opacity: 1; transform: none; }
+}
+
+// ── ბეჯი (კარის თაღი) ───────────────────────────────────────
+.badge {
+  display: grid;
+  place-items: center;
+  width: 3.25rem;
+  height: 3.75rem;
+  margin: 0 auto 1.25rem;
+  background: var(--brand-green-light);
+  border-radius: 999px 999px 0.55rem 0.55rem;
+  box-shadow: inset 0 0 0 3px var(--brand-green-dark);
+
+  svg {
+    width: 1.4rem;
+    height: 1.4rem;
+    stroke: #fff;
+  }
+}
+
+// ── სათაურები ───────────────────────────────────────────────
+h1 {
+  margin: 0 0 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  text-align: center;
+  color: var(--ink);
+}
+
+.sub {
+  margin: 0 auto 1.75rem;
+  max-width: 34ch;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  text-align: center;
+  color: var(--ink-soft);
+}
+
+// ── ფორმა ───────────────────────────────────────────────────
+form {
+  display: grid;
+  gap: 1.15rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.4rem;
+
+  label {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+}
+
+input {
+  width: 100%;
+  height: 3rem;
+  padding: 0 0.9rem;
+  font: inherit;
+  font-size: 0.95rem;
+  color: var(--ink);
+  background: var(--paper-tint);
+  border: 1px solid var(--line);
+  border-radius: 0.65rem;
+  transition: border-color 150ms, box-shadow 150ms, background-color 150ms;
+
+  &::placeholder { color: var(--ink-faint); }
+  &:hover { border-color: var(--line-strong); }
+
+  &:focus {
+    outline: none;
+    background: var(--paper);
+    border-color: var(--brand-green);
+    box-shadow: 0 0 0 3px rgba(47, 126, 67, 0.18);
+  }
+
+  &.invalid {
+    border-color: var(--danger);
+    background: var(--paper);
+
+    &:focus { box-shadow: 0 0 0 3px rgba(179, 38, 30, 0.18); }
+  }
+}
+
+.pw-wrap {
+  position: relative;
+
+  input { padding-right: 5.5rem; }
+}
+
+.eye {
+  position: absolute;
+  top: 50%;
+  right: 0.35rem;
+  transform: translateY(-50%);
+  height: 2.3rem;
+  padding: 0 0.75rem;
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--brand-green);
+  background: transparent;
+  border: 0;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: background-color 150ms;
+
+  &:hover { background: var(--brand-green-soft); }
+}
+
+// ── შეცდომები ───────────────────────────────────────────────
+.field-error {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--danger);
+}
+
+.server-error {
+  margin: 0;
+  padding: 0.75rem 0.9rem;
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: var(--danger);
+  background: var(--danger-soft);
+  border-left: 3px solid var(--danger);
+  border-radius: 0.4rem;
+}
+
+// ── მთავარი ღილაკი ──────────────────────────────────────────
+.btn {
+  height: 3.1rem;
+  margin-top: 0.25rem;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #fff;
+  background: var(--brand-green);
+  border: 0;
+  border-radius: 0.65rem;
+  cursor: pointer;
+  transition: background-color 150ms, transform 100ms;
+
+  &:hover:not(:disabled) { background: var(--brand-green-dark); }
+  &:active:not(:disabled) { transform: translateY(1px); }
+  &:disabled { opacity: 0.65; cursor: progress; }
+}
+
+// ── სოციალური შესვლა ────────────────────────────────────────
+.social-divider {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.6rem 0 1.15rem;
+  font-size: 0.8125rem;
+  color: var(--ink-faint);
+
+  &::before,
+  &::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--line);
+  }
+}
+
+.social-buttons {
+  display: grid;
+  gap: 0.75rem;
+
+  app-google-auth-button {
+    display: block;
+    width: 100%;
+    min-height: 3rem;
+    overflow: hidden;
+  }
+}
+
+.provider-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  height: 3rem;
+  padding: 0 1rem;
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 0.65rem;
+
+  .provider-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    flex-shrink: 0;
+    margin-left: auto;
+    padding: 0.15rem 0.5rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--ink-soft);
+    background: var(--paper-tint);
+    border-radius: 999px;
+  }
+
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+  }
+}
+
+.provider-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  border-radius: 50%;
+}
+
+.facebook-icon { background: #1877f2; }
+
+// ── ქვედა ბმული ─────────────────────────────────────────────
+.foot {
+  margin: 1.6rem 0 0;
+  padding-top: 1.15rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  text-align: center;
+  color: var(--ink-soft);
+  border-top: 1px solid var(--line);
+}
+
+.link {
+  font-weight: 600;
+  color: var(--brand-green);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+
+  &:hover {
+    color: var(--brand-green-dark);
+    text-decoration-thickness: 2px;
+  }
+}
+
+// ── ხელმისაწვდომობა ─────────────────────────────────────────
+.eye:focus-visible,
+.btn:focus-visible,
+.link:focus-visible {
+  outline: 3px solid rgba(47, 126, 67, 0.45);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sun,
+  .layer,
+  .layer-lights,
+  .door {
+    animation: none;
+  }
+
+  input,
+  .btn,
+  .eye {
+    transition: none;
+  }
+}
+
+// ═════════════ რესპონსიული ═════════════
+
+// ტაბლეტი / დიდი ტელეფონი
+@media (max-width: 600px) {
+  .sun {
+    right: 8%;
+    bottom: 120px;
+    width: 5rem;
+    height: 5rem;
+  }
+}
+
+// ტელეფონი
+@media (max-width: 480px) {
+  :host {
+    --roof: 2.5rem;
+    padding: 0.75rem 0.9rem 1rem;
+  }
+
+  .door {
+    padding: 1.75rem 1.15rem 1.35rem;
+    border-radius: 0 0 1rem 1rem;
+
+    &::before {
+      left: -0.6rem;
+      right: -0.6rem;
+    }
+
+    :host(.modal-mode) .modal-door {
+      padding: 1.75rem 1.15rem 1.35rem;
+    }
+
+    &::after {
+      width: 0.95rem;
+    }
+  }
+
+  .badge {
+    width: 2.9rem;
+    height: 3.3rem;
+    margin-bottom: 1rem;
+  }
+
+  h1 { font-size: 1.4rem; }
+
+  .sub {
+    margin-bottom: 1rem;
+    font-size: 0.9rem;
+  }
+
+  form {
+    gap: 0.9rem;
+  }
+
+  .social-divider {
+    margin: 1rem 0 0.75rem;
+  }
+
+  .social-buttons {
+    gap: 0.6rem;
+  }
+
+  .foot {
+    margin-top: 1rem;
+    padding-top: 0.75rem;
+  }
+
+  // iOS-ზე 16px ართმევს ველზე ავტო-ზუმს
+  input {
+    font-size: 1rem;
+  }
+
+}
+
+// ძალიან ვიწრო ეკრანები (320px-მდე)
+@media (max-width: 360px) {
+  :host {
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+
+  .door {
+    padding: 1.5rem 0.9rem 1.15rem;
+  }
+
+  h1 { font-size: 1.25rem; }
+
+  .pw-wrap input { padding-right: 4.75rem; }
+
+  .eye {
+    padding: 0 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .provider-btn {
+    gap: 0.5rem;
+    padding: 0 0.7rem;
+    font-size: 0.875rem;
+
+    small {
+      padding: 0.1rem 0.4rem;
+      font-size: 0.6875rem;
+    }
+  }
+
+  .foot { font-size: 0.85rem; }
+}

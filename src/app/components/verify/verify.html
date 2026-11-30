@@ -1,0 +1,41 @@
+<section class="door" aria-labelledby="ver-title">
+  <div class="badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <rect x="3" y="5" width="18" height="14" rx="3" /><path d="m4 7 8 6 8-6" />
+    </svg>
+  </div>
+
+  <div class="steps"><span class="done">{{ i18n.t('steps.account') }}</span><span class="done">{{ i18n.t('steps.verification') }}</span></div>
+  <h1 id="ver-title">{{ i18n.t('verify.title') }}</h1>
+  <p class="sub">{{ i18n.t('verify.codeSent') }} <b>{{ email }}</b></p>
+
+  <div class="otp" [class.bad]="error()" role="group" [attr.aria-label]="i18n.t('verify.codeLabel')">
+    @for (d of digits(); track $index) {
+      <input #box inputmode="numeric" autocomplete="one-time-code" maxlength="1"
+             [class.filled]="d" [class.ok]="success()"
+             [attr.aria-label]="i18n.t('verify.digit') + ' ' + ($index + 1)"
+             (input)="onInput($index, $event)"
+             (keydown)="onKeydown($index, $event)"
+             (paste)="onPaste($event)" />
+    }
+  </div>
+
+  <p class="status" [class.error]="error()" [class.success]="success()" aria-live="polite">
+    @if (success()) { {{ i18n.t('verify.success') }} } @else { {{ i18n.translateServerMessage(error()) }} }
+  </p>
+
+  <button class="btn" type="button" [disabled]="!complete() || loading()" (click)="submit()">
+    {{ loading() ? i18n.t('verify.checking') : i18n.t('verify.confirm') }}
+  </button>
+
+  <p class="foot">
+    @if (seconds() > 0) {
+      {{ i18n.t('verify.resendPrefix') }} <b>{{ countdown() }}</b>{{ i18n.t('verify.resendSuffix') }}
+    } @else {
+      <button class="link text-button" type="button" [disabled]="resending()" (click)="resend()">
+        {{ resending() ? i18n.t('register.sending') : i18n.t('verify.resend') }}
+      </button>
+    }
+  </p>
+  <p class="foot"><a class="link" routerLink="/auth/register">{{ i18n.t('verify.changeEmail') }}</a></p>
+</section>

@@ -1,0 +1,255 @@
+<div class="panel-layout">
+  <aside class="sidebar">
+    <a class="panel-brand" routerLink="/auth/home"><span>D</span><strong>Domio</strong></a>
+    <nav [attr.aria-label]="i18n.t('admin.nav')">
+      <button type="button" [class.active]="section() === 'overview'" (click)="selectSection('overview')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>{{ i18n.t('admin.overview') }}</button>
+      <button type="button" [class.active]="section() === 'users'" (click)="selectSection('users')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2"/><path d="M3 21v-2a6 6 0 0 1 12 0v2M15 14a5 5 0 0 1 6 5v2"/></svg></span>{{ i18n.t('admin.users') }}</button>
+      <button type="button" [class.active]="section() === 'listings'" (click)="selectSection('listings')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>{{ i18n.t('admin.listings') }}</button>
+      <button type="button" [class.active]="section() === 'categories'" (click)="selectSection('categories')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 9-9 9-9-9Z"/></svg></span>{{ i18n.t('admin.categories') }}</button>
+      <button type="button" [class.active]="section() === 'vip'" (click)="selectSection('vip')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span>{{ i18n.t('admin.vipMembers') }}</button>
+      <a routerLink="/support"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg></span>{{ i18n.t('admin.supportInbox') }}</a>
+    </nav>
+  </aside>
+  <main class="panel-main">
+    <header class="panel-header">
+      <div>
+        <span>{{ i18n.t('admin.controlCenter') }}</span>
+        <h1>{{ sectionName(section()) }}</h1>
+      </div>
+      <a routerLink="/auth/account" class="account-chip" [attr.aria-label]="i18n.t('admin.account')">A</a>
+    </header>
+
+    @if (error()) { <p class="panel-error" role="alert">{{ error() }}</p> }
+
+    @if (loading()) {
+      <div class="skeleton-grid" role="status" [attr.aria-label]="i18n.t('common.loading')"><span></span><span></span><span></span><span></span></div>
+    } @else {
+      @if (section() === 'overview') {
+        @if (dashboard(); as stats) {
+          <section class="metric-grid">
+            <article><span class="metric-icon users">♙</span><div><small>{{ i18n.t('admin.totalUsers') }}</small><strong>{{ stats.totalUsers }}</strong></div><em>{{ stats.activeUsers }} {{ i18n.t('admin.active') }}</em></article>
+            <article><span class="metric-icon listings">⌂</span><div><small>{{ i18n.t('admin.totalListings') }}</small><strong>{{ stats.totalProducts }}</strong></div><em>{{ stats.activeProducts }} {{ i18n.t('admin.active') }}</em></article>
+            <article><span class="metric-icon pending">◷</span><div><small>{{ i18n.t('admin.pendingListings') }}</small><strong>{{ stats.pendingProducts }}</strong></div><em>{{ i18n.t('admin.reviewRequired') }}</em></article>
+            <article><span class="metric-icon orders">◆</span><div><small>{{ i18n.t('admin.orders') }}</small><strong>{{ stats.totalOrders }}</strong></div><em>{{ stats.pendingOrders }} {{ i18n.t('admin.pending') }}</em></article>
+          </section>
+        }
+
+        <section class="workspace-grid">
+          <article class="data-card users-card">
+            <div class="card-heading"><div><span>{{ i18n.t('admin.people') }}</span><h2>{{ i18n.t('admin.recentUsers') }}</h2></div><button type="button" (click)="selectSection('users')">{{ i18n.t('admin.viewAll') }}</button></div>
+            <div class="table">
+              @for (user of users(); track user.id) {
+                <div class="table-row">
+                  <div class="identity"><span>{{ user.firstName.charAt(0) || 'U' }}</span><div><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></div></div>
+                  <span class="role">{{ i18n.roleName(user.role) }}</span>
+                  @if (user.vipLevel !== 'Basic') { <span class="vip">{{ i18n.vipLevelName(user.vipLevel) }}</span> } @else { <span class="plain">{{ i18n.t('admin.basic') }}</span> }
+                  <span class="plain">{{ user.isActive ? i18n.t('admin.active') : i18n.t('admin.inactive') }}</span>
+                </div>
+              } @empty { <p class="empty">{{ i18n.t('admin.noUsers') }}</p> }
+            </div>
+          </article>
+
+          <article class="data-card categories-card">
+            <div class="card-heading"><div><span>{{ i18n.t('admin.catalog') }}</span><h2>{{ i18n.t('admin.categories') }}</h2></div><button type="button" (click)="selectSection('categories')">{{ i18n.t('admin.viewAll') }}</button></div>
+            @for (category of categories().slice(0, 5); track category.id) {
+              <div class="category-row"><span>{{ category.categoryName }}</span><strong>{{ category.productCount }}</strong></div>
+            } @empty { <p class="empty">{{ i18n.t('admin.noCategories') }}</p> }
+          </article>
+        </section>
+
+        <section class="data-card">
+          <div class="card-heading"><div><span>{{ i18n.t('admin.marketplace') }}</span><h2>{{ i18n.t('admin.activeListings') }}</h2></div><button type="button" (click)="selectSection('listings')">{{ i18n.t('admin.viewAll') }}</button></div>
+          <div class="listing-table">
+            @for (product of products(); track product.id) {
+              <article>
+                <div class="listing-thumb">{{ product.title?.charAt(0) || 'D' }}</div>
+                <div><strong>{{ product.title || i18n.t('catalog.untitled') }}</strong><small>{{ product.city }} · {{ product.district }}</small></div>
+                <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
+                <strong>{{ product.price | number:'1.0-0' }} {{ product.currency }}</strong>
+                <span class="status active">{{ i18n.listingStatusName(product.status) }}</span>
+              </article>
+            } @empty { <p class="empty">{{ i18n.t('admin.noActiveListings') }}</p> }
+          </div>
+        </section>
+      }
+
+      @if (section() === 'users') {
+        <section class="data-card">
+          <div class="card-heading">
+            <div><span>{{ i18n.t('admin.controlCenter') }}</span><h2>{{ i18n.t('admin.userManagement') }}</h2></div>
+            <button type="button" (click)="toggleCreateUser()">{{ creatingUser() ? i18n.t('admin.closeForm') : i18n.t('admin.createUser') }}</button>
+          </div>
+          @if (creatingUser()) {
+            <form class="admin-form" (submit)="createUser(); $event.preventDefault()">
+              <label>{{ i18n.t('admin.accountType') }}
+                <select [value]="userCreateKind()" (change)="setUserCreateKind($any($event.target).value)">
+                  <option value="admin">{{ i18n.t('admin.adminRole') }}</option><option value="agent">{{ i18n.t('admin.agentRole') }}</option>
+                  <option value="support">{{ i18n.t('admin.supportRole') }}</option><option value="staff">{{ i18n.t('admin.staffSupport') }}</option>
+                </select>
+              </label>
+              <label>{{ i18n.t('common.email') }}<input type="email" required maxlength="256" [value]="userCreateForm().email" (input)="updateUserCreateField('email', $any($event.target).value)"></label>
+              <label>{{ i18n.t('admin.firstName') }}<input type="text" required maxlength="100" [value]="userCreateForm().firstName" (input)="updateUserCreateField('firstName', $any($event.target).value)"></label>
+              <label>{{ i18n.t('admin.lastName') }}<input type="text" required maxlength="100" [value]="userCreateForm().lastName" (input)="updateUserCreateField('lastName', $any($event.target).value)"></label>
+              <label>{{ i18n.t('admin.phone') }}<input type="tel" required maxlength="20" [value]="userCreateForm().phone" (input)="updateUserCreateField('phone', $any($event.target).value)"></label>
+              <label>{{ i18n.t('admin.password') }}<input type="password" required minlength="12" maxlength="128" pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[^A-Za-z0-9]).{12,128}" [value]="userCreateForm().password" (input)="updateUserCreateField('password', $any($event.target).value)"><small>{{ i18n.t('admin.passwordRule') }}</small></label>
+              <button type="submit" [disabled]="savingUser()">{{ savingUser() ? i18n.t('admin.creating') : i18n.t('admin.createAccount') }}</button>
+            </form>
+          }
+          <div class="panel-filters">
+            <label>{{ i18n.t('admin.searchUsers') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('admin.searchIdentity')"></label>
+            <label>{{ i18n.t('admin.roleFilter') }}<select [value]="roleFilter()" (change)="onRoleChange($any($event.target).value)"><option value="">{{ i18n.t('admin.allRoles') }}</option><option value="Customer">{{ i18n.roleName('Customer') }}</option><option value="Admin">{{ i18n.roleName('Admin') }}</option><option value="Agent">{{ i18n.roleName('Agent') }}</option><option value="Support">{{ i18n.roleName('Support') }}</option></select></label>
+            <label>{{ i18n.t('admin.accountStatus') }}<select [value]="activeFilter()" (change)="onActiveChange($any($event.target).value)"><option value="all">{{ i18n.t('admin.allAccounts') }}</option><option value="active">{{ i18n.t('admin.active') }}</option><option value="inactive">{{ i18n.t('admin.inactive') }}</option></select></label>
+            <label>{{ i18n.t('admin.verification') }}<select [value]="verifiedFilter()" (change)="onVerifiedChange($any($event.target).value)"><option value="all">{{ i18n.t('admin.allVerification') }}</option><option value="verified">{{ i18n.t('admin.verified') }}</option><option value="unverified">{{ i18n.t('admin.unverified') }}</option></select></label>
+          </div>
+          <div class="panel-filters vip-duration"><label>{{ i18n.t('admin.vipDuration') }}<input type="number" min="1" max="3650" [value]="vipExpiryDays()" (input)="vipExpiryDays.set(+$any($event.target).value)"></label><p class="panel-note">{{ i18n.t('admin.vipDurationNote') }}</p></div>
+          <div class="table">
+            @for (user of users(); track user.id) {
+              <div class="table-row admin-user-row">
+                <div class="identity"><span>{{ user.firstName.charAt(0) || 'U' }}</span><div><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }} · {{ user.phone || i18n.t('admin.noPhone') }}</small></div></div>
+                <span class="role">{{ i18n.roleName(user.role) }}</span>
+                <label class="inline-field">{{ i18n.t('admin.vipLevel') }}
+                  <select [value]="user.vipLevel" [disabled]="savingUserId() === user.id" (change)="setVip(user, $any($event.target).value, $any($event.target))">
+                    @for (level of vipLevels; track level) { <option [value]="level">{{ i18n.vipLevelName(level) }}</option> }
+                  </select>
+                </label>
+                <label class="inline-field">{{ i18n.t('admin.role') }}
+                  <select [value]="user.role" [disabled]="savingUserId() === user.id" (change)="setUserRole(user, $any($event.target).value, $any($event.target))">
+                    @for (role of ['Customer', 'Admin', 'Agent', 'Support']; track role) { <option [value]="role">{{ i18n.roleName(role) }}</option> }
+                  </select>
+                </label>
+                <button class="status" [class.off]="!user.isVerified" [disabled]="savingUserId() === user.id" type="button" (click)="setUserVerified(user)">{{ user.isVerified ? i18n.t('admin.verified') : i18n.t('admin.unverified') }}</button>
+                <button class="status" [class.off]="!user.isActive" [disabled]="savingUserId() === user.id" type="button" (click)="toggleUser(user)">
+                  {{ savingUserId() === user.id ? i18n.t('common.loading') : user.isActive ? i18n.t('admin.active') : i18n.t('admin.inactive') }}
+                </button>
+              </div>
+            } @empty { <p class="empty">{{ i18n.t('admin.noMatchingUsers') }}</p> }
+          </div>
+          <div class="pagination"><span>{{ pageLabel() }}</span><div><button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">{{ i18n.t('common.previous') }}</button><button type="button" [disabled]="page() * pageSize >= totalCount() || loading()" (click)="changePage(1)">{{ i18n.t('common.next') }}</button></div></div>
+        </section>
+      }
+
+      @if (section() === 'listings') {
+        <section class="data-card">
+          <div class="card-heading"><div><span>{{ i18n.t('admin.marketplace') }}</span><h2>{{ i18n.t('admin.listingManagement') }}</h2></div><button type="button" (click)="openNewProduct()">{{ i18n.t('admin.addListing') }}</button></div>
+          @if (showProductEditor()) {
+            <section class="product-editor" [attr.aria-label]="i18n.t('admin.listingManagement')">
+              <div class="card-heading"><div><span>{{ i18n.t(productEditingId() ? 'admin.editListing' : 'admin.newListing') }}</span><h2>{{ i18n.t(productEditingId() ? 'admin.listingDetails' : 'admin.createListing') }}</h2></div><button type="button" [disabled]="productSaving()" (click)="closeProductEditor()">{{ i18n.t('common.close') }}</button></div>
+              @if (productEditorLoading()) { <p class="empty" role="status">{{ i18n.t('common.loading') }}</p> }
+              @else {
+                <form class="admin-form product-form" (submit)="onProductSubmit($event)">
+                  @if (productValidationFields().length) {
+                    <div class="field-validation-summary wide" role="alert">
+                      @for (validation of productValidationFields(); track validation.field) {
+                        <p><strong>{{ validation.field }}:</strong> {{ validation.messages.join(' ') }}</p>
+                      }
+                    </div>
+                  }
+                  <label class="wide">{{ i18n.t('admin.title') }}<input required minlength="5" maxlength="200" [value]="productForm().title" (input)="updateProductField('title', $any($event.target).value)">@for (message of productFieldMessages('Title'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label class="wide">{{ i18n.t('admin.description') }}<textarea maxlength="4000" rows="3" [value]="productForm().description || ''" (input)="updateProductField('description', $any($event.target).value)"></textarea></label>
+                  <label>{{ i18n.t('admin.dealType') }}<select [value]="productForm().dealType" (change)="updateProductField('dealType', $any($event.target).value)">@for (type of dealTypes; track type) { <option [value]="type">{{ i18n.dealTypeName(type) }}</option> }</select>@for (message of productFieldMessages('DealType'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.propertyType') }}<select [value]="productForm().propertyType" (change)="updateProductField('propertyType', $any($event.target).value)">@for (type of propertyTypes; track type) { <option [value]="type">{{ i18n.propertyTypeName(type) }}</option> }</select>@for (message of productFieldMessages('PropertyType'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.condition') }} <small>{{ i18n.t('common.optional') }}</small><select [value]="productForm().condition || ''" (change)="updateProductField('condition', $any($event.target).value)"><option value="">{{ i18n.t('common.notSpecified') }}</option>@for (condition of conditions; track condition) { <option [value]="condition">{{ i18n.conditionName(condition) }}</option> }</select></label>
+                  <label>{{ i18n.t('admin.status') }}<select [value]="productForm().status" (change)="updateProductField('status', $any($event.target).value)">@for (status of ['Draft', 'Pending', 'Active', 'Reserved', 'Sold', 'Rented', 'Expired', 'Rejected', 'Archived']; track status) { <option [value]="status">{{ i18n.listingStatusName(status) }}</option> }</select></label>
+                  <label>{{ i18n.t('admin.price') }}<input type="number" min="0.01" max="1000000000" step="any" required [value]="productForm().price" (input)="updateProductNumber('price', $any($event.target).value)">@for (message of productFieldMessages('Price'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.currency') }}<select [value]="productForm().currency" (change)="updateProductField('currency', $any($event.target).value)"><option value="GEL">GEL</option><option value="USD">USD</option><option value="EUR">EUR</option></select></label>
+                  <label>{{ i18n.t('admin.area') }}<input type="number" min="0.01" max="1000000" step="any" required [value]="productForm().areaM2" (input)="updateProductNumber('areaM2', $any($event.target).value)">@for (message of productFieldMessages('AreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.landArea') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="0.01" max="99999999.99" step="any" [value]="productForm().landAreaM2 ?? ''" (input)="updateProductNumber('landAreaM2', $any($event.target).value)">@for (message of productFieldMessages('LandAreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.rooms') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="0" max="100" [value]="productForm().rooms ?? ''" (input)="updateProductNumber('rooms', $any($event.target).value)"></label>
+                  <label>{{ i18n.t('admin.bedrooms') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="0" max="100" [value]="productForm().bedrooms ?? ''" (input)="updateProductNumber('bedrooms', $any($event.target).value)"></label>
+                  <label>{{ i18n.t('admin.bathrooms') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="0" max="100" [value]="productForm().bathrooms ?? ''" (input)="updateProductNumber('bathrooms', $any($event.target).value)">@for (message of productFieldMessages('Bathrooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.floor') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="0" max="300" [value]="productForm().floor ?? ''" (input)="updateProductNumber('floor', $any($event.target).value)"></label>
+                  <label>{{ i18n.t('admin.totalFloors') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="1" max="300" [value]="productForm().totalFloors ?? ''" (input)="updateProductNumber('totalFloors', $any($event.target).value)"></label>
+                  <label>{{ i18n.t('admin.yearBuilt') }} <small>{{ i18n.t('common.optional') }}</small><input type="number" min="1800" [max]="currentYearPlusFive" [value]="productForm().yearBuilt ?? ''" (input)="updateProductNumber('yearBuilt', $any($event.target).value)">@for (message of productFieldMessages('YearBuilt'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.pledge') }}@if (productForm().dealType === 'Pledge') { <strong>*</strong> } @else { <small>{{ i18n.t('common.optional') }}</small> }<input type="number" min="0.01" max="1000000000" step="any" [required]="productForm().dealType === 'Pledge'" [value]="productForm().pledgeAmount ?? ''" (input)="updateProductNumber('pledgeAmount', $any($event.target).value)">@for (message of productFieldMessages('PledgeAmount'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.deposit') }}<input type="number" min="0" max="1000000000" step="any" [value]="productForm().deposit ?? ''" (input)="updateProductNumber('deposit', $any($event.target).value)"></label>
+                  <label>{{ i18n.t('admin.city') }}<input required maxlength="100" [value]="productForm().city" (input)="updateProductField('city', $any($event.target).value)">@for (message of productFieldMessages('City'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.district') }}<input required maxlength="100" [value]="productForm().district" (input)="updateProductField('district', $any($event.target).value)">@for (message of productFieldMessages('District'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label class="wide">{{ i18n.t('admin.address') }}<input required maxlength="300" [value]="productForm().address" (input)="updateProductField('address', $any($event.target).value)">@for (message of productFieldMessages('Address'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.category') }}<select required [value]="productForm().categoryId || ''" (change)="updateProductField('categoryId', $any($event.target).value)"><option value="">{{ i18n.t('admin.selectCategory') }}</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ i18n.propertyTypeName(category.categoryName) }}</option> }</select>@for (message of productFieldMessages('CategoryId'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+                  <label>{{ i18n.t('admin.ownerId') }}<input [value]="productForm().ownerId || ''" (input)="updateProductField('ownerId', $any($event.target).value)" [placeholder]="i18n.t('admin.optionalAccountId')"></label>
+                  <label>{{ i18n.t('admin.expiresAt') }}<input type="datetime-local" [value]="productForm().expiresAtInput" (input)="updateProductField('expiresAtInput', $any($event.target).value)"></label>
+                  <label class="check-field"><input type="checkbox" [checked]="productForm().isPromoted" (change)="setPromoted($any($event.target).checked)"> {{ i18n.t('admin.promoted') }}</label>
+                  <label>{{ i18n.t('admin.promotionEnds') }}<input type="datetime-local" [disabled]="!productForm().isPromoted" [value]="productForm().promotedUntilInput" (input)="updateProductField('promotedUntilInput', $any($event.target).value)"></label>
+                  <button type="submit" [disabled]="productSaving()">{{ productSaving() ? i18n.t('admin.creating') : i18n.t('admin.saveListing') }}</button>
+                </form>
+                @if (productEditingId()) {
+                  <div class="image-manager">
+                    <h3>{{ i18n.t('admin.listingImages') }} ({{ productImages().length }}/6)</h3>
+                    <div class="image-list">@for (image of productImages(); track image.id) {
+                      <article><img [src]="image.url" [alt]="image.isMain ? i18n.t('admin.mainImage') : i18n.t('admin.image')"><span>{{ image.isMain ? i18n.t('admin.mainImage') : i18n.t('admin.image') }}</span><button type="button" [disabled]="image.isMain" (click)="setMainImage(image)">{{ i18n.t('admin.setMain') }}</button><button type="button" (click)="deleteImage(image)">{{ i18n.t('common.remove') }}</button></article>
+                    } @empty { <p class="empty">{{ i18n.t('admin.noImages') }}</p> }</div>
+                    <div class="image-upload"><input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selectImageFiles($event)"><button type="button" [disabled]="productSaving() || imageFiles().length === 0" (click)="uploadImages()">{{ i18n.t('admin.uploadImages') }} {{ imageFiles().length || '' }}</button></div>
+                  </div>
+                }
+              }
+            </section>
+          }
+          <div class="panel-filters"><label>{{ i18n.t('admin.searchListings') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('admin.searchListingHint')"></label></div>
+          <div class="listing-table admin-listings">
+            @for (product of products(); track product.id) {
+              <article>
+                <div class="listing-thumb">{{ product.title?.charAt(0) || 'D' }}</div>
+                <div><strong>{{ product.title || i18n.t('catalog.untitled') }}</strong><small>{{ product.city }} · {{ product.district }} · {{ product.ownerEmail || i18n.t('admin.ownerNotListed') }}</small></div>
+                <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
+                <strong>{{ product.price | number:'1.0-0' }} {{ product.currency }}</strong>
+                <label class="inline-field">{{ i18n.t('admin.status') }}
+                  <select [value]="product.status || 'Draft'" [disabled]="savingProductId() === product.id" (change)="setProductStatus(product, $any($event.target).value, $any($event.target))">
+                    @for (status of ['Draft', 'Pending', 'Active', 'Reserved', 'Sold', 'Rented', 'Expired', 'Rejected', 'Archived']; track status) {
+                      <option [value]="status">{{ i18n.listingStatusName(status) }}</option>
+                    }
+                  </select>
+                </label>
+                <button type="button" [disabled]="productSaving()" (click)="editProduct(product)">{{ i18n.t('common.edit') }}</button>
+              </article>
+            } @empty { <p class="empty">{{ i18n.t('admin.noMatchingListings') }}</p> }
+          </div>
+          <div class="pagination"><span>{{ pageLabel() }}</span><div><button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">{{ i18n.t('common.previous') }}</button><button type="button" [disabled]="page() * pageSize >= totalCount() || loading()" (click)="changePage(1)">{{ i18n.t('common.next') }}</button></div></div>
+        </section>
+      }
+
+      @if (section() === 'categories') {
+        <section class="data-card">
+          <div class="card-heading"><div><span>{{ i18n.t('admin.catalog') }}</span><h2>{{ i18n.t('admin.propertyCategories') }}</h2></div></div>
+          <div class="panel-filters category-create">
+            <label>{{ i18n.t('admin.newCategory') }}<input type="text" [value]="newCategoryName()" (input)="newCategoryName.set($any($event.target).value)" minlength="2" maxlength="100" [placeholder]="i18n.t('admin.categoryName')"></label>
+            <button type="button" [disabled]="savingCategory() || newCategoryName().trim().length < 2" (click)="createCategory()">{{ savingCategory() ? i18n.t('common.loading') : i18n.t('admin.addCategory') }}</button>
+          </div>
+          <div class="panel-filters"><label>{{ i18n.t('admin.categorySearch') }}<input type="search" [value]="categorySearch()" (input)="onCategorySearch($any($event.target).value)" [placeholder]="i18n.t('admin.categoryName')"></label></div>
+          @for (category of visibleCategories(); track category.id) {
+            <div class="category-row category-admin-row">
+              @if (editingCategoryId() === category.id) {
+                <input type="text" [value]="editedCategoryName()" (input)="editedCategoryName.set($any($event.target).value)" minlength="2" maxlength="100" [attr.aria-label]="i18n.t('admin.categoryName')">
+                <span>{{ category.productCount }} {{ i18n.t('admin.listingsCount') }}</span>
+                <button type="button" [disabled]="savingCategory() || editedCategoryName().trim().length < 2" (click)="saveCategory(category)">{{ i18n.t('common.save') }}</button>
+                <button type="button" [disabled]="savingCategory()" (click)="editingCategoryId.set(null)">{{ i18n.t('common.cancel') }}</button>
+              } @else {
+                <span>{{ category.categoryName }}</span>
+                <strong>{{ category.productCount }}</strong>
+                <button type="button" [disabled]="savingCategory()" (click)="beginEditCategory(category)">{{ i18n.t('admin.rename') }}</button>
+                <button type="button" [disabled]="savingCategory() || category.productCount > 0" [attr.title]="category.productCount > 0 ? i18n.t('admin.categoryInUse') : null" (click)="deleteCategory(category)">{{ i18n.t('common.delete') }}</button>
+              }
+            </div>
+          } @empty { <p class="empty">{{ i18n.t(categories().length ? 'admin.noMatchingCategories' : 'admin.noCategories') }}</p> }
+        </section>
+      }
+
+      @if (section() === 'vip') {
+        <section class="data-card">
+          <div class="card-heading"><div><span>{{ i18n.t('admin.memberships') }}</span><h2>{{ i18n.t('admin.vipDirectory') }}</h2></div><button type="button" (click)="selectSection('users')">{{ i18n.t('admin.manageUsers') }}</button></div>
+          <div class="panel-filters"><label>{{ i18n.t('admin.searchVip') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('admin.searchIdentity')"></label></div>
+          <div class="table">
+            @for (user of users(); track user.id) {
+              <div class="table-row admin-user-row">
+                <div class="identity"><span>{{ user.firstName.charAt(0) || 'U' }}</span><div><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }}</small></div></div>
+                <span class="role">{{ i18n.roleName(user.role) }}</span>
+                <span class="vip">{{ i18n.vipLevelName(user.vipLevel) }}</span>
+                <span class="plain">{{ i18n.format('admin.vipExpires', { date: user.vipExpiresAt ? ((user.vipExpiresAt | date:'mediumDate') || '—') : '—' }) }}</span>
+              </div>
+            } @empty { <p class="empty">{{ i18n.t('admin.noVip') }}</p> }
+          </div>
+          <div class="pagination"><span>{{ pageLabel() }}</span><div><button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">{{ i18n.t('common.previous') }}</button><button type="button" [disabled]="page() * pageSize >= totalCount() || loading()" (click)="changePage(1)">{{ i18n.t('common.next') }}</button></div></div>
+        </section>
+      }
+    }
+  </main>
+</div>

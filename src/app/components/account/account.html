@@ -1,0 +1,81 @@
+<div class="account-page">
+  @if (loading()) {
+    <section class="account-card account-loading" role="status">
+      <div class="profile-skeleton avatar-skeleton"></div>
+      <div class="profile-skeleton name-skeleton"></div>
+      <div class="profile-skeleton detail-skeleton"></div>
+    </section>
+  } @else if (user(); as profile) {
+    <section class="account-card" aria-labelledby="account-title">
+      <div class="account-hero">
+        <div class="account-avatar" aria-hidden="true">{{ initials(profile) }}</div>
+        <div class="account-heading">
+          <span class="account-eyebrow">{{ i18n.t('account.profile') }}</span>
+          <h1 id="account-title">{{ profile.name || i18n.t('account.defaultUser') }}</h1>
+          <p>{{ i18n.t('account.signedIn') }}</p>
+        </div>
+        <span class="role-badge">{{ i18n.roleName(profile.role) }}</span>
+      </div>
+
+      <div class="account-details">
+        <article>
+          <span class="detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg></span>
+          <div><span>{{ i18n.t('account.name') }}</span><strong>{{ profile.name || i18n.t('account.defaultUser') }}</strong></div>
+        </article>
+        <article>
+          <span class="detail-icon" aria-hidden="true">@</span>
+          <div><span>{{ i18n.t('account.email') }}</span><strong>{{ profile.email || '—' }}</strong></div>
+        </article>
+        <article>
+          <span class="detail-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="3"/><path d="M5 21v-2a7 7 0 0 1 14 0v2"/></svg></span>
+          <div><span>{{ i18n.t('account.role') }}</span><strong>{{ i18n.roleName(profile.role) }}</strong></div>
+        </article>
+      </div>
+
+      @if (panelPath(); as path) {
+        <section class="account-panel-callout" aria-label="{{ i18n.t('account.workspace') }}">
+          <div>
+            <span>{{ i18n.t('account.workspace') }}</span>
+            <strong>{{ i18n.t(panelLabel()) }}</strong>
+            <p>{{ i18n.t('account.workspaceText') }}</p>
+          </div>
+          <a class="account-link primary-link" [routerLink]="path">{{ i18n.t('account.openWorkspace') }} <span aria-hidden="true">→</span></a>
+        </section>
+      }
+
+      @if (error()) {
+        <p class="account-error" role="alert">{{ i18n.translateServerMessage(error()) }}</p>
+      }
+
+      <div class="account-actions">
+        <button class="account-button secondary-btn" type="button" [disabled]="refreshing() || !isAuthenticated()" (click)="refreshSession()">
+          <span aria-hidden="true">↻</span>
+          {{ refreshing() ? i18n.t('account.refreshing') : i18n.t('account.refresh') }}
+        </button>
+        <button class="account-button logout-btn" type="button" [disabled]="loggingOut()" (click)="logout()">
+          <span aria-hidden="true">→</span>
+          {{ loggingOut() ? i18n.t('account.loggingOut') : i18n.t('account.logout') }}
+        </button>
+      </div>
+    </section>
+  } @else {
+    <section class="account-card account-empty" role="alert">
+      <span class="detail-icon" aria-hidden="true">!</span>
+      <h1 id="account-title">{{ i18n.t('account.title') }}</h1>
+      <p class="account-error">{{ i18n.translateServerMessage(error()) }}</p>
+      @if (!isAuthenticated()) {
+        <a class="account-link primary-link" routerLink="/auth/login">{{ i18n.t('account.login') }}</a>
+      }
+      <div class="account-actions">
+        <button class="account-button secondary-btn" type="button" [disabled]="refreshing() || !isAuthenticated()" (click)="refreshSession()">
+          <span aria-hidden="true">↻</span>
+          {{ refreshing() ? i18n.t('account.refreshing') : i18n.t('account.refresh') }}
+        </button>
+        <button class="account-button logout-btn" type="button" [disabled]="loggingOut()" (click)="logout()">
+          <span aria-hidden="true">→</span>
+          {{ loggingOut() ? i18n.t('account.loggingOut') : i18n.t('account.logout') }}
+        </button>
+      </div>
+    </section>
+  }
+</div>

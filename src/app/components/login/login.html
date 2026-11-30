@@ -1,0 +1,82 @@
+<!-- ფონის სცენა: fixed არის, ამიტომ მთელ ეკრანს ფარავს (მარჯვენა მხარესაც) -->
+@if (!modal()) {
+  <div class="scene" aria-hidden="true">
+    <div class="sun"></div>
+    <div class="layer layer-far"></div>
+    <div class="layer layer-mid"></div>
+    <div class="layer layer-front"></div>
+    <div class="layer layer-lights"></div>
+  </div>
+}
+
+<section class="door login-door" [class.modal-door]="modal()" aria-labelledby="login-title">
+  <div class="badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4" />
+      <path d="M10 17l5-5-5-5M15 12H3" />
+    </svg>
+  </div>
+
+  <h1 id="login-title">{{ i18n.t('login.title') }}</h1>
+  <p class="sub">{{ i18n.t('login.subtitle') }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="identifier">{{ i18n.t('login.identifier') }}</label>
+      <input
+        id="identifier"
+        type="text"
+        formControlName="identifier"
+        autocomplete="username"
+        [placeholder]="i18n.t('login.identifierPlaceholder')"
+        [class.invalid]="invalid('identifier')"
+        [attr.aria-invalid]="invalid('identifier')"
+        [attr.aria-describedby]="invalid('identifier') ? 'identifier-error' : null"
+      />
+      @if (invalid('identifier')) {
+        <p id="identifier-error" class="field-error">{{ i18n.t('login.identifierRequired') }}</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="password">{{ i18n.t('register.password') }}</label>
+      <div class="pw-wrap">
+        <input
+          id="password"
+          [type]="showPassword() ? 'text' : 'password'"
+          formControlName="password"
+          autocomplete="current-password"
+          [class.invalid]="invalid('password')"
+          [attr.aria-invalid]="invalid('password')"
+          [attr.aria-describedby]="invalid('password') ? 'password-error' : null"
+        />
+        <button class="eye" type="button" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? i18n.t('password.hide') : i18n.t('password.show') }}
+        </button>
+      </div>
+      @if (invalid('password')) {
+        <p id="password-error" class="field-error">{{ i18n.t('login.passwordRequired') }}</p>
+      }
+    </div>
+
+    @if (serverError()) {
+      <p class="server-error" role="alert">{{ i18n.translateServerMessage(serverError()) }}</p>
+    }
+    <button class="btn" type="submit" [disabled]="loading()">
+      {{ loading() ? i18n.t('login.checking') : i18n.t('login.submit') }}
+    </button>
+  </form>
+
+  <div class="social-divider"><span>{{ i18n.t('social.or') }}</span></div>
+  <div class="social-buttons" [attr.aria-label]="i18n.t('login.socialLabel')">
+    <app-google-auth-button [disabled]="loading()" (credential)="authenticateWithGoogle($event)" (loadError)="socialError.set($event)" />
+    @if (socialError()) { <p class="field-error" role="alert">{{ i18n.translateServerMessage(socialError()) }}</p> }
+    <button class="provider-btn" type="button" disabled>
+      <span class="provider-icon facebook-icon" aria-hidden="true">f</span>
+      <span class="provider-label">{{ i18n.t('social.facebook') }}</span>
+      <small>{{ i18n.t('social.comingSoon') }}</small>
+    </button>
+  </div>
+
+  <p class="foot">{{ i18n.t('login.noAccount') }} <a class="link" routerLink="/auth/register" (click)="close.emit()">{{ i18n.t('nav.register') }}</a></p>
+</section>

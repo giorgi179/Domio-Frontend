@@ -1,0 +1,93 @@
+<div class="scene" aria-hidden="true">
+  <div class="sun"></div>
+  <div class="layer layer-far"></div>
+  <div class="layer layer-mid"></div>
+  <div class="layer layer-front"></div>
+  <div class="layer layer-lights"></div>
+</div>
+
+<section class="door register-door" aria-labelledby="reg-title">
+  <div class="badge">
+    <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+      aria-hidden="true">
+      <path d="M3 11 12 4l9 7v9H3z" />
+      <path d="M12 11v5m-2.5-2.5h5" />
+    </svg>
+  </div>
+
+  <div class="steps" aria-label="{{ i18n.t('steps.account') }}">
+    <span class="done">{{ i18n.t('steps.account') }}</span>
+    <span>{{ i18n.t('steps.verification') }}</span>
+  </div>
+  <h1 id="reg-title">{{ i18n.t('register.title') }}</h1>
+  <p class="sub">{{ i18n.t('register.subtitle') }}</p>
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="two">
+      <div class="field">
+        <label for="firstName">{{ i18n.t('register.firstName') }}</label>
+        <input id="firstName" type="text" formControlName="firstName" autocomplete="given-name"
+          [class.invalid]="invalid('firstName')" [attr.aria-invalid]="invalid('firstName')" />
+        @if (invalid('firstName')) { <p class="field-error">{{ i18n.t('register.firstNameRequired') }}</p> }
+      </div>
+      <div class="field">
+        <label for="lastName">{{ i18n.t('register.lastName') }}</label>
+        <input id="lastName" type="text" formControlName="lastName" autocomplete="family-name"
+          [class.invalid]="invalid('lastName')" [attr.aria-invalid]="invalid('lastName')" />
+        @if (invalid('lastName')) { <p class="field-error">{{ i18n.t('register.lastNameRequired') }}</p> }
+      </div>
+    </div>
+
+    <div class="field">
+      <label for="email">{{ i18n.t('register.email') }}</label>
+      <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="name@mail.com"
+        [class.invalid]="invalid('email')" [attr.aria-invalid]="invalid('email')" />
+      @if (invalid('email')) { <p class="field-error">{{ i18n.t('register.emailInvalid') }}</p> }
+    </div>
+
+    <div class="field">
+      <label for="password">{{ i18n.t('register.password') }}</label>
+      <div class="pw-wrap">
+        <input id="password" [type]="showPassword() ? 'text' : 'password'" formControlName="password"
+          autocomplete="new-password" [class.invalid]="invalid('password')" [attr.aria-invalid]="invalid('password')" />
+        <button type="button" class="eye" (click)="showPassword.set(!showPassword())">
+          {{ showPassword() ? i18n.t('password.hide') : i18n.t('password.show') }}
+        </button>
+      </div>
+      <div class="bar"><span [style.width.%]="strength * 20"></span></div>
+      <p class="hint" [class.field-error]="invalid('password')">
+        {{ invalid('password') ? i18n.t('register.passwordHint') : strengthLabel }}
+      </p>
+    </div>
+
+    <div class="check">
+      <label>
+        <input type="checkbox" formControlName="terms" />
+        <span>{{ i18n.t('register.terms') }} <a class="link" routerLink="/terms">{{ i18n.t('register.termsLink')
+            }}</a></span>
+      </label>
+      @if (invalid('terms')) { <p class="field-error">{{ i18n.t('register.termsRequired') }}</p> }
+    </div>
+
+    @if (serverError()) { <p class="server-error" role="alert">{{ i18n.translateServerMessage(serverError()) }}</p> }
+
+    <button class="btn" type="submit" [disabled]="loading()">
+      {{ loading() ? i18n.t('register.sending') : i18n.t('register.continue') }}
+    </button>
+  </form>
+
+  <div class="social-divider"><span>{{ i18n.t('social.or') }}</span></div>
+  <div class="social-buttons" [attr.aria-label]="i18n.t('login.socialLabel')">
+    <app-google-auth-button context="signup" [disabled]="loading()" (credential)="authenticateWithGoogle($event)"
+      (loadError)="socialError.set($event)" />
+    @if (socialError()) { <p class="field-error" role="alert">{{ i18n.translateServerMessage(socialError()) }}</p> }
+    <button class="provider-btn" type="button" disabled>
+      <span class="provider-icon facebook-icon" aria-hidden="true">f</span>
+      <span class="provider-label">{{ i18n.t('social.facebook') }}</span>
+      <small>{{ i18n.t('social.comingSoon') }}</small>
+    </button>
+  </div>
+
+  <p class="foot">{{ i18n.t('register.haveAccount') }} <a class="link" routerLink="/auth/login">{{ i18n.t('nav.login')
+      }}</a></p>
+</section>

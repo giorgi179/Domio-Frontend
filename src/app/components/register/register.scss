@@ -1,0 +1,122 @@
+@use '../login/login.scss' as *;
+
+.register-door {
+  max-width: 32rem;
+}
+
+.steps {
+  display: flex;
+  justify-content: center;
+  gap: 1.75rem;
+  margin: -0.25rem 0 1rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ink-faint);
+
+  span {
+    position: relative;
+
+    &:first-child::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: calc(100% + 0.55rem);
+      width: 0.65rem;
+      height: 1px;
+      background: var(--line-strong);
+    }
+  }
+
+  .done {
+    color: var(--brand-green);
+  }
+}
+
+.two {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.bar {
+  height: 0.25rem;
+  overflow: hidden;
+  background: var(--line);
+  border-radius: 999px;
+
+  span {
+    display: block;
+    height: 100%;
+    min-width: 0;
+    background: var(--brand-green-light);
+    border-radius: inherit;
+    transition: width 180ms ease;
+  }
+}
+
+.hint {
+  margin: -0.05rem 0 0;
+  min-height: 1.15rem;
+  font-size: 0.75rem;
+  line-height: 1.4;
+  color: var(--ink-faint);
+}
+
+.check {
+  label {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    font-size: 0.825rem;
+    line-height: 1.5;
+    color: var(--ink-soft);
+  }
+
+  input {
+    width: 1.05rem;
+    height: 1.05rem;
+    margin: 0.15rem 0 0;
+    accent-color: var(--brand-green);
+  }
+
+  .field-error {
+    margin-top: 0.35rem;
+  }
+}
+
+@media (max-width: 480px) {
+  .register-door {
+    max-width: 28rem;
+  }
+
+  .register-door form {
+    gap: 0.85rem;
+  }
+
+  .steps {
+    gap: 1.35rem;
+  }
+
+  .register-door .social-divider {
+    margin: 0.9rem 0 0.7rem;
+  }
+
+  .register-door .social-buttons {
+    gap: 0.55rem;
+  }
+
+  .register-door .foot {
+    margin-top: 0.9rem;
+    padding-top: 0.7rem;
+  }
+
+  .check label {
+    font-size: 0.8rem;
+  }
+}
+
+@media (max-width: 360px) {
+  .two {
+    grid-template-columns: 1fr;
+  }
+}

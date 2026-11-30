@@ -1,0 +1,22 @@
+import { Component, computed, inject } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { LocalizationService } from '../../services/localization';
+import { AuthService } from '../../services/auth';
+import { siteContact } from './site-contact';
+
+@Component({
+  selector: 'app-footer',
+  standalone: true,
+  imports: [RouterLink],
+  templateUrl: './footer.html',
+  styleUrl: './footer.scss'
+})
+export class Footer {
+  readonly i18n = inject(LocalizationService);
+  readonly auth = inject(AuthService);
+  readonly panelPath = computed(
+    () => this.auth.panelPathForRole(this.auth.currentRole()) ?? '/auth/account'
+  );
+  readonly contact = siteContact;
+  readonly year = new Date().getFullYear();
+}

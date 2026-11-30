@@ -1,0 +1,177 @@
+<section class="support-messenger" aria-labelledby="support-messenger-title">
+  <header class="messenger-heading">
+    <div>
+      <span>{{ i18n.t('supportChat.inbox') }}</span>
+      <h2 id="support-messenger-title">{{ title() }}</h2>
+      <p>{{ i18n.t('supportChat.intro') }}</p>
+    </div>
+  </header>
+
+  @if (!auth.isAuthenticated()) {
+    <section class="messenger-signin" aria-labelledby="messenger-signin-title">
+      <span class="signin-icon" aria-hidden="true">✉</span>
+      <h3 id="messenger-signin-title">{{ i18n.t('supportChat.signInTitle') }}</h3>
+      <p>{{ i18n.t('supportChat.signInText') }}</p>
+      <div class="signin-actions">
+        <button type="button" class="messenger-primary" (click)="loginModalOpen.set(true)">
+          {{ i18n.t('supportChat.signIn') }}
+        </button>
+        <a routerLink="/auth/register" class="messenger-secondary">
+          {{ i18n.t('supportChat.register') }}
+        </a>
+      </div>
+    </section>
+  } @else {
+    @if (notification(); as delivery) {
+      <div class="messenger-notice" [class.notice-failed]="!delivery.sent" role="status">
+        <p>{{ i18n.t(delivery.sent ? 'supportChat.notificationSent' : 'supportChat.notificationFailed') }}</p>
+        @if (!delivery.sent && delivery.reason) {
+          <small>{{ i18n.format('supportChat.notificationReason', { reason: delivery.reason }) }}</small>
+        }
+      </div>
+    }
+
+    @if (error()) { <p class="messenger-error" role="alert">{{ error() }}</p> }
+
+    <div class="messenger-grid" [class.inbox-mode]="isStaffInbox()">
+      @if (!isStaffInbox()) {
+        <section class="messenger-compose" aria-labelledby="new-conversation-title">
+          <h3 id="new-conversation-title">{{ i18n.t('supportChat.newConversation') }}</h3>
+          <form (ngSubmit)="createConversation()">
+            <label>
+              <span>{{ i18n.t('supportChat.subject') }}</span>
+              <input
+                type="text"
+                name="subject"
+                [ngModel]="subject()"
+                (ngModelChange)="subject.set($event)"
+                [placeholder]="i18n.t('supportChat.subjectHint')"
+                maxlength="120"
+                required
+              />
+            </label>
+            <label>
+              <span>{{ i18n.t('supportChat.message') }}</span>
+              <textarea
+                name="message"
+                [ngModel]="message()"
+                (ngModelChange)="message.set($event)"
+                [placeholder]="i18n.t('supportChat.messageHint')"
+                maxlength="5000"
+                rows="6"
+                required
+              ></textarea>
+            </label>
+            <button type="submit" class="messenger-primary" [disabled]="!canSend()">
+              {{ sending() ? i18n.t('supportChat.sending') : i18n.t('supportChat.send') }}
+            </button>
+          </form>
+        </section>
+      }
+
+      <section class="messenger-conversations" [attr.aria-label]="i18n.t('supportChat.conversations')">
+        <h3>{{ isStaffInbox() ? i18n.t('supportChat.inbox') : i18n.t('supportChat.conversations') }}</h3>
+        @if (loadingList()) {
+          <p class="messenger-empty" role="status">{{ i18n.t('supportChat.loading') }}</p>
+        } @else {
+          <div class="conversation-list">
+            @for (conversation of conversations(); track conversation.id) {
+              <button
+                type="button"
+                class="conversation-item"
+                [class.selected]="selectedId() === conversation.id"
+                [attr.aria-current]="selectedId() === conversation.id ? 'true' : null"
+                (click)="openConversation(conversation)"
+              >
+                @if (isStaffInbox()) {
+                  <strong>{{ senderName(conversation.ownerFirstName, conversation.ownerLastName) }}</strong>
+                  <small class="conversation-email">{{ conversation.ownerEmail }}</small>
+                }
+                <span class="conversation-subject">{{ conversation.subject }}</span>
+                <small class="conversation-preview">{{ conversation.lastMessagePreview }}</small>
+                <span class="conversation-meta">
+                  <span class="conversation-status" [class.answered]="conversation.status === 'Answered'">
+                    {{ statusLabel(conversation.status) }}
+                  </span>
+                  <time>{{ formatDate(conversation.lastMessageAt) }}</time>
+                </span>
+              </button>
+            } @empty {
+              <p class="messenger-empty">{{ i18n.t('supportChat.noConversations') }}</p>
+            }
+          </div>
+          @if (totalCount() > pageSize) {
+            <div class="messenger-pagination">
+              <button type="button" [disabled]="page() <= 1 || loadingList()" (click)="changePage(-1)">
+                {{ i18n.t('common.previous') }}
+              </button>
+              <span>{{ i18n.format('common.pageOf', { page: page(), total: pageCount() }) }}</span>
+              <button type="button" [disabled]="page() >= pageCount() || loadingList()" (click)="changePage(1)">
+                {{ i18n.t('common.next') }}
+              </button>
+            </div>
+          }
+        }
+      </section>
+
+      <section class="messenger-thread" aria-live="polite">
+        @if (loadingThread()) {
+          <p class="messenger-empty" role="status">{{ i18n.t('supportChat.loadingThread') }}</p>
+        } @else if (selected(); as conversation) {
+          <header class="thread-heading">
+            <div>
+              <h3>{{ conversation.subject }}</h3>
+              @if (isStaffInbox()) {
+                <p>{{ senderName(conversation.ownerFirstName, conversation.ownerLastName) }} · {{ conversation.ownerEmail }}</p>
+              }
+            </div>
+            <span class="conversation-status" [class.answered]="conversation.status === 'Answered'">
+              {{ statusLabel(conversation.status) }}
+            </span>
+          </header>
+          <div class="thread-messages">
+            @for (item of conversation.messages; track item.id) {
+              <article class="thread-message" [class.staff-message]="item.senderRole === 'Support' || item.senderRole === 'Admin'">
+                <header>
+                  <strong>{{ senderName(item.senderFirstName, item.senderLastName) }}</strong>
+                  <span>{{ i18n.roleName(item.senderRole) }}</span>
+                  <time>{{ formatDate(item.createdAt) }}</time>
+                </header>
+                @if (isStaffInbox() && item.senderEmail) { <small class="message-email">{{ item.senderEmail }}</small> }
+                <p>{{ item.message }}</p>
+              </article>
+            } @empty {
+              <p class="messenger-empty">{{ i18n.t('supportChat.noMessages') }}</p>
+            }
+          </div>
+          <form class="thread-reply" (ngSubmit)="sendReply()">
+            <label>
+              <span>{{ i18n.t('supportChat.message') }}</span>
+              <textarea
+                name="reply"
+                [ngModel]="reply()"
+                (ngModelChange)="reply.set($event)"
+                [placeholder]="i18n.t('supportChat.messageHint')"
+                maxlength="5000"
+                rows="3"
+                required
+              ></textarea>
+            </label>
+            <button type="submit" class="messenger-primary" [disabled]="!canReply()">
+              {{ sending() ? i18n.t('supportChat.sending') : i18n.t('supportChat.sendReply') }}
+            </button>
+          </form>
+        } @else {
+          <p class="messenger-empty">{{ i18n.t('supportChat.chooseConversation') }}</p>
+        }
+      </section>
+    </div>
+  }
+
+  @if (loginModalOpen()) {
+    <div class="messenger-login-overlay" role="dialog" aria-modal="true" [attr.aria-label]="i18n.t('supportChat.signInTitle')">
+      <button type="button" class="messenger-login-close" [attr.aria-label]="i18n.t('dialog.close')" (click)="closeLogin()">×</button>
+      <app-login [modal]="true" (close)="closeLogin()" />
+    </div>
+  }
+</section>

@@ -1,0 +1,311 @@
+<div class="home-page">
+  <!-- ═══ Hero ═══ -->
+  <section class="hero" aria-labelledby="home-title">
+    <div class="hero-shell" [class.has-showcase]="showcase()">
+      <div class="hero-main">
+        <span class="hero-eyebrow">{{ i18n.t('home.heroEyebrow') }}</span>
+        <h1 id="home-title">{{ i18n.t('home.title') }}</h1>
+        <p class="hero-lead">{{ i18n.t('home.subtitle') }}</p>
+
+        <form class="search-panel" (submit)="$event.preventDefault(); submitSearch()">
+          <label class="deal-type-select">
+            <span>{{ i18n.t('home.dealType') }}</span>
+            <app-custom-select
+              name="deal"
+              [options]="dealOptions()"
+              [value]="dealType()"
+              [ariaLabel]="i18n.t('home.dealType')"
+              (valueChange)="dealType.set($any($event))"
+            />
+          </label>
+
+          <div class="search-fields">
+            <label class="search-field">
+              <span>{{ i18n.t('home.location') }}</span>
+              <span class="field-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+                <input type="search" name="location" autocomplete="off"
+                       [ngModel]="searchLocation()" (ngModelChange)="searchLocation.set($event)"
+                       [placeholder]="i18n.t('home.locationPlaceholder')" />
+              </span>
+            </label>
+
+            <label class="search-field">
+              <span>{{ i18n.t('home.property') }}</span>
+              <span class="field-control">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg>
+                <app-custom-select
+                  name="property"
+                  [options]="propertyOptions()"
+                  [value]="propertyType()"
+                  [ariaLabel]="i18n.t('home.property')"
+                  (valueChange)="propertyType.set($any($event))"
+                />
+              </span>
+            </label>
+
+            <button class="search-button" type="submit">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 5 5"/></svg>
+              {{ i18n.t('home.search') }}
+            </button>
+          </div>
+        </form>
+
+        @if (summary(); as s) {
+          <dl class="hero-stats">
+            <div><dt>{{ i18n.t('home.stats.listings') }}</dt><dd>{{ s.activeListings | number }}</dd></div>
+            <div><dt>{{ i18n.t('home.stats.cities') }}</dt><dd>{{ s.cityCount | number }}</dd></div>
+            <div><dt>{{ i18n.t('home.stats.agents') }}</dt><dd>{{ s.activeAgents | number }}</dd></div>
+          </dl>
+        }
+      </div>
+
+      <!-- ცოცხალი განცხადება — hero-ს მარჯვენა მხარე -->
+      @if (showcase(); as hero) {
+        <article class="showcase">
+          <img [src]="image(hero)" [alt]="hero.title" />
+          <div class="showcase-info">
+            <span class="showcase-where">{{ hero.city }}{{ hero.district ? ', ' + hero.district : '' }}</span>
+            <h2>{{ hero.title }}</h2>
+            <div class="showcase-row">
+              <strong>{{ hero.price | number:'1.0-0' }} {{ hero.currency }}</strong>
+              @if (phoneHref(hero.contactPhone); as tel) {
+                <a class="call-btn call-btn-light" [href]="tel">{{ i18n.t('home.call') }}</a>
+              }
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+  </section>
+
+  <section class="trust-strip" aria-label="{{ i18n.t('home.trust.title') }}">
+    <article>
+      <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m5 12 4 4 10-10"/></svg></span>
+      <div><strong>{{ i18n.t('home.trust.verified') }}</strong><p>{{ i18n.t('home.trust.verifiedText') }}</p></div>
+    </article>
+    <article>
+      <span class="trust-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>
+      <div><strong>{{ i18n.t('home.trust.direct') }}</strong><p>{{ i18n.t('home.trust.directText') }}</p></div>
+    </article>
+    <article>
+      <span class="trust-icon" aria-hidden="true">◎</span>
+      <div><strong>{{ i18n.t('home.trust.support') }}</strong><p>{{ i18n.t('home.trust.supportText') }}</p></div>
+    </article>
+  </section>
+
+  @if (!loading() && homeVipListings().length) {
+    <section class="section vip-section" aria-labelledby="vip-title">
+      <div class="section-heading">
+        <div><h2 id="vip-title">{{ i18n.t('home.vipTitle') }}</h2><p>{{ i18n.t('home.vipSubtitle') }}</p></div>
+      </div>
+      <div class="listing-grid">
+        @for (listing of homeVipListings(); track listing.id) {
+          <article class="listing-card" [attr.data-vip-level]="listing.promotionLevel" [attr.data-vip-placement]="listing.promotionPlacement">
+            <a class="listing-image" [routerLink]="['/products', listing.id]" [attr.aria-label]="listing.title">
+              <img [src]="image(listing)" [alt]="listing.title" loading="lazy" />
+              <span class="badge badge-deal">{{ dealLabel(listing.dealType) }}</span>
+              <span class="badge badge-vip">VIP</span>
+            </a>
+            <div class="listing-body">
+              <p class="listing-location">{{ listing.city }}{{ listing.district ? ', ' + listing.district : '' }}</p>
+              <h3><a [routerLink]="['/products', listing.id]">{{ listing.title }}</a></h3>
+              <ul class="specs">
+                @if (listing.areaM2) { <li>{{ listing.areaM2 }} მ²</li> }
+                @if (listing.rooms) { <li>{{ listing.rooms }} {{ i18n.t('home.rooms') }}</li> }
+                @if (listing.floor) { <li>{{ listing.floor }}{{ listing.totalFloors ? '/' + listing.totalFloors : '' }} {{ i18n.t('home.floor') }}</li> }
+              </ul>
+              <div class="listing-footer">
+                <strong class="price">{{ listing.price | number:'1.0-0' }} <small>{{ listing.currency }}</small></strong>
+                @if (phoneHref(listing.contactPhone); as tel) {
+                  <a class="call-btn" [href]="tel" [attr.aria-label]="i18n.t('home.call') + ': ' + listing.contactPhone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+                    {{ listing.contactPhone }}
+                  </a>
+                } @else { <span class="no-phone">{{ i18n.t('home.noPhone') }}</span> }
+              </div>
+            </div>
+          </article>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ═══ კატეგორიები ═══ -->
+  <section class="section" aria-labelledby="categories-title">
+    <div class="section-heading">
+      <h2 id="categories-title">{{ i18n.t('home.categoriesTitle') }}</h2>
+    </div>
+    <div class="category-grid">
+      @for (category of categories(); track category.key) {
+        <button class="category-card" type="button" (click)="openCategory(category.key)">
+          <span class="category-icon">
+            @switch (category.key) {
+              @case ('Apartment') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28V7h18v21M12 12h3M20 12h1M12 17h3M20 17h1M12 22h3M20 22h1M4 28h24"/></svg> }
+              @case ('House') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 15 12-10 12 10v13H4V15Z"/><path d="M12 28v-9h8v9"/></svg> }
+              @case ('Cottage') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 16 12-11 12 11M7 14v14h18V14M13 28v-9h6v9"/></svg> }
+              @case ('Commercial') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 28V10h22v18M10 14h4M18 14h4M10 20h4M18 20h4M13 28v-4h6v4"/></svg> }
+              @case ('Office') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28V5h18v23M11 10h3M18 10h3M11 16h3M18 16h3M11 22h3M18 22h3"/></svg> }
+              @case ('Warehouse') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 13 16 5l12 8v15H4V13Z"/><path d="M9 17h14v11H9z"/></svg> }
+              @case ('Hotel') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 28V5h18v23M11 10h3M18 10h3M11 16h3M18 16h3M13 28v-6h6v6"/></svg> }
+              @case ('Garage') { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="m4 13 12-8 12 8v15H4V13Z"/><path d="M9 17h14v11H9zM12 20h8"/></svg> }
+              @default { <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M6 26 12 8l5 12 4-8 5 14H6Z"/><path d="M5 26h22"/></svg> }
+            }
+          </span>
+          <span class="category-text">
+            <strong>{{ categoryName(category.key) }}</strong>
+            <small>{{ category.count | number }} {{ i18n.t('home.listings') }}</small>
+          </span>
+        </button>
+      }
+    </div>
+  </section>
+
+  @if (topCities().length) {
+    <section class="section city-section" aria-labelledby="cities-title">
+      <div class="section-heading">
+        <div>
+          <span class="section-kicker">{{ i18n.t('home.citiesKicker') }}</span>
+          <h2 id="cities-title">{{ i18n.t('home.citiesTitle') }}</h2>
+        </div>
+        <button class="view-all text-button" type="button" (click)="submitSearch()">{{ i18n.t('home.viewAll') }}</button>
+      </div>
+      <div class="city-grid">
+        @for (city of topCities(); track city.city; let index = $index) {
+          <button
+            class="city-card"
+            type="button"
+            [attr.data-index]="index + 1"
+            (click)="openCity(city.city)"
+          >
+            <span class="city-index">0{{ index + 1 }}</span>
+            <span class="city-copy">
+              <strong>{{ city.city }}</strong>
+              <small>{{ city.count | number }} {{ i18n.t('home.listings') }}</small>
+            </span>
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+          </button>
+        }
+      </div>
+    </section>
+  }
+
+  <!-- ═══ რჩეული განცხადებები ═══ -->
+  @if (loading() || failed() || featuredListings().length) {
+    <section id="featured" class="section featured" aria-labelledby="featured-title">
+      <div class="section-heading">
+        <h2 id="featured-title">{{ i18n.t('home.featuredTitle') }}</h2>
+        <a class="view-all" routerLink="/products">{{ i18n.t('home.viewAll') }}</a>
+      </div>
+
+      <div class="listing-grid" [attr.aria-busy]="loading()">
+      @if (loading()) {
+        @for (n of skeletons; track n) {
+          <div class="listing-card skeleton" aria-hidden="true">
+            <div class="listing-image"></div>
+            <div class="listing-body"><i></i><i></i><i></i></div>
+          </div>
+        }
+      } @else if (failed()) {
+        <div class="listing-state" role="alert">
+          <strong>{{ i18n.t('home.loadError') }}</strong>
+          <button type="button" (click)="loadListings()">{{ i18n.t('home.retry') }}</button>
+        </div>
+      } @else {
+        @for (listing of featuredListings(); track listing.id) {
+          <article class="listing-card">
+            <a class="listing-image" [routerLink]="['/products', listing.id]" [attr.aria-label]="listing.title">
+              <img [src]="image(listing)" [alt]="listing.title" loading="lazy" />
+              <span class="badge badge-deal">{{ dealLabel(listing.dealType) }}</span>
+            </a>
+
+            <div class="listing-body">
+              <p class="listing-location">{{ listing.city }}{{ listing.district ? ', ' + listing.district : '' }}</p>
+              <h3><a [routerLink]="['/products', listing.id]">{{ listing.title }}</a></h3>
+
+              <ul class="specs">
+                @if (listing.areaM2) { <li>{{ listing.areaM2 }} მ²</li> }
+                @if (listing.rooms) { <li>{{ listing.rooms }} {{ i18n.t('home.rooms') }}</li> }
+                @if (listing.floor) { <li>{{ listing.floor }}{{ listing.totalFloors ? '/' + listing.totalFloors : '' }} {{ i18n.t('home.floor') }}</li> }
+              </ul>
+
+              <div class="listing-footer">
+                <strong class="price">{{ listing.price | number:'1.0-0' }} <small>{{ listing.currency }}</small></strong>
+                @if (phoneHref(listing.contactPhone); as tel) {
+                  <a class="call-btn" [href]="tel" [attr.aria-label]="i18n.t('home.call') + ': ' + listing.contactPhone">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
+                    {{ listing.contactPhone }}
+                  </a>
+                } @else {
+                  <span class="no-phone">{{ i18n.t('home.noPhone') }}</span>
+                }
+              </div>
+            </div>
+          </article>
+        } @empty {
+          <div class="listing-state">
+            <strong>{{ i18n.t('home.noListings') }}</strong>
+            <p>{{ i18n.t('home.noListingsText') }}</p>
+          </div>
+        }
+      }
+      </div>
+    </section>
+  }
+
+  @if (summary(); as market) {
+    <section class="market-panel" aria-labelledby="market-title">
+      <div class="market-shell">
+        <div class="market-copy">
+          <span class="section-kicker">{{ i18n.t('home.marketKicker') }}</span>
+          <h2 id="market-title">{{ i18n.t('home.marketTitle') }}</h2>
+          <p>{{ i18n.t('home.marketText') }}</p>
+          <a routerLink="/products" class="market-link">
+            {{ i18n.t('home.marketAction') }}
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+          </a>
+        </div>
+        <div class="market-stats">
+          <article>
+            <strong>{{ market.activeListings | number }}</strong>
+            <span>{{ i18n.t('home.stats.listings') }}</span>
+          </article>
+          <article>
+            <strong>{{ market.cityCount | number }}</strong>
+            <span>{{ i18n.t('home.stats.cities') }}</span>
+          </article>
+          <article>
+            <strong>{{ market.activeAgents | number }}</strong>
+            <span>{{ i18n.t('home.stats.agents') }}</span>
+          </article>
+        </div>
+      </div>
+    </section>
+  }
+
+  <!-- ═══ როგორ მუშაობს (რეალური თანმიმდევრობა) ═══ -->
+  <section class="section how" aria-labelledby="how-title">
+    <h2 id="how-title">{{ i18n.t('home.how.title') }}</h2>
+    <ol class="steps">
+      <li><strong>{{ i18n.t('home.how.1.title') }}</strong><p>{{ i18n.t('home.how.1.text') }}</p></li>
+      <li><strong>{{ i18n.t('home.how.2.title') }}</strong><p>{{ i18n.t('home.how.2.text') }}</p></li>
+      <li><strong>{{ i18n.t('home.how.3.title') }}</strong><p>{{ i18n.t('home.how.3.text') }}</p></li>
+    </ol>
+  </section>
+
+  <!-- ═══ CTA ═══ -->
+  <section class="cta">
+    <div class="cta-shell">
+      @if (canManageListings()) {
+        <h2>{{ i18n.t('home.ctaTitle') }}</h2>
+        <a class="cta-link" [routerLink]="currentRole() === 'agent' ? '/agent' : '/admin'">{{ i18n.t('home.panel') }}</a>
+      } @else {
+        <div>
+          <h2>{{ i18n.t('home.agent.title') }}</h2>
+          <p>{{ i18n.t('home.agent.text') }}</p>
+        </div>
+        <a class="cta-link" [href]="supportPhoneHref">{{ supportPhone }}</a>
+      }
+    </div>
+  </section>
+</div>

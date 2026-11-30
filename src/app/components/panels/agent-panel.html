@@ -1,0 +1,283 @@
+<div class="panel-layout agent-theme">
+  <aside class="sidebar">
+    <a class="panel-brand" routerLink="/auth/home"><span>A</span><strong>Domio {{ i18n.t('account.agent') }}</strong></a>
+    <nav [attr.aria-label]="i18n.t('agent.nav')">
+      <button type="button" [class.active]="section() === 'workspace'" (click)="selectSection('workspace')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>{{ i18n.t('agent.workspace') }}</button>
+      <button type="button" [class.active]="section() === 'listings'" (click)="selectSection('listings')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>{{ i18n.t('agent.listings') }}</button>
+      <button type="button" [class.active]="section() === 'vip'" (click)="selectSection('vip')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span>{{ i18n.t('agent.vip.title') }}</button>
+    </nav>
+  </aside>
+  <main class="panel-main">
+    <header class="panel-header">
+      <div><span>{{ i18n.t('agent.title') }}</span><h1>{{ section() === 'workspace' ? i18n.t('agent.portfolio') : section() === 'vip' ? i18n.t('agent.vip.title') : i18n.t('agent.myListings') }}</h1></div>
+      <div><button class="add-property" type="button" (click)="toggleAdd()">+ {{ i18n.t('agent.addProperty') }}</button><a routerLink="/auth/account" class="account-chip" [attr.aria-label]="i18n.t('agent.account')">A</a></div>
+    </header>
+
+    @if (success()) { <p class="agent-success" role="status">{{ success() }}</p> }
+    @if (error()) { <p class="panel-error" role="alert">{{ error() }}</p> }
+    @if (newlyCreatedListingId()) {
+      <section class="data-card agent-image-step" aria-labelledby="listing-image-title">
+        <div class="card-heading">
+          <div><span>{{ i18n.t('agent.imageStep') }}</span><h2 id="listing-image-title">{{ i18n.t('agent.imageStepTitle') }}</h2></div>
+          <button type="button" (click)="newlyCreatedListingId.set('')">{{ i18n.t('common.close') }}</button>
+        </div>
+        <label class="agent-image-drop">
+          <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selectListingImages($event)" />
+          <span class="image-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+          <strong>{{ i18n.t('agent.imageDropTitle') }}</strong>
+          <small>{{ i18n.t('agent.imageDropText') }}</small>
+        </label>
+        @if (imageFiles().length) {
+          <div class="agent-image-files">
+            @for (file of imageFiles(); track file.name) {
+              <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+            }
+          </div>
+          <div class="agent-image-actions">
+            <button type="button" class="save-property" [disabled]="imageUploading()" (click)="uploadCreatedListingImages()">
+              {{ imageUploading() ? i18n.t('agent.imageUploading') : i18n.t('agent.imageUpload') }}
+            </button>
+            <button type="button" class="image-clear" (click)="clearListingImages()">{{ i18n.t('common.remove') }}</button>
+          </div>
+        }
+      </section>
+    }
+    @if (managedListingId()) {
+      <section class="data-card agent-media-manager" aria-labelledby="managed-listing-images-title">
+        <div class="card-heading">
+          <div><span>{{ i18n.t('agent.imageStep') }}</span><h2 id="managed-listing-images-title">{{ managedListingTitle() }}</h2></div>
+          <button type="button" (click)="closeListingImages()">{{ i18n.t('common.close') }}</button>
+        </div>
+        <div class="agent-media-summary">
+          <span>{{ managedImages().length }} / 6</span>
+          <p>{{ i18n.t('agent.imageManagerText') }}</p>
+        </div>
+        <div class="agent-image-grid">
+          @for (image of managedImages(); track image.id) {
+            <article class="agent-image-card" [class.is-main]="image.isMain">
+              <img [src]="image.url" [alt]="managedListingTitle()" />
+              @if (image.isMain) { <span class="agent-main-badge">{{ i18n.t('admin.mainImage') }}</span> }
+              <div class="agent-image-actions">
+                <button type="button" [disabled]="image.isMain" (click)="setManagedMainImage(image)">{{ i18n.t('admin.setMain') }}</button>
+                <button type="button" class="image-delete" (click)="deleteManagedImage(image)">{{ i18n.t('common.remove') }}</button>
+              </div>
+            </article>
+          } @empty {
+            <div class="agent-media-empty">
+              <span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+              <strong>{{ i18n.t('admin.noImages') }}</strong>
+            </div>
+          }
+        </div>
+        @if (managedImages().length < 6) {
+          <label class="agent-image-drop">
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selectManagedListingImages($event)" />
+            <span class="image-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
+            <strong>{{ i18n.t('agent.imageDropTitle') }}</strong>
+            <small>{{ i18n.t('agent.imageDropText') }}</small>
+          </label>
+        }
+        @if (imagePreviews().length) {
+          <div class="agent-preview-grid">
+            @for (preview of imagePreviews(); track $index) {
+              <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+            }
+          </div>
+          <div class="agent-image-actions agent-upload-actions">
+            <button type="button" class="save-property" [disabled]="imageUploading()" (click)="uploadManagedListingImages()">
+              {{ imageUploading() ? i18n.t('agent.imageUploading') : i18n.t('agent.imageUpload') }}
+            </button>
+            <button type="button" class="image-clear" (click)="clearListingImages()">{{ i18n.t('common.remove') }}</button>
+          </div>
+        }
+      </section>
+    }
+
+    @if (adding()) {
+      <section class="data-card agent-form" aria-labelledby="new-listing-title">
+        <div class="card-heading"><div><span>{{ i18n.t('agent.newListing') }}</span><h2 id="new-listing-title">{{ i18n.t('agent.propertyInfo') }}</h2></div><button type="button" (click)="toggleAdd()">{{ i18n.t('agent.close') }}</button></div>
+        <div class="agent-form-grid">
+          <label class="wide"><span>{{ i18n.t('agent.titleField') }} *</span><input [ngModel]="form().title" (ngModelChange)="updateForm('title',$event)" name="title" required minlength="5" [attr.aria-invalid]="fieldMessages('Title').length ? 'true' : null" [placeholder]="i18n.t('agent.titleField')" />@for (message of fieldMessages('Title'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label class="wide"><span>{{ i18n.t('agent.description') }}</span><textarea [ngModel]="form().description" (ngModelChange)="updateForm('description',$event)" name="description" rows="3" [attr.aria-invalid]="fieldMessages('Description').length ? 'true' : null"></textarea>@for (message of fieldMessages('Description'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.deal') }}</span><app-custom-select [options]="dealOptions()" [value]="form().dealType" [ariaLabel]="i18n.t('agent.deal')" (valueChange)="updateForm('dealType',$any($event))" />@for (message of fieldMessages('DealType'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.propertyType') }}</span><app-custom-select name="property" [invalid]="fieldMessages('PropertyType').length ? 'true' : null" [options]="propertyOptions()" [value]="form().propertyType" [ariaLabel]="i18n.t('agent.propertyType')" (valueChange)="updateForm('propertyType',$any($event))" />@for (message of fieldMessages('PropertyType'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.city') }} *</span><input [ngModel]="form().city" (ngModelChange)="updateForm('city',$event)" name="city" required [attr.aria-invalid]="fieldMessages('City').length ? 'true' : null" />@for (message of fieldMessages('City'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.district') }} *</span><input [ngModel]="form().district" (ngModelChange)="updateForm('district',$event)" name="district" required [attr.aria-invalid]="fieldMessages('District').length ? 'true' : null" />@for (message of fieldMessages('District'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label class="wide"><span>{{ i18n.t('agent.address') }} *</span><input [ngModel]="form().address" (ngModelChange)="updateForm('address',$event)" name="address" required [attr.aria-invalid]="fieldMessages('Address').length ? 'true' : null" />@for (message of fieldMessages('Address'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.price') }} *</span><input type="number" min="0.01" step="any" [ngModel]="form().price" (ngModelChange)="updateForm('price',$event)" name="price" required [attr.aria-invalid]="fieldMessages('Price').length ? 'true' : null" />@for (message of fieldMessages('Price'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.currency') }}</span><app-custom-select [options]="currencyOptions" [value]="form().currency" [ariaLabel]="i18n.t('agent.currency')" (valueChange)="updateForm('currency',$any($event))" />@for (message of fieldMessages('Currency'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          @if (form().dealType === 'Pledge') { <label><span>{{ i18n.t('admin.pledge') }} *</span><input type="number" min="0.01" max="1000000000" step="any" [ngModel]="form().pledgeAmount" (ngModelChange)="updateOptionalNumber('pledgeAmount',$event)" name="pledgeAmount" required [attr.aria-invalid]="fieldMessages('PledgeAmount').length ? 'true' : null" />@for (message of fieldMessages('PledgeAmount'); track $index) { <small class="field-error">{{ message }}</small> }</label> }
+          <label><span>{{ i18n.t('admin.deposit') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="1000000000" step="any" [ngModel]="form().deposit" (ngModelChange)="updateOptionalNumber('deposit',$event)" name="deposit" [attr.aria-invalid]="fieldMessages('Deposit').length ? 'true' : null" />@for (message of fieldMessages('Deposit'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.area') }} *</span><input type="number" min="0.01" step="any" [ngModel]="form().areaM2" (ngModelChange)="updateForm('areaM2',$event)" name="area" required [attr.aria-invalid]="fieldMessages('AreaM2').length ? 'true' : null" />@for (message of fieldMessages('AreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.landArea') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0.01" max="99999999.99" step="any" [ngModel]="form().landAreaM2" (ngModelChange)="updateOptionalNumber('landAreaM2',$event)" name="landAreaM2" [attr.aria-invalid]="fieldMessages('LandAreaM2').length ? 'true' : null" />@for (message of fieldMessages('LandAreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.condition') }} <small>{{ i18n.t('common.optional') }}</small></span><select [ngModel]="form().condition" (ngModelChange)="updateForm('condition',$event)" name="condition" [attr.aria-invalid]="fieldMessages('Condition').length ? 'true' : null"><option [ngValue]="null">{{ i18n.t('common.notSpecified') }}</option>@for (condition of conditions; track condition) { <option [value]="condition">{{ i18n.conditionName(condition) }}</option> }</select>@for (message of fieldMessages('Condition'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.rooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().rooms" (ngModelChange)="updateForm('rooms',$event)" name="rooms" [attr.aria-invalid]="fieldMessages('Rooms').length ? 'true' : null" />@for (message of fieldMessages('Rooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.bedrooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().bedrooms" (ngModelChange)="updateForm('bedrooms',$event)" name="bedrooms" [attr.aria-invalid]="fieldMessages('Bedrooms').length ? 'true' : null" />@for (message of fieldMessages('Bedrooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.bathrooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().bathrooms" (ngModelChange)="updateOptionalNumber('bathrooms',$event)" name="bathrooms" [attr.aria-invalid]="fieldMessages('Bathrooms').length ? 'true' : null" />@for (message of fieldMessages('Bathrooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.floor') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="300" [ngModel]="form().floor" (ngModelChange)="updateForm('floor',$event)" name="floor" [attr.aria-invalid]="fieldMessages('Floor').length ? 'true' : null" />@for (message of fieldMessages('Floor'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.totalFloors') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="1" max="300" [ngModel]="form().totalFloors" (ngModelChange)="updateForm('totalFloors',$event)" name="totalFloors" [attr.aria-invalid]="fieldMessages('TotalFloors').length ? 'true' : null" />@for (message of fieldMessages('TotalFloors'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.yearBuilt') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="1800" [max]="currentYearPlusFive" [ngModel]="form().yearBuilt" (ngModelChange)="updateOptionalNumber('yearBuilt',$event)" name="yearBuilt" [attr.aria-invalid]="fieldMessages('YearBuilt').length ? 'true' : null" />@for (message of fieldMessages('YearBuilt'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.category') }} *</span><select [ngModel]="form().categoryId" (ngModelChange)="updateForm('categoryId',$event)" name="category" required [attr.aria-invalid]="fieldMessages('CategoryId').length ? 'true' : null"><option [ngValue]="null">{{ i18n.t('agent.selectCategory') }}</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ i18n.propertyTypeName(category.categoryName) }}</option> }</select>@for (message of fieldMessages('CategoryId'); track $index) { <small class="field-error">{{ message }}</small> }@if (!categories().length) { <small class="panel-note">{{ i18n.t('agent.noCategories') }}</small> }</label>
+        </div>
+        <p class="panel-note">{{ i18n.t('agent.draftNote') }}</p>
+        <div class="agent-create-media">
+          <div class="agent-create-media-heading">
+            <span>2</span>
+            <div><strong>{{ i18n.t('agent.imageStepTitle') }}</strong><small>{{ i18n.t('agent.imageDropText') }}</small></div>
+          </div>
+          <label class="agent-image-drop">
+            <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selectListingImages($event)" />
+            <span class="image-drop-icon" aria-hidden="true">＋</span>
+            <strong>{{ i18n.t('agent.imageDropTitle') }}</strong>
+            <small>{{ i18n.t('agent.imageDropText') }}</small>
+          </label>
+          @if (imagePreviews().length) {
+            <div class="agent-preview-grid">
+              @for (preview of imagePreviews(); track $index) {
+                <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+              }
+            </div>
+          }
+          @if (imageFiles().length) {
+            <div class="agent-image-files">
+              @for (file of imageFiles(); track file.name) {
+                <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+              }
+            </div>
+          }
+        </div>
+        <div class="agent-create-actions">
+          <button type="button" class="image-clear" (click)="toggleAdd()">{{ i18n.t('agent.close') }}</button>
+          <button class="save-property" type="button" [disabled]="saving() || !categories().length" (click)="createListing()">
+            {{ saving() ? i18n.t('agent.publishing') : i18n.t('agent.createWithPhotos') }}
+          </button>
+        </div>
+      </section>
+    }
+
+    @if (section() === 'workspace') {
+      <section class="metric-grid">
+        <article><span class="metric-icon listings" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span><div><small>{{ i18n.t('agent.yourListings') }}</small><strong>{{ totalCount() }}</strong></div><em>{{ i18n.t('agent.ownerScopedNote') }}</em></article>
+      </section>
+      <section class="data-card">
+        <div class="card-heading"><div><span>{{ i18n.t('agent.ownerPortfolio') }}</span><h2>{{ i18n.t('agent.recentListings') }}</h2></div><button type="button" (click)="selectSection('listings')">{{ i18n.t('admin.viewAll') }}</button></div>
+        @if (loading()) { <p class="empty" role="status">{{ i18n.t('agent.loading') }}</p> }
+        @else {
+          <div class="listing-table">
+            @for (product of products().slice(0, 6); track product.id) {
+              <article><div class="listing-thumb">{{ product.title?.charAt(0) || 'D' }}</div><div><strong>{{ product.title || i18n.t('catalog.untitled') }}</strong><small>{{ product.city }} · {{ product.district }}</small></div><span>{{ i18n.propertyTypeName(product.propertyType) }}</span><strong>{{ product.price }} {{ product.currency }}</strong><span class="status active">{{ i18n.listingStatusName(product.status) }}</span></article>
+            } @empty {
+              <div class="agent-empty-state">
+                <span class="agent-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>
+                <strong>{{ i18n.t('agent.emptyTitle') }}</strong>
+                <p>{{ i18n.t('agent.empty') }}</p>
+                <button type="button" class="save-property" (click)="toggleAdd()">+ {{ i18n.t('agent.addProperty') }}</button>
+              </div>
+            }
+          </div>
+        }
+      </section>
+    }
+
+    @if (section() === 'listings') {
+      <section class="data-card">
+        <div class="card-heading"><div><span>{{ i18n.t('agent.ownerScoped') }}</span><h2>{{ i18n.t('agent.yourListings') }}</h2></div></div>
+        <div class="panel-filters"><label>{{ i18n.t('agent.search') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('agent.searchHint')"></label></div>
+        @if (loading()) { <p class="empty" role="status">{{ i18n.t('agent.loading') }}</p> }
+        @else {
+          <div class="listing-table agent-listings">
+            @for (product of products(); track product.id) {
+              <article>
+                <div class="listing-thumb">{{ product.title?.charAt(0) || 'D' }}</div>
+                <div><strong>{{ product.title || i18n.t('catalog.untitled') }}</strong><small>{{ product.city }} · {{ product.district }}</small></div>
+                <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
+                <strong>{{ product.price }} {{ product.currency }}</strong>
+                <label class="inline-field">{{ i18n.t('common.status') }}<select [value]="product.status || 'Draft'" [disabled]="savingProductId() === product.id" (change)="updateStatus(product, $any($event.target).value, $any($event.target))">@for (status of statuses; track status) { <option [value]="status">{{ i18n.listingStatusName(status) }}</option> }</select></label>
+                <button type="button" class="media-manage-button" (click)="openListingImages(product)">{{ i18n.t('agent.managePhotos') }}</button>
+                <button type="button" class="vip-manage-button" (click)="manageVipFor(product)">{{ i18n.t('agent.vip.manage') }}</button>
+                <button type="button" class="archive-button" [disabled]="savingProductId() === product.id" (click)="archive(product)">{{ product.status === 'Archived' ? i18n.t('agent.reactivate') : i18n.t('agent.deactivate') }}</button>
+              </article>
+            } @empty {
+              <div class="agent-empty-state">
+                <span class="agent-empty-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>
+                <strong>{{ i18n.t('agent.emptyTitle') }}</strong>
+                <p>{{ i18n.t('agent.empty') }}</p>
+                <button type="button" class="save-property" (click)="toggleAdd()">+ {{ i18n.t('agent.addProperty') }}</button>
+              </div>
+            }
+          </div>
+        }
+        <div class="pagination"><span>{{ pageLabel() }}</span><div><button type="button" [disabled]="page() <= 1 || loading()" (click)="changePage(-1)">{{ i18n.t('common.previous') }}</button><button type="button" [disabled]="page() * pageSize >= totalCount() || loading()" (click)="changePage(1)">{{ i18n.t('common.next') }}</button></div></div>
+      </section>
+    }
+
+    @if (section() === 'vip') {
+      <section class="data-card vip-wallet-card" aria-labelledby="wallet-title">
+        <div class="card-heading"><div><span>{{ i18n.t('agent.vip.walletEyebrow') }}</span><h2 id="wallet-title">{{ i18n.t('agent.vip.walletTitle') }}</h2></div></div>
+        <div class="vip-wallet-layout">
+          <div class="wallet-balance-card" role="status">
+            <span>{{ i18n.t('agent.vip.walletTitle') }}</span>
+            @if (walletLoading()) { <strong>{{ i18n.t('agent.vip.walletLoading') }}</strong> }
+            @else if (walletBalance(); as wallet) { <strong>{{ wallet.balance | number:'1.2-2' }} <small>{{ wallet.currency }}</small></strong> }
+            @else { <strong>{{ i18n.t('agent.vip.walletUnavailable') }}</strong> }
+            <small>{{ i18n.t('agent.vip.walletNote') }}</small>
+          </div>
+          <div class="topup-form">
+            <div class="topup-amount-field">
+              <label for="wallet-topup-amount">{{ i18n.t('agent.vip.topUpAmount') }}</label>
+              <div class="topup-input-shell">
+                <span aria-hidden="true">₾</span>
+                <input id="wallet-topup-amount" type="text" inputmode="decimal" autocomplete="off" [value]="topUpAmountText()" [attr.placeholder]="i18n.t('agent.vip.topUpPlaceholder')" (input)="setTopUpAmount($any($event.target).value)" />
+              </div>
+            </div>
+            <label class="topup-provider-field">{{ i18n.t('agent.vip.provider') }}
+              <app-custom-select [options]="topUpProviderOptions" [value]="topUpProvider()" [ariaLabel]="i18n.t('agent.vip.provider')" (valueChange)="topUpProvider.set($any($event))" />
+            </label>
+            <div class="topup-presets" aria-label="{{ i18n.t('agent.vip.topUpPresets') }}">
+              @for (preset of [1, 5, 10, 25, 50]; track preset) {
+                <button type="button" [class.is-active]="topUpAmount() === preset" (click)="setTopUpAmount(preset.toString())">{{ preset }} GEL</button>
+              }
+            </div>
+            <button type="button" class="wallet-topup-button" [disabled]="topUpSaving() || topUpAmount() === null || (topUpAmount() ?? 0) < 1" (click)="createTopUp()">
+              <span>{{ topUpSaving() ? i18n.t('agent.vip.submitting') : i18n.t('agent.vip.topUp') }}</span>
+              <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 10h11m-4-4 4 4-4 4" /></svg>
+            </button>
+            @if (topUpError()) {
+              <p class="topup-inline-error" role="alert">
+                <span aria-hidden="true">!</span>{{ topUpError() }}
+              </p>
+            }
+          </div>
+        </div>
+      </section>
+
+      <section class="data-card" aria-labelledby="packages-title">
+        <div class="card-heading"><div><span>{{ i18n.t('agent.vip.packagesEyebrow') }}</span><h2 id="packages-title">{{ i18n.t('agent.vip.packagesTitle') }}</h2></div></div>
+        <p class="panel-note vip-disclaimer">{{ i18n.t('agent.vip.externalNote') }}</p>
+        <div class="vip-selection-grid">
+          <label class="vip-listing-select">{{ i18n.t('agent.vip.forListing') }}
+            <app-custom-select [options]="vipListingOptions()" [value]="selectedListingId()" [ariaLabel]="i18n.t('agent.vip.forListing')" (valueChange)="selectedListingId.set($any($event))" />
+          </label>
+          <label class="vip-provider-select">{{ i18n.t('agent.vip.orderProvider') }}
+            <app-custom-select [options]="listingProviderOptions()" [value]="orderProvider()" [ariaLabel]="i18n.t('agent.vip.orderProvider')" (valueChange)="orderProvider.set($any($event))" />
+          </label>
+        </div>
+        @if (packagesLoading()) { <p class="empty" role="status">{{ i18n.t('agent.vip.packagesLoading') }}</p> }
+        @else {
+          <div class="vip-package-grid">
+            @for (packageItem of vipPackages(); track packageItem.id) {
+              <article class="vip-package" [attr.data-level]="packageItem.level">
+                <div class="vip-package-heading"><h3>{{ packageItem.name }}</h3><strong>{{ packageItem.price }} {{ packageItem.currency }}</strong></div>
+                <p>{{ packageItem.benefitDescription }}</p>
+                <dl><div><dt>{{ i18n.t('agent.vip.duration') }}</dt><dd>{{ packageItem.durationDays }} {{ i18n.t('agent.vip.days') }}</dd></div><div><dt>{{ i18n.t('agent.vip.placement') }}</dt><dd>{{ packageItem.placement }}</dd></div></dl>
+                @if (packageItem.level === 0) { <small class="basic-gate">{{ i18n.t('agent.vip.basicGate') }}</small> }
+                <button type="button" class="save-property" [disabled]="true" (click)="buyPackage(packageItem)">{{ i18n.t('agent.vip.buy') }}</button>
+              </article>
+            } @empty { <p class="empty">{{ i18n.t('agent.vip.noPackages') }}</p> }
+          </div>
+        }
+      </section>
+      @if (actionNotice()) { <p class="agent-success" role="status">{{ actionNotice() }}</p> }
+    }
+  </main>
+</div>

@@ -1,0 +1,785 @@
+import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { DatePipe, DecimalPipe } from '@angular/common';
+import { RouterLink } from '@angular/router';
+import { EMPTY, Observable, Subject, catchError, debounceTime, distinctUntilChanged, finalize, forkJoin, switchMap, tap, timer } from 'rxjs';
+import { AdminDashboard, AdminUser, AdminProduct, AdminCategory, AdminProductCreate, AdminProductDetails, AdminProductImage, PagedResult, VipLevel, AdminUserProfileInput } from '../../models/admin';
+import { AdminService } from '../../services/admin';
+import { LocalizationService } from '../../services/localization';
+import { LISTING_CONDITIONS, LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES } from '../../models/listing-options';
+
+type AdminSection = 'overview' | 'users' | 'listings' | 'categories' | 'vip';
+const PAGE_SIZE = 20;
+const DEFAULT_PRODUCT: AdminProductCreate = {
+  title: '',
+  description: null,
+  dealType: 'Sale',
+  propertyType: 'Apartment',
+  condition: null,
+  status: 'Pending',
+  price: 0,
+  currency: 'GEL',
+  pledgeAmount: null,
+  deposit: null,
+  areaM2: 0,
+  landAreaM2: null,
+  rooms: null,
+  bedrooms: null,
+  bathrooms: null,
+  floor: null,
+  totalFloors: null,
+  yearBuilt: null,
+  city: '',
+  district: '',
+  address: '',
+  isPromoted: false,
+  promotedUntil: null,
+  expiresAt: null,
+  categoryId: null,
+  ownerId: null
+};
+
+interface ProductEditorForm extends AdminProductCreate {
+  promotedUntilInput: string;
+  expiresAtInput: string;
+}
+
+type UserCreateKind = 'admin' | 'staff' | 'agent' | 'support';
+
+type PageRequest =
+  | { kind: 'users'; page: number }
+  | { kind: 'products'; page: number }
+  | { kind: 'cancel' };
+
+interface SearchQuery {
+  section: AdminSection;
+  search: string;
+  role: string;
+  active: string;
+  verified: string;
+}
+
+@Component({
+  selector: 'app-admin-panel',
+  standalone: true,
+  imports: [RouterLink, DatePipe, DecimalPipe],
+  templateUrl: './admin-panel.html',
+  styleUrl: './admin-panel.scss'
+})
+export class AdminPanelComponent implements OnInit {
+  private readonly admin = inject(AdminService);
+  private readonly destroyRef = inject(DestroyRef);
+  private readonly pageRequests = new Subject<PageRequest>();
+  private readonly searchQueries = new Subject<SearchQuery>();
+  private readonly categorySearchInput = new Subject<string>();
+  readonly i18n = inject(LocalizationService);
+  readonly section = signal<AdminSection>('overview');
+  readonly dashboard = signal<AdminDashboard | null>(null);
+  readonly users = signal<AdminUser[]>([]);
+  readonly products = signal<AdminProduct[]>([]);
+  readonly categories = signal<AdminCategory[]>([]);
+  readonly loading = signal(true);
+  readonly savingUserId = signal<string | null>(null);
+  readonly savingProductId = signal<string | null>(null);
+  readonly savingCategory = signal(false);
+  readonly savingUser = signal(false);
+  readonly creatingUser = signal(false);
+  readonly userCreateKind = signal<UserCreateKind>('agent');
+  readonly userCreateForm = signal<AdminUserProfileInput>({
+    email: '', firstName: '', lastName: '', phone: '', password: ''
+  });
+  readonly showProductEditor = signal(false);
+  readonly productEditorLoading = signal(false);
+  readonly productSaving = signal(false);
+  readonly productEditingId = signal<string | null>(null);
+  readonly productImages = signal<AdminProductImage[]>([]);
+  readonly productForm = signal<ProductEditorForm>({
+    ...DEFAULT_PRODUCT,
+    promotedUntilInput: '',
+    expiresAtInput: ''
+  });
+  readonly imageFiles = signal<File[]>([]);
+  readonly vipExpiryDays = signal(30);
+  readonly newCategoryName = signal('');
+  readonly editingCategoryId = signal<string | null>(null);
+  readonly editedCategoryName = signal('');
+  readonly error = signal('');
+  readonly productFieldErrors = signal<Record<string, string[]>>({});
+  readonly search = signal('');
+  readonly categorySearch = signal('');
+  readonly roleFilter = signal('');
+  readonly activeFilter = signal('all');
+  readonly verifiedFilter = signal('all');
+  readonly page = signal(1);
+  readonly totalCount = signal(0);
+  readonly pageSize = PAGE_SIZE;
+  readonly vipLevels: VipLevel[] = ['Basic', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+  readonly propertyTypes = LISTING_PROPERTY_TYPES;
+  readonly dealTypes = LISTING_DEAL_TYPES;
+  readonly conditions = LISTING_CONDITIONS;
+  readonly currentYearPlusFive = new Date().getUTCFullYear() + 5;
+
+  constructor() {
+    this.pageRequests.pipe(
+      switchMap(request => {
+        if (request.kind === 'cancel') return EMPTY;
+        this.loading.set(true);
+        this.error.set('');
+        const request$: Observable<unknown> = request.kind === 'users'
+          ? this.admin.users(
+            this.search().trim(),
+            this.roleFilter(),
+            request.page,
+            PAGE_SIZE,
+            this.section() === 'vip',
+            this.activeFilter() === 'all' ? undefined : this.activeFilter() === 'active',
+            this.verifiedFilter() === 'all' ? undefined : this.verifiedFilter() === 'verified'
+          ).pipe(tap(result => this.setUserPage(result, request.page)))
+          : this.admin.products('', this.search().trim(), request.page, PAGE_SIZE, true)
+            .pipe(tap(result => this.setProductPage(result, request.page)));
+
+        return request$.pipe(
+          catchError(() => {
+            this.error.set(this.i18n.t(request.kind === 'users' ? 'admin.errors.users' : 'admin.errors.listings'));
+            return EMPTY;
+          }),
+          finalize(() => this.loading.set(false))
+        );
+      }),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+
+    this.searchQueries.pipe(
+      distinctUntilChanged((a, b) =>
+        a.section === b.section &&
+        a.search === b.search &&
+        a.role === b.role &&
+        a.active === b.active &&
+        a.verified === b.verified
+      ),
+      switchMap(query => timer(300).pipe(tap(() => {
+        if (query.section !== this.section()) return;
+        this.page.set(1);
+        if (query.section === 'users' || query.section === 'vip') this.loadUsers(1);
+        else if (query.section === 'listings') this.loadProducts(1);
+      }))),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe();
+
+    this.categorySearchInput.pipe(
+      debounceTime(200),
+      distinctUntilChanged(),
+      takeUntilDestroyed(this.destroyRef)
+    ).subscribe(value => this.categorySearch.set(value));
+  }
+
+  ngOnInit(): void {
+    this.loadOverview();
+  }
+
+  selectSection(section: AdminSection): void {
+    this.pageRequests.next({ kind: 'cancel' });
+    this.section.set(section);
+    this.error.set('');
+    this.page.set(1);
+
+    switch (section) {
+      case 'users':
+      case 'vip':
+        this.loadUsers();
+        break;
+      case 'listings':
+        this.loadProducts();
+        break;
+      case 'categories':
+        this.loadCategories();
+        break;
+      case 'overview':
+        this.loadOverview();
+        break;
+    }
+  }
+
+  loadOverview(): void {
+    this.loading.set(true);
+    this.error.set('');
+    forkJoin({
+      dashboard: this.admin.dashboard(),
+      users: this.admin.users('', '', 1, 8),
+      products: this.admin.products('Active', '', 1, 6),
+      categories: this.admin.categories()
+    }).pipe(finalize(() => this.loading.set(false))).subscribe({
+      next: result => {
+        this.dashboard.set(result.dashboard);
+        this.users.set(result.users.items ?? []);
+        this.products.set(result.products.items ?? []);
+        this.categories.set(result.categories);
+      },
+      error: () => this.error.set(this.i18n.t('admin.errors.dashboard'))
+    });
+  }
+
+  loadUsers(page = this.page()): void {
+    this.pageRequests.next({ kind: 'users', page });
+  }
+
+  loadProducts(page = this.page()): void {
+    this.pageRequests.next({ kind: 'products', page });
+  }
+
+  loadCategories(): void {
+    this.loading.set(true);
+    this.error.set('');
+    this.admin.categories()
+      .pipe(finalize(() => this.loading.set(false)))
+      .subscribe({
+      next: result => this.categories.set(result),
+      error: () => this.error.set(this.i18n.t('admin.errors.categories'))
+    });
+  }
+
+  onSearch(value: string): void {
+    this.search.set(value);
+    this.page.set(1);
+    this.pageRequests.next({ kind: 'cancel' });
+    this.queueSearch();
+  }
+
+  onRoleChange(value: string): void {
+    this.roleFilter.set(value);
+    this.page.set(1);
+    this.pageRequests.next({ kind: 'cancel' });
+    this.queueSearch();
+  }
+
+  onActiveChange(value: string): void {
+    this.activeFilter.set(value);
+    this.page.set(1);
+    this.pageRequests.next({ kind: 'cancel' });
+    this.queueSearch();
+  }
+
+  onVerifiedChange(value: string): void {
+    this.verifiedFilter.set(value);
+    this.page.set(1);
+    this.pageRequests.next({ kind: 'cancel' });
+    this.queueSearch();
+  }
+
+  onCategorySearch(value: string): void {
+    this.categorySearchInput.next(value);
+  }
+
+  visibleCategories(): AdminCategory[] {
+    const query = this.categorySearch().trim().toLocaleLowerCase();
+    return query
+      ? this.categories().filter(category => category.categoryName.toLocaleLowerCase().includes(query))
+      : this.categories();
+  }
+
+  changePage(direction: -1 | 1): void {
+    const next = this.page() + direction;
+    if (next < 1 || next > Math.ceil(this.totalCount() / PAGE_SIZE)) return;
+    if (this.section() === 'listings') this.loadProducts(next);
+    else this.loadUsers(next);
+  }
+
+  toggleUser(user: AdminUser): void {
+    const active = !user.isActive;
+    const consequence = this.i18n.format(active ? 'admin.confirm.reactivateUser' : 'admin.confirm.deactivateUser', { email: user.email });
+    if (!window.confirm(consequence)) return;
+    this.savingUserId.set(user.id);
+    this.error.set('');
+    this.admin.setUserActive(user.id, active)
+      .pipe(finalize(() => this.savingUserId.set(null)))
+      .subscribe({
+      next: () => this.users.update(items =>
+        items.map(item => item.id === user.id ? { ...item, isActive: active } : item)
+      ),
+      error: () => this.error.set(this.i18n.format('admin.errors.userUpdate', { email: user.email }))
+    });
+  }
+
+  setUserRole(user: AdminUser, role: string, select?: HTMLSelectElement): void {
+    if (!['Customer', 'Admin', 'Agent', 'Support'].includes(role) || role === user.role) {
+      if (select) select.value = user.role;
+      return;
+    }
+    if (!window.confirm(this.i18n.format('admin.confirm.changeRole', {
+      email: user.email,
+      from: this.i18n.roleName(user.role),
+      to: this.i18n.roleName(role)
+    }))) {
+      if (select) select.value = user.role;
+      return;
+    }
+    this.savingUserId.set(user.id);
+    this.error.set('');
+    this.admin.setUserRole(user.id, role)
+      .pipe(finalize(() => this.savingUserId.set(null)))
+      .subscribe({
+        next: () => this.users.update(items => items.map(item => item.id === user.id ? { ...item, role } : item)),
+        error: () => {
+          if (select) select.value = user.role;
+          this.error.set(this.i18n.format('admin.errors.roleUpdate', { email: user.email }));
+        }
+      });
+  }
+
+  setUserVerified(user: AdminUser): void {
+    const isVerified = !user.isVerified;
+    if (!window.confirm(this.i18n.format(isVerified ? 'admin.confirm.verify' : 'admin.confirm.unverify', { email: user.email }))) return;
+    this.savingUserId.set(user.id);
+    this.error.set('');
+    this.admin.setUserVerified(user.id, isVerified)
+      .pipe(finalize(() => this.savingUserId.set(null)))
+      .subscribe({
+        next: () => this.users.update(items => items.map(item => item.id === user.id ? { ...item, isVerified } : item)),
+        error: () => this.error.set(this.i18n.format('admin.errors.verifyUpdate', { email: user.email }))
+      });
+  }
+
+  setVip(user: AdminUser, value: string, select?: HTMLSelectElement): void {
+    if (!this.vipLevels.includes(value as VipLevel)) {
+      if (select) select.value = user.vipLevel;
+      return;
+    }
+    const vipLevel = value as VipLevel;
+    const days = this.vipExpiryDays();
+    if (vipLevel !== 'Basic' && (!Number.isInteger(days) || days < 1 || days > 3650)) {
+      this.error.set(this.i18n.t('admin.errors.vipDays'));
+      if (select) select.value = user.vipLevel;
+      return;
+    }
+    if (!window.confirm(vipLevel === 'Basic'
+      ? this.i18n.format('admin.confirm.removeVip', { email: user.email })
+      : this.i18n.format('admin.confirm.assignVip', { email: user.email, level: this.i18n.vipLevelName(vipLevel), days }))) {
+      if (select) select.value = user.vipLevel;
+      return;
+    }
+    const vipExpiresAt = vipLevel === 'Basic' ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
+    this.savingUserId.set(user.id);
+    this.error.set('');
+    this.admin.setUserVip(user.id, vipLevel, vipExpiresAt)
+      .pipe(finalize(() => this.savingUserId.set(null)))
+      .subscribe({
+      next: () => this.users.update(items => items.map(item =>
+        item.id === user.id ? { ...item, vipLevel, vipExpiresAt } : item
+      )),
+      error: () => {
+        if (select) select.value = user.vipLevel;
+        this.error.set(this.i18n.format('admin.errors.vipUpdate', { email: user.email }));
+      }
+    });
+  }
+
+  setProductStatus(product: AdminProduct, value: string, select?: HTMLSelectElement): void {
+    const status = value;
+    if (status === product.status) return;
+    const title = product.title ?? this.i18n.t('catalog.property');
+    const prompt = status === 'Archived'
+      ? this.i18n.format('admin.confirm.archiveListing', { title })
+      : product.status === 'Archived' && status === 'Active'
+        ? this.i18n.format('admin.confirm.reactivateListing', { title })
+        : this.i18n.format('admin.confirm.changeListingStatus', { title, status: this.i18n.listingStatusName(status) });
+    if (!window.confirm(prompt)) {
+      if (select) select.value = product.status ?? 'Draft';
+      return;
+    }
+    this.error.set('');
+    this.savingProductId.set(product.id);
+    this.admin.setProductStatus(product.id, status ?? value)
+      .pipe(finalize(() => this.savingProductId.set(null)))
+      .subscribe({
+      next: () => this.products.update(items =>
+        items.map(item => item.id === product.id ? { ...item, status } : item)
+      ),
+      error: () => {
+        if (select) select.value = product.status ?? 'Draft';
+        this.error.set(this.i18n.format('admin.errors.listingUpdate', { title: product.title ?? product.id }));
+      }
+    });
+  }
+
+  toggleCreateUser(): void {
+    this.creatingUser.update(value => !value);
+    this.error.set('');
+  }
+
+  setUserCreateKind(value: string): void {
+    if (['admin', 'staff', 'agent', 'support'].includes(value)) this.userCreateKind.set(value as UserCreateKind);
+  }
+
+  updateUserCreateField(field: keyof AdminUserProfileInput, value: string): void {
+    this.userCreateForm.update(form => ({ ...form, [field]: value }));
+  }
+
+  createUser(): void {
+    if (this.savingUser()) return;
+    const dto = this.userCreateForm();
+    const kind = this.userCreateKind();
+    this.savingUser.set(true);
+    this.error.set('');
+    const request = kind === 'admin'
+      ? this.admin.createAdminUser(dto)
+      : kind === 'staff'
+        ? this.admin.createStaffUser({ ...dto, role: 'Support' })
+        : kind === 'agent'
+          ? this.admin.createAgentUser(dto)
+          : this.admin.createSupportUser(dto);
+    request.pipe(finalize(() => this.savingUser.set(false))).subscribe({
+      next: () => {
+        this.userCreateForm.set({ email: '', firstName: '', lastName: '', phone: '', password: '' });
+        this.creatingUser.set(false);
+        this.loadUsers(1);
+      },
+      error: () => this.error.set(this.i18n.t('admin.errors.createUser'))
+    });
+  }
+
+  openNewProduct(): void {
+    this.productEditingId.set(null);
+    this.productImages.set([]);
+    this.imageFiles.set([]);
+    this.productForm.set({ ...DEFAULT_PRODUCT, promotedUntilInput: '', expiresAtInput: '' });
+    this.showProductEditor.set(true);
+    this.productEditorLoading.set(false);
+    this.error.set('');
+    this.productFieldErrors.set({});
+  }
+
+  editProduct(product: AdminProduct): void {
+    this.productEditingId.set(product.id);
+    this.showProductEditor.set(true);
+    this.productEditorLoading.set(true);
+    this.productImages.set([]);
+    this.imageFiles.set([]);
+    this.error.set('');
+    this.productFieldErrors.set({});
+    this.admin.product(product.id).pipe(finalize(() => this.productEditorLoading.set(false))).subscribe({
+      next: details => {
+        this.productForm.set(this.toEditorForm(details));
+        this.productImages.set(details.images ?? []);
+      },
+      error: () => {
+        this.error.set(this.i18n.format('admin.errors.loadListingDetail', { title: product.title ?? product.id }));
+        this.showProductEditor.set(false);
+      }
+    });
+  }
+
+  closeProductEditor(): void {
+    if (this.productSaving()) return;
+    this.showProductEditor.set(false);
+    this.imageFiles.set([]);
+  }
+
+  updateProductField(field: string, value: string): void {
+    this.clearProductFieldError(field);
+    this.productForm.update(form => {
+      switch (field) {
+        case 'title': return { ...form, title: value };
+        case 'description': return { ...form, description: value || null };
+        case 'dealType': return { ...form, dealType: value };
+        case 'propertyType': return { ...form, propertyType: value };
+        case 'condition': return { ...form, condition: value || null };
+        case 'status': return { ...form, status: value };
+        case 'currency': return { ...form, currency: value };
+        case 'city': return { ...form, city: value };
+        case 'district': return { ...form, district: value };
+        case 'address': return { ...form, address: value };
+        case 'categoryId': return { ...form, categoryId: value || null };
+        case 'ownerId': return { ...form, ownerId: value || null };
+        case 'promotedUntilInput': return { ...form, promotedUntilInput: value };
+        case 'expiresAtInput': return { ...form, expiresAtInput: value };
+        default: return form;
+      }
+    });
+  }
+
+  updateProductNumber(field: string, value: string): void {
+    this.clearProductFieldError(field);
+    const numberValue = value === '' ? null : Number(value);
+    this.productForm.update(form => {
+      switch (field) {
+        case 'price': return { ...form, price: numberValue ?? 0 };
+        case 'areaM2': return { ...form, areaM2: numberValue ?? 0 };
+        case 'landAreaM2': return { ...form, landAreaM2: numberValue };
+        case 'pledgeAmount': return { ...form, pledgeAmount: numberValue };
+        case 'deposit': return { ...form, deposit: numberValue };
+        case 'rooms': return { ...form, rooms: numberValue };
+        case 'bedrooms': return { ...form, bedrooms: numberValue };
+        case 'bathrooms': return { ...form, bathrooms: numberValue };
+        case 'floor': return { ...form, floor: numberValue };
+        case 'totalFloors': return { ...form, totalFloors: numberValue };
+        case 'yearBuilt': return { ...form, yearBuilt: numberValue };
+        default: return form;
+      }
+    });
+  }
+
+  setPromoted(value: boolean): void {
+    if (value && !window.confirm(this.i18n.t('admin.confirm.promote'))) return;
+    this.productForm.update(form => ({
+      ...form,
+      isPromoted: value,
+      ...(value ? {} : { promotedUntil: null, promotedUntilInput: '' })
+    }));
+  }
+
+  onProductSubmit(event: Event): void {
+    event.preventDefault();
+    this.saveProduct();
+  }
+
+  saveProduct(): void {
+    if (this.productSaving()) return;
+    const form = this.productForm();
+    if (form.dealType === 'Pledge' && (!form.pledgeAmount || form.pledgeAmount <= 0)) {
+      const message = this.i18n.t('admin.errors.pledgeRequired');
+      this.productFieldErrors.set({ PledgeAmount: [message] });
+      this.error.set(message);
+      return;
+    }
+    const dto: AdminProductCreate = {
+      ...form,
+      promotedUntil: form.promotedUntilInput ? new Date(form.promotedUntilInput).toISOString() : null,
+      expiresAt: form.expiresAtInput ? new Date(form.expiresAtInput).toISOString() : null
+    };
+    if (dto.isPromoted && (!dto.promotedUntil || new Date(dto.promotedUntil) <= new Date())) {
+      this.error.set(this.i18n.t('admin.errors.promotionDate'));
+      return;
+    }
+    if (!window.confirm(this.i18n.format(
+      this.productEditingId() ? 'admin.confirm.saveListing' : 'admin.confirm.createListing',
+      { title: dto.title }
+    ))) return;
+    this.productSaving.set(true);
+    this.error.set('');
+    this.productFieldErrors.set({});
+    const id = this.productEditingId();
+    const request = id ? this.admin.updateProduct(id, dto) : this.admin.createProduct(dto);
+    request.pipe(finalize(() => this.productSaving.set(false))).subscribe({
+      next: () => {
+        this.showProductEditor.set(false);
+        this.imageFiles.set([]);
+        this.loadProducts(id ? this.page() : 1);
+      },
+      error: error => this.handleProductSaveError(error)
+    });
+  }
+
+  productFieldMessages(field: string): string[] {
+    const normalize = (value: string) => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const fieldKey = normalize(field);
+    const entry = Object.entries(this.productFieldErrors())
+      .find(([key]) => normalize(key) === fieldKey);
+    return entry?.[1] ?? [];
+  }
+
+  productValidationFields(): Array<{ field: string; messages: string[] }> {
+    return Object.entries(this.productFieldErrors()).map(([field, messages]) => ({ field, messages }));
+  }
+
+  selectImageFiles(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    const files = Array.from(input.files ?? []);
+    const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
+    if (files.some(file => !allowed.has(file.type) || file.size > 8 * 1024 * 1024)) {
+      this.error.set(this.i18n.t('admin.errors.imageType'));
+      input.value = '';
+      return;
+    }
+    if (files.length + this.productImages().length > 6) {
+      this.error.set(this.i18n.t('admin.errors.imageLimit'));
+      input.value = '';
+      return;
+    }
+    if (files.length < 1 || files.length > 6) {
+      this.error.set(this.i18n.t('admin.errors.imageCount'));
+      input.value = '';
+      return;
+    }
+    this.error.set('');
+    this.imageFiles.set(files);
+  }
+
+  uploadImages(): void {
+    const id = this.productEditingId();
+    const files = this.imageFiles();
+    if (!id || !files.length) return;
+    this.productSaving.set(true);
+    this.error.set('');
+    this.admin.uploadProductImages(id, files).pipe(finalize(() => this.productSaving.set(false))).subscribe({
+      next: images => {
+        this.productImages.update(current => [...current, ...images]);
+        this.imageFiles.set([]);
+      },
+      error: () => this.error.set(this.i18n.t('admin.errors.imageUpload'))
+    });
+  }
+
+  setMainImage(image: AdminProductImage): void {
+    const id = this.productEditingId();
+    if (!id || image.isMain) return;
+    this.admin.setProductMainImage(id, image.id).subscribe({
+      next: () => this.productImages.update(images => images.map(item => ({ ...item, isMain: item.id === image.id }))),
+      error: () => this.error.set(this.i18n.t('admin.errors.mainImage'))
+    });
+  }
+
+  deleteImage(image: AdminProductImage): void {
+    const id = this.productEditingId();
+    if (!id || !window.confirm(this.i18n.t('admin.confirm.deleteImage'))) return;
+    this.admin.deleteProductImage(id, image.id).subscribe({
+      next: () => this.admin.product(id).subscribe({
+        next: details => this.productImages.set(details.images ?? []),
+        error: () => this.error.set(this.i18n.t('admin.errors.imageList'))
+      }),
+      error: () => this.error.set(this.i18n.t('admin.errors.imageDelete'))
+    });
+  }
+
+  private toEditorForm(details: AdminProductDetails): ProductEditorForm {
+    return {
+      ...details,
+      promotedUntilInput: this.toLocalDateTime(details.promotedUntil),
+      expiresAtInput: this.toLocalDateTime(details.expiresAt)
+    };
+  }
+
+  private clearProductFieldError(field: string): void {
+    const normalize = (value: string) => value.replace(/[^a-z0-9]/gi, '').toLowerCase();
+    const fieldKey = normalize(field);
+    this.productFieldErrors.update(errors => {
+      const key = Object.keys(errors).find(candidate => normalize(candidate) === fieldKey);
+      if (!key) return errors;
+      const { [key]: _removed, ...remaining } = errors;
+      return remaining;
+    });
+  }
+
+  private handleProductSaveError(error: unknown): void {
+    if (error instanceof HttpErrorResponse && typeof error.error === 'object' && error.error !== null) {
+      const body = error.error as { message?: unknown; errors?: unknown };
+      if (typeof body.errors === 'object' && body.errors !== null) {
+        const mapped: Record<string, string[]> = {};
+        for (const [field, rawMessages] of Object.entries(body.errors)) {
+          const messages = Array.isArray(rawMessages) ? rawMessages : [rawMessages];
+          mapped[field] = messages
+            .filter((message): message is string => typeof message === 'string' && message.trim().length > 0)
+            .map(message => this.i18n.translateServerMessage(message));
+        }
+        this.productFieldErrors.set(mapped);
+      }
+
+      const serverMessage = typeof body.message === 'string' ? body.message.trim() : '';
+      this.error.set(serverMessage
+        ? this.i18n.translateServerMessage(serverMessage)
+        : this.i18n.apiError(error, 'admin.errors.saveListing'));
+      return;
+    }
+
+    this.error.set(this.i18n.t('admin.errors.saveListing'));
+  }
+
+  private toLocalDateTime(value: string | null): string {
+    if (!value) return '';
+    const date = new Date(value);
+    if (Number.isNaN(date.getTime())) return '';
+    const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
+    return local.toISOString().slice(0, 16);
+  }
+
+  createCategory(): void {
+    const categoryName = this.newCategoryName().trim();
+    if (categoryName.length < 2 || this.savingCategory()) return;
+    this.savingCategory.set(true);
+    this.error.set('');
+    this.admin.createCategory(categoryName)
+      .pipe(finalize(() => this.savingCategory.set(false)))
+      .subscribe({
+        next: () => {
+          this.newCategoryName.set('');
+          this.loadCategories();
+        },
+        error: () => this.error.set(this.i18n.t('admin.errors.categoryCreate'))
+      });
+  }
+
+  beginEditCategory(category: AdminCategory): void {
+    this.editingCategoryId.set(category.id);
+    this.editedCategoryName.set(category.categoryName);
+  }
+
+  saveCategory(category: AdminCategory): void {
+    const categoryName = this.editedCategoryName().trim();
+    if (categoryName.length < 2 || this.savingCategory()) return;
+    this.savingCategory.set(true);
+    this.error.set('');
+    this.admin.updateCategory(category.id, categoryName)
+      .pipe(finalize(() => this.savingCategory.set(false)))
+      .subscribe({
+        next: () => {
+          this.editingCategoryId.set(null);
+          this.loadCategories();
+        },
+        error: () => this.error.set(this.i18n.format('admin.errors.categoryUpdate', { name: category.categoryName }))
+      });
+  }
+
+  deleteCategory(category: AdminCategory): void {
+    if (category.productCount > 0) {
+      this.error.set(this.i18n.format('admin.errors.categoryHasListings', { name: category.categoryName }));
+      return;
+    }
+    if (!window.confirm(this.i18n.format('admin.confirm.deleteCategory', { name: category.categoryName }))) return;
+    this.savingCategory.set(true);
+    this.error.set('');
+    this.admin.deleteCategory(category.id)
+      .pipe(finalize(() => this.savingCategory.set(false)))
+      .subscribe({
+        next: () => this.loadCategories(),
+        error: () => this.error.set(this.i18n.format('admin.errors.categoryDelete', { name: category.categoryName }))
+      });
+  }
+
+  pageLabel(): string {
+    const start = this.totalCount() ? (this.page() - 1) * PAGE_SIZE + 1 : 0;
+    const end = Math.min(this.page() * PAGE_SIZE, this.totalCount());
+    return this.i18n.format('common.rangeOf', { start, end, total: this.totalCount() });
+  }
+
+  sectionName(section: AdminSection): string {
+    switch (section) {
+      case 'overview': return this.i18n.t('admin.overview');
+      case 'users': return this.i18n.t('admin.users');
+      case 'listings': return this.i18n.t('admin.listings');
+      case 'categories': return this.i18n.t('admin.categories');
+      case 'vip': return this.i18n.t('admin.vipMembers');
+    }
+  }
+
+  private setUserPage(result: PagedResult<AdminUser>, page: number): void {
+    this.users.set(result.items ?? []);
+    this.totalCount.set(result.totalCount);
+    this.page.set(page);
+  }
+
+  private setProductPage(result: PagedResult<AdminProduct>, page: number): void {
+    this.products.set(result.items ?? []);
+    this.totalCount.set(result.totalCount);
+    this.page.set(page);
+  }
+
+  private queueSearch(): void {
+    this.searchQueries.next({
+      section: this.section(),
+      search: this.search(),
+      role: this.roleFilter(),
+      active: this.activeFilter(),
+      verified: this.verifiedFilter()
+    });
+  }
+}

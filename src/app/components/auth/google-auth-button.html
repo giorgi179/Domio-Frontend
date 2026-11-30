@@ -1,0 +1,5 @@
+<div #googleButton class="google-button" [class.disabled]="disabled" [attr.aria-busy]="loading()">
+  @if (loading()) {
+    <span>{{ i18n.t('google.loading') }}</span>
+  }
+</div>

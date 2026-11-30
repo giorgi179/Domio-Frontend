@@ -1,0 +1,67 @@
+<div class="catalog-page">
+  <section class="catalog-hero">
+    <div class="catalog-shell">
+      <a class="breadcrumb" routerLink="/auth/home">Domio <span>/</span> {{ i18n.t('catalog.breadcrumb') }}</a>
+      <div class="hero-row">
+        <div><span class="kicker">{{ i18n.t('catalog.marketplace') }}</span><h1>{{ i18n.t('catalog.title') }}</h1></div>
+        <div class="result-count"><strong>{{ totalCount() }}</strong><span>{{ i18n.t('catalog.found') }}</span></div>
+      </div>
+
+      <form class="filter-bar" (submit)="$event.preventDefault(); applyFilters()">
+        <label><span>{{ i18n.t('catalog.search') }}</span><input type="search" name="search" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="i18n.t('catalog.searchPlaceholder')" /></label>
+        <label><span>{{ i18n.t('catalog.city') }}</span><input type="text" name="city" [ngModel]="city()" (ngModelChange)="city.set($event)" [placeholder]="i18n.t('catalog.cityPlaceholder')" /></label>
+        <label><span>{{ i18n.t('catalog.deal') }}</span><select name="dealType" [ngModel]="dealType()" (ngModelChange)="dealType.set($event)"><option value="">{{ i18n.t('catalog.allDeals') }}</option>@for (type of dealTypes; track type) { <option [value]="type">{{ i18n.dealTypeName(type) }}</option> }</select></label>
+        <label><span>{{ i18n.t('catalog.type') }}</span><select name="propertyType" [ngModel]="propertyType()" (ngModelChange)="propertyType.set($event)"><option value="">{{ i18n.t('catalog.allTypes') }}</option>@for (type of propertyTypes; track type) { <option [value]="type">{{ i18n.propertyTypeName(type) }}</option> }</select></label>
+        <button type="submit">{{ i18n.t('catalog.apply') }}</button>
+      </form>
+    </div>
+  </section>
+
+  <section class="catalog-content">
+    <aside class="filter-side">
+      <div class="filter-heading"><span>{{ i18n.t('catalog.filters') }}</span><button type="button" (click)="clearFilters()">{{ i18n.t('catalog.reset') }}</button></div>
+      <div class="filter-note"><span>VIP</span><p>{{ i18n.t('catalog.vipNote') }}</p></div>
+    </aside>
+
+    <main class="product-area">
+      @if (loading()) {
+        <div class="product-grid"><div class="skeleton-card"></div><div class="skeleton-card"></div><div class="skeleton-card"></div></div>
+      } @else if (failed()) {
+        <div class="catalog-empty" role="alert"><h2>{{ i18n.t('catalog.errorTitle') }}</h2><p>{{ i18n.t('catalog.errorText') }}</p><button type="button" (click)="retry()">{{ i18n.t('catalog.retry') }}</button></div>
+      } @else {
+        <div class="active-filter-row">
+          @if (search()) { <button type="button" (click)="search.set(''); applyFilters()">{{ i18n.t('catalog.searchChip') }}: {{ search() }} ×</button> }
+          @if (city()) { <button type="button" (click)="city.set(''); applyFilters()">{{ i18n.t('catalog.cityChip') }}: {{ city() }} ×</button> }
+          @if (dealType()) { <button type="button" (click)="dealType.set(''); applyFilters()">{{ i18n.dealTypeName(dealType()) }} ×</button> }
+          @if (propertyType()) { <button type="button" (click)="propertyType.set(''); applyFilters()">{{ i18n.propertyTypeName(propertyType()) }} ×</button> }
+        </div>
+        <div class="product-grid">
+          @for (product of products(); track product.id) {
+            <a class="product-card" [routerLink]="['/products', product.id]">
+              <div class="product-image">
+                <img [src]="product.mainImageUrl || 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=85'" [alt]="product.title || i18n.t('catalog.property')" />
+                <span class="deal">{{ i18n.dealTypeName(product.dealType) }}</span>
+                @if (product.isPromoted) { <span class="vip-label">{{ i18n.t('catalog.vip') }}</span> }
+              </div>
+              <div class="product-body">
+                <small>{{ product.city }}{{ product.district ? ' · ' + product.district : '' }}</small>
+                <h2>{{ product.title || i18n.t('catalog.untitled') }}</h2>
+                <p>{{ i18n.propertyTypeName(product.propertyType) }} · {{ product.categoryName || i18n.t('catalog.realEstate') }}</p>
+                <div><strong>{{ product.price | number:'1.0-0' }} <small>{{ product.currency }}</small></strong><span class="arrow">→</span></div>
+              </div>
+            </a>
+          } @empty {
+            <div class="catalog-empty"><span>⌂</span><h2>{{ i18n.t('catalog.emptyTitle') }}</h2><p>{{ i18n.t('catalog.emptyText') }}</p><button type="button" (click)="clearFilters()">{{ i18n.t('catalog.clearFilters') }}</button></div>
+          }
+        </div>
+        @if (pageCount() > 1) {
+          <nav class="catalog-pagination" [attr.aria-label]="i18n.t('catalog.pages')">
+            <button type="button" [disabled]="page() <= 1 || loading()" (click)="goToPage(page() - 1)">{{ i18n.t('common.previous') }}</button>
+            <span>{{ i18n.format('common.pageOf', { page: page(), total: pageCount() }) }}</span>
+            <button type="button" [disabled]="page() >= pageCount() || loading()" (click)="goToPage(page() + 1)">{{ i18n.t('common.next') }}</button>
+          </nav>
+        }
+      }
+    </main>
+  </section>
+</div>

@@ -1,0 +1,105 @@
+<footer class="site-footer">
+  <div class="footer-glow" aria-hidden="true"></div>
+  <div class="footer-shell">
+    @if (!auth.isAuthenticated()) {
+    <section class="footer-cta" aria-labelledby="footer-cta-title">
+      <div class="cta-mark" aria-hidden="true">
+        <svg viewBox="0 0 40 40" fill="none" focusable="false">
+          <path d="m6 18 14-11 14 11v15H6V18Z" />
+          <path d="M16 33V22h8v11M11 18h18" />
+          <path d="m26 12 4-3v6" />
+        </svg>
+      </div>
+      <div class="cta-copy">
+        <h2 id="footer-cta-title">{{ i18n.t('footer.ctaTitle') }}</h2>
+        <p>{{ i18n.t('footer.ctaText') }}</p>
+      </div>
+      <a class="cta-link" routerLink="/auth/register">
+        {{ i18n.t('footer.ctaAction') }}
+        <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+          <path d="M4 10h11m-5-5 5 5-5 5" />
+        </svg>
+      </a>
+    </section>
+    }
+
+    <div class="footer-main">
+      <div class="footer-brand">
+        <a class="footer-logo" routerLink="/auth/home">
+          <img src="/images/domio-mark.png" alt="" width="44" height="36" />
+          <span>
+            <strong>Domio</strong>
+            <small>{{ i18n.t('brand.tagline') }}</small>
+          </span>
+        </a>
+        <p class="brand-description">{{ i18n.t('footer.description') }}</p>
+
+        <address class="contact-list">
+          <a [href]="'mailto:' + contact.email">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <rect x="2.5" y="4" width="15" height="12" rx="2" />
+              <path d="m3.5 6 6.5 5 6.5-5" />
+            </svg>
+            <span>{{ contact.email }}</span>
+          </a>
+          <a [href]="'tel:' + contact.phone.replaceAll(' ', '')">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M6.1 2.8h2.5l1.2 3.1-1.6 1.5a12 12 0 0 0 4.4 4.4l1.5-1.6 3.1 1.2v2.5c0 .8-.7 1.5-1.5 1.5A13.2 13.2 0 0 1 4.6 4.3c0-.8.7-1.5 1.5-1.5Z" />
+            </svg>
+            <span>{{ contact.phone }}</span>
+          </a>
+          <span class="contact-location">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true" focusable="false">
+              <path d="M16 8.3c0 4.2-6 9-6 9s-6-4.8-6-9a6 6 0 1 1 12 0Z" />
+              <circle cx="10" cy="8" r="2" />
+            </svg>
+            <span>{{ contact.location[i18n.language()] }}</span>
+          </span>
+        </address>
+      </div>
+
+      <nav class="footer-group" [attr.aria-label]="i18n.t('footer.explore')">
+        <h3>{{ i18n.t('footer.explore') }}</h3>
+        <ul>
+          <li><a routerLink="/auth/home">{{ i18n.t('footer.home') }}</a></li>
+          @if (!auth.isAuthenticated()) {
+            <li><a routerLink="/auth/register">{{ i18n.t('footer.register') }}</a></li>
+            <li><a routerLink="/auth/login">{{ i18n.t('footer.login') }}</a></li>
+          } @else {
+            <li><a [routerLink]="panelPath()">{{ i18n.t('nav.panel') }}</a></li>
+          }
+          <li><a routerLink="/auth/account">{{ i18n.t('footer.account') }}</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-group" [attr.aria-label]="i18n.t('footer.company')">
+        <h3>{{ i18n.t('footer.company') }}</h3>
+        <ul>
+          <li><a routerLink="/about">{{ i18n.t('footer.about') }}</a></li>
+          <li><a routerLink="/contact">{{ i18n.t('footer.contact') }}</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-group" [attr.aria-label]="i18n.t('footer.support')">
+        <h3>{{ i18n.t('footer.support') }}</h3>
+        <ul>
+          <li><a routerLink="/help">{{ i18n.t('footer.help') }}</a></li>
+          <li><a [href]="'mailto:' + contact.email">{{ contact.email }}</a></li>
+        </ul>
+      </nav>
+
+      <nav class="footer-group" [attr.aria-label]="i18n.t('footer.legal')">
+        <h3>{{ i18n.t('footer.legal') }}</h3>
+        <ul>
+          <li><a routerLink="/terms">{{ i18n.t('footer.terms') }}</a></li>
+          <li><a routerLink="/privacy">{{ i18n.t('footer.privacy') }}</a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <div class="footer-bottom">
+      <p>© {{ year }} Domio. {{ i18n.t('footer.rights') }}</p>
+      <p><span>{{ i18n.t('footer.createdBy') }}:</span><strong>  Giorgi Meshveliani</strong></p>
+    </div>
+  </div>
+</footer>
