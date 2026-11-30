@@ -1,0 +1,74 @@
+<dialog
+  #dialog
+  class="cookie-dialog"
+  aria-modal="true"
+  tabindex="-1"
+  [attr.aria-labelledby]="consent.mode() === 'settings' ? 'cookie-settings-title' : 'cookie-banner-title'"
+  (cancel)="handleCancel($event)"
+>
+  @if (consent.mode() !== 'hidden') {
+    <section class="cookie-panel">
+      <header class="cookie-heading">
+        <div>
+          <span class="cookie-eyebrow">DOMIO</span>
+          <h2 [id]="consent.mode() === 'settings' ? 'cookie-settings-title' : 'cookie-banner-title'">
+            {{ i18n.t(consent.mode() === 'settings' ? 'cookies.settings.title' : 'cookies.banner.title') }}
+          </h2>
+        </div>
+        <button class="cookie-close" type="button" [attr.aria-label]="i18n.t('cookies.close')" (click)="consent.dismiss()">
+          <span aria-hidden="true">&times;</span>
+        </button>
+      </header>
+
+      <p class="cookie-intro">
+        {{ i18n.t(consent.mode() === 'settings' ? 'cookies.settings.intro' : 'cookies.banner.intro') }}
+      </p>
+
+      @if (consent.mode() === 'settings') {
+        <div class="cookie-categories">
+          <div class="cookie-category is-required">
+            <span class="category-copy">
+              <strong>{{ i18n.t('cookies.category.necessary') }}</strong>
+              <small>{{ i18n.t('cookies.category.necessary.description') }}</small>
+            </span>
+            <input type="checkbox" checked disabled [attr.aria-label]="i18n.t('cookies.category.necessary')" />
+          </div>
+          @for (category of optionalCategories; track category) {
+            <label class="cookie-category">
+              <span class="category-copy">
+                <strong>{{ i18n.t(categoryTitle(category)) }}</strong>
+                <small>{{ i18n.t(categoryDescription(category)) }}</small>
+              </span>
+              <input
+                type="checkbox"
+                [checked]="consent.draft()[category]"
+                [attr.aria-label]="i18n.t(categoryTitle(category))"
+                (change)="updateCategory(category, $event)"
+              />
+            </label>
+          }
+        </div>
+      }
+
+      @if (consent.persistenceError()) {
+        <p class="cookie-error" role="alert">{{ i18n.t('cookies.storageError') }}</p>
+      }
+
+      <div class="cookie-actions">
+        @if (consent.mode() === 'banner') {
+          <button type="button" class="cookie-action" (click)="acceptAll()">{{ i18n.t('cookies.acceptAll') }}</button>
+          <button type="button" class="cookie-action" (click)="rejectOptional()">{{ i18n.t('cookies.rejectOptional') }}</button>
+          <button type="button" class="cookie-action" (click)="consent.customizeFromBanner()">{{ i18n.t('cookies.customize') }}</button>
+        } @else {
+          <button type="button" class="cookie-action" (click)="acceptAll()">{{ i18n.t('cookies.acceptAll') }}</button>
+          <button type="button" class="cookie-action" (click)="rejectOptional()">{{ i18n.t('cookies.rejectOptional') }}</button>
+          <button type="button" class="cookie-action" (click)="savePreferences()">{{ i18n.t('cookies.save') }}</button>
+        }
+      </div>
+
+      <a class="cookie-policy-link" routerLink="/cookies" (click)="consent.dismiss()">
+        {{ i18n.t('cookies.policyLink') }}
+      </a>
+    </section>
+  }
+</dialog>

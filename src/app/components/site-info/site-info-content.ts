@@ -1,6 +1,6 @@
 import { TranslationKey } from '../../services/localization';
 
-export type SiteInfoPageKey = 'about' | 'help' | 'contact' | 'terms' | 'privacy';
+export type SiteInfoPageKey = 'about' | 'help' | 'contact' | 'terms' | 'privacy' | 'cookies';
 
 export interface SiteInfoPageContent {
   title: TranslationKey;
@@ -49,11 +49,13 @@ export const siteInfoPages: Record<SiteInfoPageKey, SiteInfoPageContent> = {
     title: 'sitePage.privacy.title',
     intro: 'sitePage.privacy.intro',
     notice: 'sitePage.privacy.notice',
-    sections: [
-      { title: 'sitePage.privacy.section1.title', body: 'sitePage.privacy.section1.body' },
-      { title: 'sitePage.privacy.section2.title', body: 'sitePage.privacy.section2.body' },
-      { title: 'sitePage.privacy.section3.title', body: 'sitePage.privacy.section3.body' }
-    ]
+    sections: []
+  },
+  cookies: {
+    title: 'sitePage.cookies.title',
+    intro: 'sitePage.cookies.intro',
+    notice: 'sitePage.cookies.notice',
+    sections: []
   }
 };
 

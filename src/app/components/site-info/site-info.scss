@@ -125,6 +125,12 @@
     font-size: 0.82rem;
     line-height: 1.7;
   }
+
+  .legal-revision {
+    margin-top: 0.35rem;
+    color: #806b43;
+    font-size: 0.74rem;
+  }
 }
 
 .info-sections {
@@ -155,6 +161,76 @@
     color: #52665a;
     font-size: 0.9rem;
     line-height: 1.8;
+  }
+}
+
+.legal-section-content {
+  min-width: 0;
+
+  p + p {
+    margin-top: 0.65rem;
+  }
+
+  ul {
+    display: grid;
+    gap: 0.45rem;
+    margin: 0.65rem 0 0;
+    padding-left: 1.2rem;
+    color: #52665a;
+    font-size: 0.9rem;
+    line-height: 1.75;
+  }
+
+  li {
+    padding-left: 0.15rem;
+    overflow-wrap: anywhere;
+  }
+}
+
+.legal-references a {
+  color: #276d3b;
+  text-underline-offset: 0.15em;
+  overflow-wrap: anywhere;
+}
+
+.legal-table-wrap {
+  max-width: 100%;
+  margin-top: 0.8rem;
+  overflow-x: auto;
+  border: 1px solid #e1ebe0;
+  border-radius: 0.65rem;
+  scrollbar-color: #9cbe99 #f1f6ef;
+
+  table {
+    width: 100%;
+    min-width: 48rem;
+    border-collapse: collapse;
+    color: #52665a;
+    font-size: 0.78rem;
+    line-height: 1.6;
+  }
+
+  th,
+  td {
+    padding: 0.65rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    border-bottom: 1px solid #e7eee6;
+  }
+
+  th {
+    color: #1d4430;
+    background: #f2f7f0;
+    font-weight: 700;
+  }
+
+  tr:last-child td {
+    border-bottom: 0;
+  }
+
+  &:focus-visible {
+    outline: 2px solid #3c8b49;
+    outline-offset: 2px;
   }
 }
 

@@ -2,6 +2,7 @@ import { DOCUMENT, isPlatformBrowser } from '@angular/common';
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 import { apiErrorMessage } from '../function/apiErrorMessage';
+import { CookieConsentService } from './cookie-consent';
 
 export type Language = 'ka' | 'en' | 'ru';
 
@@ -38,8 +39,10 @@ const translations = {
   'footer.about': { ka: 'ჩვენ შესახებ', en: 'About Domio', ru: 'О Domio' },
   'footer.contact': { ka: 'კონტაქტი', en: 'Contact', ru: 'Контакты' },
   'footer.help': { ka: 'დახმარება და FAQ', en: 'Help & FAQ', ru: 'Помощь и FAQ' },
-  'footer.terms': { ka: 'წესები და პირობები', en: 'Terms of use', ru: 'Условия использования' },
+  'footer.terms': { ka: 'წესები და პირობები', en: 'Terms & Conditions', ru: 'Условия использования' },
   'footer.privacy': { ka: 'კონფიდენციალურობა', en: 'Privacy policy', ru: 'Конфиденциальность' },
+  'footer.cookies': { ka: 'ქუქი-ფაილების პოლიტიკა', en: 'Cookie policy', ru: 'Политика cookies' },
+  'footer.cookieSettings': { ka: 'ქუქი-ფაილების პარამეტრები', en: 'Cookie settings', ru: 'Настройки cookies' },
   'footer.email': { ka: 'ელფოსტა', en: 'Email', ru: 'Эл. почта' },
   'footer.phone': { ka: 'ტელეფონი', en: 'Phone', ru: 'Телефон' },
   'footer.location': { ka: 'მისამართი', en: 'Location', ru: 'Адрес' },
@@ -69,18 +72,41 @@ const translations = {
   'sitePage.help.section3.body': { ka: 'რეგისტრაციის შემდეგ შეიყვანეთ თქვენს ელფოსტაზე მიღებული კოდი. კოდის ხელახლა გაგზავნა დადასტურების გვერდიდან შეგიძლიათ.', en: 'After registering, enter the code sent to your email. You can request another code from the verification page.', ru: 'После регистрации введите код из письма. Повторно запросить код можно на странице подтверждения.' },
   'sitePage.contact.title': { ka: 'მოგვწერე', en: 'Get in touch', ru: 'Свяжитесь с нами' },
   'sitePage.contact.intro': { ka: 'კითხვების ან ანგარიშთან დაკავშირებული დახმარებისთვის გამოიყენე ქვემოთ მოცემული საკონტაქტო არხები.', en: 'For questions or account assistance, use the contact details below.', ru: 'По вопросам и помощи с аккаунтом используйте контакты ниже.' },
-  'sitePage.terms.title': { ka: 'მომსახურების წესები', en: 'Terms of use', ru: 'Условия использования' },
-  'sitePage.terms.intro': { ka: 'ეს საწყისი პირობებია Domio-ს სერვისების გამოყენებისთვის.', en: 'These are the initial terms for using Domio services.', ru: 'Это начальные условия использования сервисов Domio.' },
-  'sitePage.terms.notice': { ka: 'ეს ტექსტი შაბლონია და გამოყენებამდე იურიდიულად უნდა გადაიხედოს.', en: 'This is a starter template and must be reviewed by a legal professional before use.', ru: 'Это шаблон; перед использованием его должен проверить юрист.' },
+  'sitePage.terms.title': { ka: 'წესები და პირობები', en: 'Terms & Conditions', ru: 'Условия использования' },
+  'sitePage.terms.intro': { ka: 'პირობები განსაზღვრავს Domio-ს უძრავი ქონების პლატფორმის გამოყენებასა და მომხმარებლის, აგენტისა და ადმინისტრატორის უფლებამოსილებებს.', en: 'These terms explain how to use Domio’s property platform and distinguish User, Agent, and Administrator permissions.', ru: 'Условия описывают использование платформы Domio и разграничивают права пользователя, агента и администратора.' },
+  'sitePage.terms.notice': { ka: 'დოკუმენტი მომზადებულია კოდის ხელმისაწვდომი აუდიტის საფუძველზე და არ არის იურიდიულად სერტიფიცირებული. ოპერატორის იურიდიული მონაცემები და ქვემოთ მონიშნული [INFORMATION REQUIRED] ველები გამოქვეყნებამდე უნდა შეავსოს/გადაამოწმოს ოპერატორმა და საქართველოში მოქმედმა იურისტმა.', en: 'Prepared from the available code audit; this document is not legally certified. The operator must complete the [INFORMATION REQUIRED] items and obtain review by qualified Georgian counsel before relying on it.', ru: 'Документ подготовлен по доступному аудиту кода и не является юридически сертифицированным. Оператор должен заполнить поля [INFORMATION REQUIRED] и получить проверку юриста Грузии.' },
   'sitePage.terms.section1.title': { ka: 'ანგარიში და მონაცემები', en: 'Accounts and information', ru: 'Аккаунт и данные' },
   'sitePage.terms.section1.body': { ka: 'ანგარიშის შექმნისას მიუთითე ზუსტი ინფორმაცია და დაიცავი შესვლის მონაცემები. ანგარიშის გამოყენებით ეთანხმები სერვისის წესიერად გამოყენებას.', en: 'Provide accurate information when creating an account and keep your sign-in details secure. Use the service lawfully and responsibly.', ru: 'Указывайте точные данные при создании аккаунта и храните данные для входа в безопасности. Используйте сервис законно и ответственно.' },
   'sitePage.terms.section2.title': { ka: 'განცხადებები და მასალა', en: 'Listings and content', ru: 'Объявления и материалы' },
   'sitePage.terms.section2.body': { ka: 'განათავსე მხოლოდ ის მასალა, რომლის გაზიარების უფლებაც გაქვს. განცხადების შინაარსზე, სიზუსტესა და კანონიერებაზე პასუხისმგებელია მისი ავტორი.', en: 'Only publish material you have the right to share. The person who submits a listing is responsible for its accuracy and legality.', ru: 'Публикуйте только материалы, которыми вправе делиться. За точность и законность объявления отвечает его автор.' },
   'sitePage.terms.section3.title': { ka: 'სერვისის გამოყენება', en: 'Using the service', ru: 'Использование сервиса' },
   'sitePage.terms.section3.body': { ka: 'არ გამოიყენო Domio თაღლითობისთვის, სხვების უფლებების დასარღვევად ან სერვისის მუშაობისთვის ხელის შესაშლელად. წესები შეიძლება განახლდეს სერვისის განვითარებასთან ერთად.', en: 'Do not use Domio for fraud, to violate others’ rights, or to disrupt the service. These terms may be updated as the service evolves.', ru: 'Не используйте Domio для мошенничества, нарушения прав других лиц или сбоев в работе сервиса. Условия могут обновляться по мере развития сервиса.' },
-  'sitePage.privacy.title': { ka: 'კონფიდენციალურობის პოლიტიკა', en: 'Privacy policy', ru: 'Политика конфиденциальности' },
-  'sitePage.privacy.intro': { ka: 'აქ აღწერილია, რა ინფორმაცია შეიძლება გამოიყენოს Domio-მ ანგარიშისა და სერვისის მუშაობისთვის.', en: 'This page describes information Domio may use to operate accounts and provide the service.', ru: 'На этой странице описана информация, которую Domio может использовать для работы аккаунтов и сервиса.' },
-  'sitePage.privacy.notice': { ka: 'ეს საწყისი შაბლონია და მონაცემთა რეალურ პროცესებთან შესაბამისობა იურიდიულად უნდა გადამოწმდეს.', en: 'This is a starter template; verify it against actual data practices and obtain legal review before launch.', ru: 'Это шаблон; перед запуском сверьте его с реальными процессами обработки данных и получите юридическую проверку.' },
+  'sitePage.privacy.title': { ka: 'კონფიდენციალურობის პოლიტიკა', en: 'Privacy Policy', ru: 'Политика конфиденциальности' },
+  'sitePage.privacy.intro': { ka: 'გაეცანით, რა პერსონალურ მონაცემებს ამუშავებს Domio, რა მიზნებით, ვის უზიარებს და როგორ შეგიძლიათ თქვენი უფლებების გამოყენება.', en: 'Learn what personal data Domio processes, why it is used, who receives it, and how to exercise your rights.', ru: 'Узнайте, какие персональные данные обрабатывает Domio, зачем, кому они передаются и как реализовать свои права.' },
+  'sitePage.privacy.notice': { ka: 'პოლიტიკა ასახავს კოდში დადასტურებულ პრაქტიკას; უცნობი მომწოდებლის პირობები, შენახვის ვადები და ოპერატორის მონაცემები მონიშნულია [INFORMATION REQUIRED]-ით. საჭიროა საქართველოში მოქმედ კანონმდებლობასთან კვალიფიციური იურიდიული გადამოწმება.', en: 'This policy reflects practices verified in code; unknown provider terms, retention periods, and operator details are marked [INFORMATION REQUIRED]. Qualified Georgian legal review is required.', ru: 'Политика отражает практики, подтверждённые кодом; неизвестные условия провайдеров, сроки хранения и сведения об операторе отмечены [INFORMATION REQUIRED]. Нужна проверка юристом Грузии.' },
+  'sitePage.cookies.title': { ka: 'ქუქი-ფაილების პოლიტიკა', en: 'Cookie Policy', ru: 'Политика cookies' },
+  'sitePage.cookies.intro': { ka: 'აქ აღწერილია Domio-ს მიერ გამოყენებული ბრაუზერის საცავი, თანხმობის არჩევანი და მისი ნებისმიერ დროს შეცვლის გზა.', en: 'This page explains Domio browser storage, consent choices, and how to change them at any time.', ru: 'Здесь описаны браузерное хранилище Domio, выбор согласия и способ изменить его в любое время.' },
+  'sitePage.cookies.notice': { ka: 'აპლიკაციის კოდში first-party cookie ან optional tracker ვერ დადასტურდა. Google Identity-ის შესაძლო third-party cookies მონიშნულია [INFORMATION REQUIRED]-ით, სანამ ისინი production ბრაუზერში არ გადამოწმდება.', en: 'No first-party cookie or optional tracker was verified in the application code. Possible third-party Google Identity cookies are marked [INFORMATION REQUIRED] pending production-browser verification.', ru: 'В коде приложения не подтверждены собственные cookies или необязательные трекеры. Возможные сторонние cookies Google Identity отмечены [INFORMATION REQUIRED] до проверки в production-браузере.' },
+  'legal.lastUpdated': { ka: 'განახლდა', en: 'Last updated', ru: 'Обновлено' },
+  'cookies.banner.title': { ka: 'თქვენი კონფიდენციალურობა მნიშვნელოვანია', en: 'Your privacy matters', ru: 'Ваша конфиденциальность важна' },
+  'cookies.banner.intro': { ka: 'Domio იყენებს აუცილებელ browser storage-ს ანგარიშისა და უსაფრთხოების ფუნქციებისთვის. სურვილისამებრ შეგიძლიათ ჩართოთ ფუნქციური კატეგორია ენის არჩევანის დასამახსოვრებლად. Analytics და marketing tracker ამჟამად არ არის ჩართული.', en: 'Domio uses necessary browser storage for account and security functions. You may allow Functional storage to remember your language. No analytics or marketing tracker is currently active.', ru: 'Domio использует необходимое хранилище браузера для аккаунта и безопасности. Можно разрешить Functional storage для сохранения языка. Аналитические и маркетинговые трекеры сейчас не активны.' },
+  'cookies.settings.title': { ka: 'ქუქი-ფაილების პარამეტრები', en: 'Cookie preferences', ru: 'Настройки cookies' },
+  'cookies.settings.intro': { ka: 'აირჩიეთ რომელი არასავალდებულო კატეგორია გსურთ. არჩევანის შეცვლა ნებისმიერ დროს შეგიძლიათ.', en: 'Choose which optional categories you allow. You can change your choice at any time.', ru: 'Выберите разрешённые необязательные категории. Вы можете изменить выбор в любое время.' },
+  'cookies.category.necessary': { ka: 'აუცილებელი', en: 'Strictly necessary', ru: 'Строго необходимые' },
+  'cookies.category.necessary.description': { ka: 'საჭიროა ანგარიშის, უსაფრთხოების, ვერიფიკაციისა და თანხმობის არჩევანისთვის. გამორთვა შეუძლებელია.', en: 'Required for accounts, security, verification, and recording consent. Cannot be disabled.', ru: 'Нужны для аккаунта, безопасности, подтверждения и записи согласия. Отключить нельзя.' },
+  'cookies.category.functional': { ka: 'ფუნქციური', en: 'Functional', ru: 'Функциональные' },
+  'cookies.category.functional.description': { ka: 'იმახსოვრებს ენის არჩევანს, რათა ენა გვერდებს შორის შენარჩუნდეს.', en: 'Remembers your selected language across pages.', ru: 'Сохраняют выбранный язык между страницами.' },
+  'cookies.category.analytics': { ka: 'ანალიტიკა', en: 'Analytics', ru: 'Аналитика' },
+  'cookies.category.analytics.description': { ka: 'გვეხმარება საიტის გამოყენებისა და მუშაობის შეფასებაში. ამჟამად analytics სერვისი არ არის ჩართული.', en: 'Would help measure site usage and performance. No analytics service is currently active.', ru: 'Помогает оценивать использование и работу сайта. Сейчас аналитический сервис не активен.' },
+  'cookies.category.marketing': { ka: 'მარკეტინგი', en: 'Marketing', ru: 'Маркетинг' },
+  'cookies.category.marketing.description': { ka: 'სარეკლამო/მარკეტინგული მიზნებისთვის. ამჟამად marketing tracker არ არის ჩართული.', en: 'For advertising/marketing purposes. No marketing tracker is currently active.', ru: 'Для рекламы и маркетинга. Сейчас маркетинговый трекер не активен.' },
+  'cookies.acceptAll': { ka: 'ყველას მიღება', en: 'Accept all', ru: 'Принять все' },
+  'cookies.rejectOptional': { ka: 'არასავალდებულოს უარყოფა', en: 'Reject optional', ru: 'Отклонить необязательные' },
+  'cookies.customize': { ka: 'პარამეტრების არჩევა', en: 'Customize settings', ru: 'Настроить' },
+  'cookies.save': { ka: 'ჩემი არჩევანის შენახვა', en: 'Save my choices', ru: 'Сохранить выбор' },
+  'cookies.close': { ka: 'დახურვა', en: 'Close preferences', ru: 'Закрыть настройки' },
+  'cookies.policyLink': { ka: 'ქუქი-ფაილების პოლიტიკა', en: 'Cookie policy', ru: 'Политика cookies' },
+  'cookies.storageError': { ka: 'არჩევანის ბრაუზერში შენახვა ვერ მოხერხდა. სცადეთ ხელახლა; არასავალდებულო კატეგორიები ჩართული არ იქნება.', en: 'Your choice could not be saved in browser storage. Please try again; optional categories will remain inactive.', ru: 'Не удалось сохранить выбор в браузере. Попробуйте ещё раз; необязательные категории останутся выключенными.' },
   'sitePage.privacy.section1.title': { ka: 'რა მონაცემები გამოიყენება', en: 'Information used', ru: 'Какие данные используются' },
   'sitePage.privacy.section1.body': { ka: 'რეგისტრაციისას ითხოვება სახელი, გვარი და ელფოსტა; შესვლისა და ანგარიშის დადასტურებისთვის გამოიყენება ანგარიშის მონაცემები და შენ მიერ მოწოდებული კოდი.', en: 'Registration requests your name, surname, and email. Account details and the code you provide are used for sign-in and verification.', ru: 'При регистрации запрашиваются имя, фамилия и электронная почта. Данные аккаунта и введённый код используются для входа и подтверждения.' },
   'sitePage.privacy.section2.title': { ka: 'როგორ გამოიყენება', en: 'How information is used', ru: 'Как используются данные' },
@@ -718,14 +744,24 @@ function isLanguage(value: string | null): value is Language {
 export class LocalizationService {
   private readonly platformId = inject(PLATFORM_ID);
   private readonly document = inject(DOCUMENT);
+  private readonly cookieConsent = inject(CookieConsentService);
   private readonly isBrowser = isPlatformBrowser(this.platformId);
 
   readonly language = signal<Language>('ka');
 
   constructor() {
     if (this.isBrowser) {
-      const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
-      if (isLanguage(savedLanguage)) this.language.set(savedLanguage);
+      try {
+        if (this.cookieConsent.hasConsent('functional')) {
+          const savedLanguage = window.localStorage.getItem(LANGUAGE_STORAGE_KEY);
+          if (isLanguage(savedLanguage)) this.language.set(savedLanguage);
+        } else {
+          window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+        }
+      } catch (error) {
+        console.error('Unable to access the saved language preference.', error);
+        this.cookieConsent.persistenceError.set(true);
+      }
     }
     this.document.documentElement.lang = this.language();
     this.document.title = this.t('app.title');
@@ -735,7 +771,30 @@ export class LocalizationService {
     this.language.set(language);
     this.document.documentElement.lang = language;
     this.document.title = this.t('app.title');
-    if (this.isBrowser) window.localStorage.setItem(LANGUAGE_STORAGE_KEY, language);
+    if (this.cookieConsent.hasConsent('functional')) this.persistLanguagePreference();
+    else this.clearLanguagePreference();
+  }
+
+  persistLanguagePreference(): boolean {
+    if (!this.isBrowser || !this.cookieConsent.hasConsent('functional')) return false;
+    try {
+      window.localStorage.setItem(LANGUAGE_STORAGE_KEY, this.language());
+      return true;
+    } catch (error) {
+      console.error('Unable to save the language preference.', error);
+      this.cookieConsent.persistenceError.set(true);
+      return false;
+    }
+  }
+
+  clearLanguagePreference(): void {
+    if (!this.isBrowser) return;
+    try {
+      window.localStorage.removeItem(LANGUAGE_STORAGE_KEY);
+    } catch (error) {
+      console.error('Unable to remove the saved language preference.', error);
+      this.cookieConsent.persistenceError.set(true);
+    }
   }
 
   t(key: TranslationKey): string {

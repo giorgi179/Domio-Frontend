@@ -39,13 +39,23 @@ describe('Footer', () => {
     const anchors = Array.from(footer.querySelectorAll('a'));
     const links = anchors.map(link => link.getAttribute('href'));
 
-    expect(links).toEqual(expect.arrayContaining(['/about', '/help', '/contact', '/terms', '/privacy']));
+    expect(links).toEqual(expect.arrayContaining(['/about', '/help', '/contact', '/terms', '/privacy', '/cookies']));
     expect(footer.textContent).toContain('Giorgi Meshveliani');
     expect(footer.textContent).toContain('Giorgimeshveliani03@gmail.com');
     expect(footer.textContent).toContain('+995 597 04 00 55');
     expect(footer.textContent).toContain('+995 574 15 18 50');
     expect(links).toContain('https://wa.me/995597040055');
     expect(links).toContain('https://wa.me/995574151850');
+  });
+
+  it('reopens cookie preferences from the legal footer section', () => {
+    const buttons = Array.from((fixture.nativeElement as HTMLElement).querySelectorAll('button'));
+    const settings = buttons.find(button => button.textContent?.includes('ქუქი-ფაილების პარამეტრები'));
+    expect(settings).toBeTruthy();
+
+    settings?.click();
+
+    expect(fixture.componentInstance.cookieConsent.mode()).toBe('settings');
   });
 
   it('uses the selected language for its navigation labels', () => {

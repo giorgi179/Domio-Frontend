@@ -15,4 +15,10 @@ describe('routes SEO titles', () => {
     expect(titles.length).toBe(pageRoutes(routes).length);
     expect(new Set(titles).size).toBe(titles.length);
   });
+
+  it('registers the public cookie policy page', () => {
+    const cookieRoute = pageRoutes(routes).find(route => route.path === 'cookies');
+    expect(cookieRoute?.data?.['siteInfoPage']).toBe('cookies');
+    expect(cookieRoute?.title).toBe('ქუქი-ფაილების პოლიტიკა | Domio');
+  });
 });

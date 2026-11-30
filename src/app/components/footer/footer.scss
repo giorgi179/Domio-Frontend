@@ -285,23 +285,37 @@
     list-style: none;
   }
 
-  a {
+  a,
+  button {
     color: #b7cfc0;
     font-size: 0.8rem;
     line-height: 1.55;
     text-decoration: none;
     transition: color 140ms ease;
-
-    &:hover,
-    &:focus-visible {
-      color: #c6e99f;
-    }
-
-    &:focus-visible {
-      outline-color: #c6e99f;
-      outline-offset: 3px;
-    }
   }
+
+  button {
+    padding: 0;
+    background: transparent;
+    border: 0;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  a:hover,
+  a:focus-visible,
+  button:hover,
+  button:focus-visible {
+    color: #c6e99f;
+  }
+
+  a:focus-visible,
+  button:focus-visible {
+    outline-color: #c6e99f;
+    outline-offset: 3px;
+  }
+
 }
 
 .footer-bottom {

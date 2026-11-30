@@ -110,6 +110,12 @@
         <ul>
           <li><a routerLink="/terms">{{ i18n.t('footer.terms') }}</a></li>
           <li><a routerLink="/privacy">{{ i18n.t('footer.privacy') }}</a></li>
+          <li><a routerLink="/cookies">{{ i18n.t('footer.cookies') }}</a></li>
+          <li>
+            <button type="button" (click)="cookieConsent.openSettings()">
+              {{ i18n.t('footer.cookieSettings') }}
+            </button>
+          </li>
         </ul>
       </nav>
     </div>

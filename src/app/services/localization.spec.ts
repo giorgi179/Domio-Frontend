@@ -1,18 +1,28 @@
 import { TestBed } from '@angular/core/testing';
 import { Language, LocalizationService, translationKeys } from './localization';
 import { LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES } from '../models/listing-options';
+import { COOKIE_CONSENT_POLICY_VERSION, COOKIE_CONSENT_STORAGE_KEY } from './cookie-consent';
 
 describe('LocalizationService', () => {
   let service: LocalizationService;
 
   beforeEach(() => {
     localStorage.removeItem('app_language');
+    localStorage.setItem(COOKIE_CONSENT_STORAGE_KEY, JSON.stringify({
+      necessary: true,
+      functional: true,
+      analytics: false,
+      marketing: false,
+      timestamp: new Date().toISOString(),
+      policyVersion: COOKIE_CONSENT_POLICY_VERSION
+    }));
     TestBed.configureTestingModule({});
     service = TestBed.inject(LocalizationService);
   });
 
   afterEach(() => {
     localStorage.removeItem('app_language');
+    localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
   });
 
   it('uses Georgian by default', () => {
@@ -27,6 +37,30 @@ describe('LocalizationService', () => {
     expect(document.documentElement.lang).toBe('ru');
     expect(document.title).toBe('Domio | Найди своё место');
     expect(service.t('nav.home')).toBe('Главная');
+  });
+
+  it('does not persist language when functional consent has not been granted', () => {
+    TestBed.resetTestingModule();
+    localStorage.removeItem('app_language');
+    localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
+    TestBed.configureTestingModule({});
+    const withoutConsent = TestBed.inject(LocalizationService);
+
+    withoutConsent.setLanguage('ru');
+
+    expect(localStorage.getItem('app_language')).toBeNull();
+    expect(withoutConsent.language()).toBe('ru');
+  });
+
+  it('does not restore a legacy saved language without functional consent', () => {
+    TestBed.resetTestingModule();
+    localStorage.setItem('app_language', 'ru');
+    localStorage.removeItem(COOKIE_CONSENT_STORAGE_KEY);
+    TestBed.configureTestingModule({});
+    const withoutConsent = TestBed.inject(LocalizationService);
+
+    expect(withoutConsent.language()).toBe('ka');
+    expect(localStorage.getItem('app_language')).toBeNull();
   });
 
   it('translates known database roles and server errors', () => {

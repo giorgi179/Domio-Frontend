@@ -20,7 +20,12 @@
           <circle cx="10" cy="10" r="7.5" />
           <path d="M10 9v4m0-6h.01" />
         </svg>
-        <p>{{ i18n.t(page.notice) }}</p>
+        <div>
+          <p>{{ i18n.t(page.notice) }}</p>
+          @if (legalDocument(); as document) {
+            <p class="legal-revision">{{ i18n.t('legal.lastUpdated') }}: {{ document.revisedOn }}</p>
+          }
+        </div>
       </aside>
     }
 
@@ -74,7 +79,57 @@
       <app-support-messenger />
     }
 
-    @if (page.sections.length) {
+    @if (legalDocument(); as document) {
+      <div class="info-sections legal-sections">
+        @for (section of document.sections; track section.title) {
+          <article class="info-card">
+            <span class="section-mark" aria-hidden="true"></span>
+            <div class="legal-section-content">
+              <h2>{{ section.title }}</h2>
+              @for (paragraph of section.paragraphs ?? []; track $index) {
+                <p>{{ paragraph }}</p>
+              }
+              @if (section.bullets?.length) {
+                <ul>
+                  @for (bullet of section.bullets; track $index) {
+                    <li>{{ bullet }}</li>
+                  }
+                </ul>
+              }
+              @if (section.tableHeaders && section.tableRows) {
+                <div class="legal-table-wrap" role="region" [attr.aria-label]="section.title" tabindex="0">
+                  <table>
+                    <thead>
+                      <tr>
+                        @for (header of section.tableHeaders; track $index) {
+                          <th scope="col">{{ header }}</th>
+                        }
+                      </tr>
+                    </thead>
+                    <tbody>
+                      @for (row of section.tableRows; track $index) {
+                        <tr>
+                          @for (cell of row; track $index) {
+                            <td>{{ cell }}</td>
+                          }
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              }
+              @if (section.links?.length) {
+                <ul class="legal-references">
+                  @for (link of section.links; track link.url) {
+                    <li><a [href]="link.url" target="_blank" rel="noopener noreferrer">{{ link.label }}</a></li>
+                  }
+                </ul>
+              }
+            </div>
+          </article>
+        }
+      </div>
+    } @else if (page.sections.length) {
       <div class="info-sections">
         @for (section of page.sections; track section.title) {
           <article class="info-card">

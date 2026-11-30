@@ -146,6 +146,16 @@ export const routes: Routes = [
         },
         title: 'კონფიდენციალურობის პოლიტიკა | Domio'
     },
+    {
+        path: 'cookies',
+        loadComponent: () =>
+            import('./components/site-info/site-info').then(m => m.SiteInfoPage),
+        data: {
+            siteInfoPage: 'cookies',
+            seo: { description: 'გაეცანით Domio-ს ბრაუზერის საცავის, cookies-ისა და თანხმობის პარამეტრებს.' }
+        },
+        title: 'ქუქი-ფაილების პოლიტიკა | Domio'
+    },
     { path: '', pathMatch: 'full', redirectTo: 'auth/home' },
     { path: '**', redirectTo: 'auth/home' }
 ];
