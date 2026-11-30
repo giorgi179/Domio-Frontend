@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { isPlatformBrowser } from '@angular/common';
 import { computed, Injectable, PLATFORM_ID, inject, signal } from '@angular/core';
-import { Observable, finalize, shareReplay, tap, throwError } from 'rxjs';
+import { Observable, finalize, of, shareReplay, tap, throwError } from 'rxjs';
 import { environment } from '../enviroments/environment.development';
 import {
   AuthSession,
@@ -57,6 +57,9 @@ export class AuthService {
   private pendingEmailValue: string | null = null;
   private readonly sessionState = signal<AuthTokens | null>(null);
   private refreshRequest: Observable<LoginResponse> | null = null;
+  private currentUserValue: CurrentUser | null = null;
+  private currentUserRequest: Observable<CurrentUser> | null = null;
+  private currentUserGeneration = 0;
   readonly currentRole = signal<string | null>(null);
   readonly isAuthenticated = computed(() => isUsableSession(this.sessionState()));
 
@@ -149,9 +152,26 @@ export class AuthService {
   }
 
   getCurrentUser(): Observable<CurrentUser> {
-    return this.http
+    if (this.currentUserValue) return of(this.currentUserValue);
+    if (this.currentUserRequest) return this.currentUserRequest;
+
+    const generation = this.currentUserGeneration;
+    let request: Observable<CurrentUser>;
+    request = this.http
       .get<CurrentUser>(`${this.api}/Auth/me`)
-      .pipe(tap(user => this.saveUserRole(user.role)));
+      .pipe(
+        tap(user => {
+          if (generation !== this.currentUserGeneration) return;
+          this.currentUserValue = user;
+          this.saveUserRole(user.role);
+        }),
+        finalize(() => {
+          if (this.currentUserRequest === request) this.currentUserRequest = null;
+        }),
+        shareReplay({ bufferSize: 1, refCount: false })
+      );
+    this.currentUserRequest = request;
+    return request;
   }
 
   refreshSession(): Observable<LoginResponse> {
@@ -179,6 +199,7 @@ export class AuthService {
   }
 
   clearSession(): void {
+    this.invalidateCurrentUser();
     this.sessionState.set(null);
     this.currentRole.set(null);
     this.refreshRequest = null;
@@ -189,6 +210,7 @@ export class AuthService {
   }
 
   private saveSession(session: AuthSession): void {
+    this.invalidateCurrentUser();
     const tokens: AuthTokens = {
       accessToken: session.accessToken,
       accessTokenExpiresAt: session.accessTokenExpiresAt,
@@ -200,6 +222,12 @@ export class AuthService {
     }
     this.sessionState.set(tokens);
     this.saveUserRole(session.user.role);
+  }
+
+  private invalidateCurrentUser(): void {
+    this.currentUserGeneration++;
+    this.currentUserValue = null;
+    this.currentUserRequest = null;
   }
 
   private saveUserRole(role: string | null | undefined): void {

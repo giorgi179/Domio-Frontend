@@ -216,6 +216,42 @@ describe('AuthService authentication requests', () => {
     request.flush({ id: 'user-id', email: registration.email, name: 'Nino Test', role: 'User' });
   });
 
+  it('shares and caches the current-user lookup for the active session', () => {
+    loginUser();
+    const results: unknown[] = [];
+
+    service.getCurrentUser().subscribe(user => results.push(user));
+    service.getCurrentUser().subscribe(user => results.push(user));
+    const request = http.expectOne(`${environment.apiUrl}/Auth/me`);
+    const user = { id: 'user-id', email: registration.email, name: 'Nino Test', role: 'User' };
+    request.flush(user);
+
+    expect(results).toEqual([user, user]);
+    service.getCurrentUser().subscribe(value => results.push(value));
+    expect(results).toEqual([user, user, user]);
+    http.expectNone(`${environment.apiUrl}/Auth/me`);
+  });
+
+  it('clears the current-user cache when a new session is saved', () => {
+    loginUser();
+    service.getCurrentUser().subscribe();
+    http.expectOne(`${environment.apiUrl}/Auth/me`).flush({
+      id: 'user-id', email: registration.email, name: 'Nino Test', role: 'User'
+    });
+
+    service.login({ identifier: registration.email, password: registration.password }).subscribe();
+    http.expectOne(`${environment.apiUrl}/Auth/login`).flush({
+      message: 'ok',
+      data: { ...session, user: { ...session.user, role: 'Agent' } }
+    });
+
+    service.getCurrentUser().subscribe();
+    http.expectOne(`${environment.apiUrl}/Auth/me`).flush({
+      id: 'user-id', email: registration.email, name: 'Nino Test', role: 'Agent'
+    });
+    expect(service.currentRole()).toBe('Agent');
+  });
+
   it('refreshes the session using the in-memory refresh token', () => {
     loginUser();
 
