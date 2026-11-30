@@ -12,6 +12,8 @@ describe('AdminPanelComponent', () => {
   let createAgentUser: ReturnType<typeof vi.fn>;
   let createProduct: ReturnType<typeof vi.fn>;
   let setProductStatus: ReturnType<typeof vi.fn>;
+  let categories: ReturnType<typeof vi.fn>;
+  let uploadProductImages: ReturnType<typeof vi.fn>;
 
   beforeEach(async () => {
     users = vi.fn(() => of({ items: [], page: 1, pageSize: 20, totalCount: 0 }));
@@ -19,6 +21,8 @@ describe('AdminPanelComponent', () => {
     createAgentUser = vi.fn(() => of({ id: 'agent-id' }));
     createProduct = vi.fn(() => of('product-id'));
     setProductStatus = vi.fn(() => of(null));
+    categories = vi.fn(() => of([{ id: 'category-id', categoryName: 'House', productCount: 0 }]));
+    uploadProductImages = vi.fn(() => of([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]));
     await TestBed.configureTestingModule({
       imports: [AdminPanelComponent],
       providers: [
@@ -33,13 +37,15 @@ describe('AdminPanelComponent', () => {
             }),
             users,
             products,
-            categories: () => of([]),
+            categories,
             setUserActive: () => of(null),
             setUserVip: () => of(null),
             setUserRole: () => of(null),
             setUserVerified: () => of(null),
             createAgentUser,
             createProduct,
+            product: () => of({ images: [] }),
+            uploadProductImages,
             updateProduct: () => of(null),
             setProductStatus,
             createCategory: () => of(null),
@@ -175,5 +181,102 @@ describe('AdminPanelComponent', () => {
     expect(createProduct).not.toHaveBeenCalled();
     expect(component.productFieldMessages('PledgeAmount')).toHaveLength(1);
     confirm.mockRestore();
+  });
+
+  it('loads categories from the Admin API when the listing editor opens', () => {
+    const component = fixture.componentInstance;
+    component.selectSection('listings');
+    component.openNewProduct();
+
+    expect(categories).toHaveBeenLastCalledWith();
+    expect(component.categories()).toEqual([{ id: 'category-id', categoryName: 'House', productCount: 0 }]);
+    expect(component.categoryError()).toBe('');
+  });
+
+  it('surfaces an API-backed category load error without inventing fallback categories', () => {
+    categories.mockImplementation(() => throwError(() => new Error('unauthorized')));
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+
+    component.selectSection('categories');
+    fixture.detectChanges();
+
+    expect(component.categories()).toEqual([]);
+    expect(component.categoryError()).toContain('Categories could not be loaded');
+    expect(fixture.nativeElement.textContent).toContain('Categories could not be loaded');
+    expect(fixture.nativeElement.textContent).toContain('Retry');
+  });
+
+  it('creates the listing first and persists selected images through the image API', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    component.updateProductField('title', 'House in Vake');
+    component.updateProductField('city', 'Tbilisi');
+    component.updateProductField('district', 'Vake');
+    component.updateProductField('address', 'Test street 1');
+    component.updateProductField('categoryId', 'category-id');
+    component.updateProductNumber('price', '120000');
+    component.updateProductNumber('areaM2', '120');
+    const image = new File(['image'], 'house.jpg', { type: 'image/jpeg' });
+    component.imageFiles.set([image]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.saveProduct();
+
+    expect(createProduct).toHaveBeenCalledWith(expect.objectContaining({
+      title: 'House in Vake',
+      categoryId: 'category-id',
+      price: 120000,
+      areaM2: 120
+    }));
+    expect(uploadProductImages).toHaveBeenCalledWith('product-id', [image]);
+    expect(component.productSuccess()).toContain('Listing and images were saved');
+    expect(component.imageFiles()).toEqual([]);
+    confirm.mockRestore();
+  });
+
+  it('keeps selected images and the created listing available for retry when image upload fails', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    component.selectSection('listings');
+    component.openNewProduct();
+    component.updateProductField('title', 'House in Vake');
+    component.updateProductField('city', 'Tbilisi');
+    component.updateProductField('district', 'Vake');
+    component.updateProductField('address', 'Test street 1');
+    component.updateProductField('categoryId', 'category-id');
+    component.updateProductNumber('price', '120000');
+    component.updateProductNumber('areaM2', '120');
+    const image = new File(['image'], 'house.jpg', { type: 'image/jpeg' });
+    component.imageFiles.set([image]);
+    component.imagePreviews.set(['data:image/jpeg;base64,aW1hZ2U=']);
+    uploadProductImages.mockImplementation(() => throwError(() => new Error('upload failed')));
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.saveProduct();
+
+    expect(component.productEditingId()).toBe('product-id');
+    expect(component.imageFiles()).toEqual([image]);
+    expect(component.imagePreviews()).toHaveLength(1);
+    expect(component.showProductEditor()).toBe(true);
+    expect(component.error()).toBe(component.i18n.t('admin.errors.listingCreatedImageUpload'));
+    confirm.mockRestore();
+  });
+
+  it('uses 320px panel layout rules instead of fixed-width desktop rows', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector('.panel-layout');
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map(style => style.textContent ?? '')
+      .join('\n');
+
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.sidebar')).not.toBeNull();
+    expect(panel.querySelector('.panel-main')).not.toBeNull();
+    expect(styles).toContain('max-width: 720px');
+    expect(styles).toContain('grid-template-columns: minmax(0, 1fr)');
+    expect(styles).toContain('min-width: 0');
   });
 });

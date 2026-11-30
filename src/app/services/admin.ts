@@ -104,7 +104,7 @@ export class AdminService {
 
   uploadProductImages(id: string, images: File[]): Observable<Array<{ id: string; url: string; sortOrder: number; isMain: boolean }>> {
     const formData = new FormData();
-    images.forEach(image => formData.append('images', image));
+    images.forEach(image => formData.append('Images', image));
     return this.http.post<Array<{ id: string; url: string; sortOrder: number; isMain: boolean }>>(
       `${this.api}/admin/products/${id}/images`,
       formData

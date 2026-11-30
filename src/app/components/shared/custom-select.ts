@@ -94,6 +94,11 @@ export interface CustomSelectOption {
     .is-open .custom-select-trigger { border-color: #3c8b49; box-shadow: 0 0 0 3px rgb(60 139 73 / 12%); }
     .is-open .custom-select-trigger svg { transform: rotate(180deg); }
     .custom-select-trigger:focus-visible { outline: 3px solid #86c995; outline-offset: 2px; }
+    .custom-select-trigger[aria-invalid='true'] {
+      border-color: #b3402f;
+      background: #fff8f6;
+      box-shadow: 0 0 0 1px rgb(179 64 47 / 12%);
+    }
     .custom-select-trigger:disabled { cursor: not-allowed; opacity: .58; }
     .custom-select-menu {
       position: absolute;

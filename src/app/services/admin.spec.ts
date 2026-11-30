@@ -34,6 +34,11 @@ describe('AdminService', () => {
   });
 
   it('uses the supported admin category CRUD routes', () => {
+    service.categories().subscribe(categories => expect(categories).toEqual([]));
+    const categoriesRequest = http.expectOne(`${environment.apiUrl}/admin/categories`);
+    expect(categoriesRequest.request.method).toBe('GET');
+    categoriesRequest.flush([]);
+
     service.createCategory('Houses').subscribe();
     http.expectOne(`${environment.apiUrl}/admin/categories`).flush('category-id');
 
@@ -44,6 +49,18 @@ describe('AdminService', () => {
     service.deleteCategory('category-id').subscribe();
     http.expectOne(`${environment.apiUrl}/admin/categories/category-id`)
       .flush(null, { status: 204, statusText: 'No Content' });
+  });
+
+  it('uploads listing images in the Swagger multipart Images field', () => {
+    const image = new File(['image'], 'house.jpg', { type: 'image/jpeg' });
+    service.uploadProductImages('listing-id', [image]).subscribe();
+
+    const request = http.expectOne(`${environment.apiUrl}/admin/products/listing-id/images`);
+    expect(request.request.method).toBe('POST');
+    expect(request.request.body).toBeInstanceOf(FormData);
+    expect((request.request.body as FormData).getAll('Images')).toEqual([image]);
+    expect((request.request.body as FormData).getAll('images')).toEqual([]);
+    request.flush([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]);
   });
 
   it('loads archived listings and changes their status without deleting the product', () => {

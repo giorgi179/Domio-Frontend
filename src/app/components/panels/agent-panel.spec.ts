@@ -236,4 +236,21 @@ describe('AgentPanelComponent', () => {
     expect(setProductStatus).not.toHaveBeenCalled();
     expect(fixture.componentInstance.error()).toContain('Purchase a package');
   });
+
+  it('keeps the Agent form and VIP flow in 320px stacking rules', () => {
+    Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
+    fixture.componentInstance.adding.set(true);
+    fixture.detectChanges();
+
+    const panel = fixture.nativeElement.querySelector('.panel-layout.agent-theme');
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map(style => style.textContent ?? '')
+      .join('\n');
+
+    expect(panel).not.toBeNull();
+    expect(panel.querySelector('.agent-form-grid')).toBeDefined();
+    expect(styles).toContain('max-width: 420px');
+    expect(styles).toContain('agent-form-grid');
+    expect(styles).toContain('vip-package-grid');
+  });
 });

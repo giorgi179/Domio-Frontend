@@ -1,4 +1,4 @@
-import { Component, DestroyRef, OnInit, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, OnInit, inject, signal } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { DatePipe, DecimalPipe } from '@angular/common';
@@ -6,7 +6,7 @@ import { RouterLink } from '@angular/router';
 import { EMPTY, Observable, Subject, catchError, debounceTime, distinctUntilChanged, finalize, forkJoin, switchMap, tap, timer } from 'rxjs';
 import { AdminDashboard, AdminUser, AdminProduct, AdminCategory, AdminProductCreate, AdminProductDetails, AdminProductImage, PagedResult, VipLevel, AdminUserProfileInput } from '../../models/admin';
 import { AdminService } from '../../services/admin';
-import { LocalizationService } from '../../services/localization';
+import { LocalizationService, TranslationKey } from '../../services/localization';
 import { LISTING_CONDITIONS, LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES } from '../../models/listing-options';
 
 type AdminSection = 'overview' | 'users' | 'listings' | 'categories' | 'vip';
@@ -70,6 +70,7 @@ interface SearchQuery {
 export class AdminPanelComponent implements OnInit {
   private readonly admin = inject(AdminService);
   private readonly destroyRef = inject(DestroyRef);
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly pageRequests = new Subject<PageRequest>();
   private readonly searchQueries = new Subject<SearchQuery>();
   private readonly categorySearchInput = new Subject<string>();
@@ -94,6 +95,10 @@ export class AdminPanelComponent implements OnInit {
   readonly productSaving = signal(false);
   readonly productEditingId = signal<string | null>(null);
   readonly productImages = signal<AdminProductImage[]>([]);
+  readonly imagePreviews = signal<string[]>([]);
+  readonly categoryLoading = signal(false);
+  readonly categoryError = signal('');
+  readonly productSuccess = signal('');
   readonly productForm = signal<ProductEditorForm>({
     ...DEFAULT_PRODUCT,
     promotedUntilInput: '',
@@ -207,14 +212,12 @@ export class AdminPanelComponent implements OnInit {
     forkJoin({
       dashboard: this.admin.dashboard(),
       users: this.admin.users('', '', 1, 8),
-      products: this.admin.products('Active', '', 1, 6),
-      categories: this.admin.categories()
+      products: this.admin.products('Active', '', 1, 6)
     }).pipe(finalize(() => this.loading.set(false))).subscribe({
       next: result => {
         this.dashboard.set(result.dashboard);
         this.users.set(result.users.items ?? []);
         this.products.set(result.products.items ?? []);
-        this.categories.set(result.categories);
       },
       error: () => this.error.set(this.i18n.t('admin.errors.dashboard'))
     });
@@ -229,13 +232,14 @@ export class AdminPanelComponent implements OnInit {
   }
 
   loadCategories(): void {
-    this.loading.set(true);
-    this.error.set('');
+    this.categoryLoading.set(true);
+    this.categoryError.set('');
+    this.categories.set([]);
     this.admin.categories()
-      .pipe(finalize(() => this.loading.set(false)))
+      .pipe(finalize(() => this.categoryLoading.set(false)))
       .subscribe({
       next: result => this.categories.set(result),
-      error: () => this.error.set(this.i18n.t('admin.errors.categories'))
+      error: () => this.categoryError.set(this.i18n.t('admin.errors.categories'))
     });
   }
 
@@ -442,11 +446,14 @@ export class AdminPanelComponent implements OnInit {
     this.productEditingId.set(null);
     this.productImages.set([]);
     this.imageFiles.set([]);
+    this.imagePreviews.set([]);
+    this.productSuccess.set('');
     this.productForm.set({ ...DEFAULT_PRODUCT, promotedUntilInput: '', expiresAtInput: '' });
     this.showProductEditor.set(true);
     this.productEditorLoading.set(false);
     this.error.set('');
     this.productFieldErrors.set({});
+    this.loadCategories();
   }
 
   editProduct(product: AdminProduct): void {
@@ -455,8 +462,11 @@ export class AdminPanelComponent implements OnInit {
     this.productEditorLoading.set(true);
     this.productImages.set([]);
     this.imageFiles.set([]);
+    this.imagePreviews.set([]);
+    this.productSuccess.set('');
     this.error.set('');
     this.productFieldErrors.set({});
+    this.loadCategories();
     this.admin.product(product.id).pipe(finalize(() => this.productEditorLoading.set(false))).subscribe({
       next: details => {
         this.productForm.set(this.toEditorForm(details));
@@ -473,10 +483,14 @@ export class AdminPanelComponent implements OnInit {
     if (this.productSaving()) return;
     this.showProductEditor.set(false);
     this.imageFiles.set([]);
+    this.imagePreviews.set([]);
   }
 
   updateProductField(field: string, value: string): void {
-    this.clearProductFieldError(field);
+    this.clearProductFieldError(
+      field === 'expiresAtInput' ? 'ExpiresAt' :
+        field === 'promotedUntilInput' ? 'PromotedUntil' : field
+    );
     this.productForm.update(form => {
       switch (field) {
         case 'title': return { ...form, title: value };
@@ -521,6 +535,7 @@ export class AdminPanelComponent implements OnInit {
 
   setPromoted(value: boolean): void {
     if (value && !window.confirm(this.i18n.t('admin.confirm.promote'))) return;
+    this.clearProductFieldError('IsPromoted');
     this.productForm.update(form => ({
       ...form,
       isPromoted: value,
@@ -536,10 +551,24 @@ export class AdminPanelComponent implements OnInit {
   saveProduct(): void {
     if (this.productSaving()) return;
     const form = this.productForm();
+    const validation: Record<string, string[]> = {};
+    const addValidation = (field: string, messageKey: TranslationKey) => {
+      validation[field] = [this.i18n.t(messageKey)];
+    };
+    if (form.title.trim().length < 5) addValidation('Title', 'agent.validation.title');
+    if (!form.city.trim()) addValidation('City', 'agent.validation.city');
+    if (!form.district.trim()) addValidation('District', 'agent.validation.district');
+    if (!form.address.trim()) addValidation('Address', 'agent.validation.address');
+    if (!form.categoryId) addValidation('CategoryId', 'agent.validation.category');
+    if (!Number.isFinite(form.price) || form.price <= 0) addValidation('Price', 'agent.validation.price');
+    if (!Number.isFinite(form.areaM2) || form.areaM2 <= 0) addValidation('AreaM2', 'agent.validation.area');
     if (form.dealType === 'Pledge' && (!form.pledgeAmount || form.pledgeAmount <= 0)) {
-      const message = this.i18n.t('admin.errors.pledgeRequired');
-      this.productFieldErrors.set({ PledgeAmount: [message] });
-      this.error.set(message);
+      validation['PledgeAmount'] = [this.i18n.t('admin.errors.pledgeRequired')];
+    }
+    if (Object.keys(validation).length) {
+      this.productFieldErrors.set(validation);
+      this.error.set(this.i18n.t('agent.errors.fixFields'));
+      this.focusFirstProductError();
       return;
     }
     const dto: AdminProductCreate = {
@@ -561,10 +590,49 @@ export class AdminPanelComponent implements OnInit {
     const id = this.productEditingId();
     const request = id ? this.admin.updateProduct(id, dto) : this.admin.createProduct(dto);
     request.pipe(finalize(() => this.productSaving.set(false))).subscribe({
-      next: () => {
+      next: result => {
+        if (id) {
+          this.showProductEditor.set(false);
+          this.imageFiles.set([]);
+          this.imagePreviews.set([]);
+          this.productSuccess.set(this.i18n.t('admin.success.listingUpdated'));
+          this.loadProducts(this.page());
+          return;
+        }
+
+        const createdId = typeof result === 'string' ? result : '';
+        const files = this.imageFiles();
+        if (createdId && files.length) {
+          this.productSaving.set(true);
+          this.admin.uploadProductImages(createdId, files)
+            .pipe(finalize(() => this.productSaving.set(false)))
+            .subscribe({
+              next: () => {
+                this.showProductEditor.set(false);
+                this.imageFiles.set([]);
+                this.imagePreviews.set([]);
+                this.productSuccess.set(this.i18n.t('admin.success.listingAndImagesCreated'));
+                this.loadProducts(1);
+              },
+              error: () => {
+                this.productEditingId.set(createdId);
+                this.admin.product(createdId).subscribe({
+                  next: details => this.productImages.set(details.images ?? []),
+                  error: () => this.productImages.set([])
+                });
+                this.productSuccess.set(this.i18n.t('admin.success.listingCreated'));
+                this.loadProducts(1);
+                this.error.set(this.i18n.t('admin.errors.listingCreatedImageUpload'));
+              }
+            });
+          return;
+        }
+
         this.showProductEditor.set(false);
         this.imageFiles.set([]);
-        this.loadProducts(id ? this.page() : 1);
+        this.imagePreviews.set([]);
+        this.productSuccess.set(this.i18n.t('admin.success.listingCreated'));
+        this.loadProducts(1);
       },
       error: error => this.handleProductSaveError(error)
     });
@@ -603,6 +671,17 @@ export class AdminPanelComponent implements OnInit {
     }
     this.error.set('');
     this.imageFiles.set(files);
+    const previews: string[] = [];
+    for (const file of files) {
+      const reader = new FileReader();
+      reader.onload = () => {
+        if (typeof reader.result === 'string') {
+          previews.push(reader.result);
+          if (previews.length === files.length) this.imagePreviews.set(previews);
+        }
+      };
+      reader.readAsDataURL(file);
+    }
   }
 
   uploadImages(): void {
@@ -615,6 +694,7 @@ export class AdminPanelComponent implements OnInit {
       next: images => {
         this.productImages.update(current => [...current, ...images]);
         this.imageFiles.set([]);
+        this.imagePreviews.set([]);
       },
       error: () => this.error.set(this.i18n.t('admin.errors.imageUpload'))
     });
@@ -660,6 +740,17 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
+  private focusFirstProductError(): void {
+    setTimeout(() => {
+      const field = this.host.nativeElement.querySelector('[aria-invalid="true"]') as HTMLElement | null;
+      if (!field) return;
+      const reduceMotion = this.host.nativeElement.ownerDocument.defaultView
+        ?.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false;
+      field.scrollIntoView?.({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+      field.focus({ preventScroll: true });
+    });
+  }
+
   private handleProductSaveError(error: unknown): void {
     if (error instanceof HttpErrorResponse && typeof error.error === 'object' && error.error !== null) {
       const body = error.error as { message?: unknown; errors?: unknown };
@@ -672,6 +763,7 @@ export class AdminPanelComponent implements OnInit {
             .map(message => this.i18n.translateServerMessage(message));
         }
         this.productFieldErrors.set(mapped);
+        this.focusFirstProductError();
       }
 
       const serverMessage = typeof body.message === 'string' ? body.message.trim() : '';

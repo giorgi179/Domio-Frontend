@@ -275,6 +275,7 @@ const translations = {
   , 'common.cancel': { ka: 'გაუქმება', en: 'Cancel', ru: 'Отмена' }
   , 'common.previous': { ka: 'წინა', en: 'Previous', ru: 'Назад' }
   , 'common.next': { ka: 'შემდეგი', en: 'Next', ru: 'Далее' }
+  , 'common.retry': { ka: 'ხელახლა ცდა', en: 'Retry', ru: 'Повторить' }
   , 'common.pageOf': { ka: '{page} / {total} გვერდი', en: 'Page {page} of {total}', ru: 'Страница {page} из {total}' }
   , 'common.rangeOf': { ka: '{start}–{end} / {total}', en: '{start}–{end} of {total}', ru: '{start}–{end} из {total}' }
   , 'brand.tagline': { ka: 'იპოვე შენი ადგილი', en: 'Find Your Place', ru: 'Найди своё место' }
@@ -395,6 +396,7 @@ const translations = {
   , 'admin.address': { ka: 'მისამართი', en: 'Address', ru: 'Адрес' }
   , 'admin.category': { ka: 'კატეგორია', en: 'Category', ru: 'Категория' }
   , 'admin.selectCategory': { ka: 'აირჩიეთ კატეგორია', en: 'Select category', ru: 'Выберите категорию' }
+  , 'admin.manageCategories': { ka: 'კატეგორიების მართვა', en: 'Manage categories', ru: 'Управление категориями' }
   , 'admin.ownerId': { ka: 'მფლობელის ID', en: 'Owner ID', ru: 'ID владельца' }
   , 'admin.optionalAccountId': { ka: 'არასავალდებულო ანგარიშის ID', en: 'Optional account ID', ru: 'Необязательный ID аккаунта' }
   , 'admin.expiresAt': { ka: 'ვადა იწურება', en: 'Expires at', ru: 'Истекает' }
@@ -406,6 +408,14 @@ const translations = {
   , 'admin.image': { ka: 'ფოტო', en: 'Image', ru: 'Фото' }
   , 'admin.setMain': { ka: 'მთავრად დაყენება', en: 'Set main', ru: 'Сделать главным' }
   , 'admin.uploadImages': { ka: 'ფოტოების ატვირთვა', en: 'Upload images', ru: 'Загрузить фото' }
+  , 'admin.selectImages': { ka: 'ფოტოების არჩევა', en: 'Choose images', ru: 'Выбрать фотографии' }
+  , 'admin.imageRequirements': { ka: 'JPEG, PNG ან WebP · მაქს. 8 MB თითოეული · მაქს. 6 ფოტო', en: 'JPEG, PNG or WebP · 8 MB max each · 6 images max', ru: 'JPEG, PNG или WebP · до 8 МБ каждое · максимум 6 фото' }
+  , 'admin.imageUploadHint': { ka: 'ფოტოები ბაზაში შეინახება განცხადების შექმნის შემდეგ', en: 'Images are saved to the listing in the database after creation', ru: 'Фото сохраняются в базе данных после создания объявления' }
+  , 'admin.imagePreview': { ka: 'არჩეული ფოტოს გადახედვა', en: 'Selected image preview', ru: 'Предпросмотр выбранного фото' }
+  , 'admin.errors.listingCreatedImageUpload': { ka: 'განცხადება შეიქმნა, მაგრამ ფოტოები ვერ აიტვირთა. ფორმა დარჩა გასახსნელი, ატვირთვა ხელახლა სცადეთ.', en: 'The listing was created, but its images were not uploaded. The editor remains open so you can retry.', ru: 'Объявление создано, но фото не загружены. Форма осталась открытой — повторите загрузку.' }
+  , 'admin.success.listingCreated': { ka: 'განცხადება წარმატებით შეიქმნა ბაზაში.', en: 'Listing was created successfully in the database.', ru: 'Объявление успешно создано в базе данных.' }
+  , 'admin.success.listingAndImagesCreated': { ka: 'განცხადება და ფოტოები წარმატებით შეინახა ბაზაში.', en: 'Listing and images were saved successfully in the database.', ru: 'Объявление и фотографии успешно сохранены в базе данных.' }
+  , 'admin.success.listingUpdated': { ka: 'განცხადების მონაცემები წარმატებით განახლდა.', en: 'Listing details were updated successfully.', ru: 'Данные объявления успешно обновлены.' }
   , 'admin.noImages': { ka: 'ფოტოები არ ატვირთულა.', en: 'No images uploaded.', ru: 'Фотографии не загружены.' }
   , 'admin.searchListings': { ka: 'განცხადებების ძიება', en: 'Search listings', ru: 'Поиск объявлений' }
   , 'admin.searchListingHint': { ka: 'სათაური, ქალაქი ან მფლობელი', en: 'Title, city, or owner', ru: 'Заголовок, город или владелец' }
