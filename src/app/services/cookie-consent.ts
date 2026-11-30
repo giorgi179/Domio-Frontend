@@ -1,7 +1,7 @@
 import { isPlatformBrowser } from '@angular/common';
 import { inject, Injectable, PLATFORM_ID, signal } from '@angular/core';
 
-export const COOKIE_CONSENT_POLICY_VERSION = '2026-11-30';
+export const COOKIE_CONSENT_POLICY_VERSION = '2026-11-30-tracking-v1';
 export const COOKIE_CONSENT_STORAGE_KEY = 'domio_cookie_consent';
 
 export type OptionalCookieCategory = 'functional' | 'analytics' | 'marketing';
