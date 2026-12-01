@@ -156,8 +156,10 @@ export class AdminPanelComponent implements OnInit {
     ];
   readonly vipLevelOptions = (): CustomSelectOption[] =>
     this.vipLevels.map(level => ({ value: level, label: this.i18n.vipLevelName(level) }));
-  readonly roleOptions = (): CustomSelectOption[] =>
-    this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }));
+  readonly roleOptions = (currentRole?: string): CustomSelectOption[] =>
+    this.roles
+      .filter(role => role !== 'Agent' || currentRole === 'Agent')
+      .map(role => ({ value: role, label: this.i18n.roleName(role) }));
   readonly listingStatusOptions = (): CustomSelectOption[] =>
     this.listingStatuses.map(status => ({ value: status, label: this.i18n.listingStatusName(status) }));
   readonly dealOptions = () => this.dealTypes.map(type => ({
@@ -387,6 +389,11 @@ export class AdminPanelComponent implements OnInit {
   setUserRole(user: AdminUser, role: string, select?: CustomSelectComponent): void {
     if (!this.roles.includes(role) || role === user.role) {
       select?.setValue(user.role);
+      return;
+    }
+    if (role === 'Agent') {
+      select?.setValue(user.role);
+      this.error.set(this.i18n.t('admin.agentRoleAssignmentHint'));
       return;
     }
     if (!window.confirm(this.i18n.format('admin.confirm.changeRole', {

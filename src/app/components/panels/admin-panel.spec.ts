@@ -44,6 +44,7 @@ describe('AdminPanelComponent', () => {
   let createAgentUser: ReturnType<typeof vi.fn>;
   let createProduct: ReturnType<typeof vi.fn>;
   let setProductStatus: ReturnType<typeof vi.fn>;
+  let setUserRole: ReturnType<typeof vi.fn>;
   let categories: ReturnType<typeof vi.fn>;
   let uploadProductImages: ReturnType<typeof vi.fn>;
   let productDetails: ReturnType<typeof vi.fn>;
@@ -54,6 +55,7 @@ describe('AdminPanelComponent', () => {
     createAgentUser = vi.fn(() => of({ id: 'agent-id' }));
     createProduct = vi.fn(() => of('product-id'));
     setProductStatus = vi.fn(() => of(null));
+    setUserRole = vi.fn(() => of(null));
     categories = vi.fn(() => of([{ id: 'category-id', categoryName: 'House', productCount: 0 }]));
     uploadProductImages = vi.fn(() => of([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]));
     productDetails = vi.fn(() => of(listingDetails([])));
@@ -74,7 +76,7 @@ describe('AdminPanelComponent', () => {
             categories,
             setUserActive: () => of(null),
             setUserVip: () => of(null),
-            setUserRole: () => of(null),
+            setUserRole,
             setUserVerified: () => of(null),
             createAgentUser,
             createProduct,
@@ -110,13 +112,38 @@ describe('AdminPanelComponent', () => {
     expect(component.activeFilterOptions().map(option => option.value)).toEqual(['all', 'active', 'inactive']);
     expect(component.verifiedFilterOptions().map(option => option.value)).toEqual(['all', 'verified', 'unverified']);
     expect(component.vipLevelOptions().map(option => option.value)).toEqual(component.vipLevels);
-    expect(component.roleOptions().map(option => option.value)).toEqual(component.roles);
+    expect(component.roleOptions('Customer').map(option => option.value)).toEqual(
+      component.roles.filter(role => role !== 'Agent')
+    );
+    expect(component.roleOptions('Agent').map(option => option.value)).toEqual(component.roles);
     expect(component.listingStatusOptions().map(option => option.value)).toEqual(component.listingStatuses);
 
     component.selectSection('users');
     fixture.detectChanges();
     expect(fixture.nativeElement.querySelectorAll('.panel-filters app-custom-select')).toHaveLength(3);
     expect(fixture.nativeElement.querySelectorAll('.panel-filters select')).toHaveLength(0);
+  });
+
+  it('prevents assigning Agent through the role-change endpoint and explains how to register one', () => {
+    const component = fixture.componentInstance;
+    const user = {
+      id: 'user-id',
+      firstName: 'Alex',
+      lastName: 'Example',
+      email: 'alex@example.com',
+      phone: null,
+      role: 'Customer',
+      isActive: true,
+      isVerified: true,
+      vipLevel: 'Basic',
+      vipExpiresAt: null,
+      createdAt: '2026-01-01T00:00:00Z'
+    };
+
+    component.setUserRole(user, 'Agent');
+
+    expect(setUserRole).not.toHaveBeenCalled();
+    expect(component.error()).toBe(component.i18n.t('admin.agentRoleAssignmentHint'));
   });
 
   it('routes dashboard View all actions to their real management views', () => {
