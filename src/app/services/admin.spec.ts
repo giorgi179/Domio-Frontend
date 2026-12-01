@@ -33,6 +33,19 @@ describe('AdminService', () => {
     request.flush({ items: [], page: 2, pageSize: 20, totalCount: 0 });
   });
 
+  it('passes inactive and verification filters as explicit query values', () => {
+    service.users('', '', 1, 20, false, false, true).subscribe();
+    const request = http.expectOne(request =>
+      request.url === `${environment.apiUrl}/admin/users` &&
+      request.params.get('isActive') === 'false' &&
+      request.params.get('isVerified') === 'true'
+    );
+
+    expect(request.request.method).toBe('GET');
+    expect(request.request.params.has('vipOnly')).toBe(false);
+    request.flush({ items: [], page: 1, pageSize: 20, totalCount: 0 });
+  });
+
   it('uses the supported admin category CRUD routes', () => {
     service.categories().subscribe(categories => expect(categories).toEqual([]));
     const categoriesRequest = http.expectOne(`${environment.apiUrl}/admin/categories`);
@@ -61,6 +74,19 @@ describe('AdminService', () => {
     expect((request.request.body as FormData).getAll('Images')).toEqual([image]);
     expect((request.request.body as FormData).getAll('images')).toEqual([]);
     request.flush([{ id: 'image-id', url: '/images/house.jpg', sortOrder: 0, isMain: true }]);
+  });
+
+  it('changes the main image and deletes a listing image through their API routes', () => {
+    service.setProductMainImage('listing-id', 'image-id').subscribe();
+    const mainImageRequest = http.expectOne(`${environment.apiUrl}/admin/products/listing-id/images/image-id/main`);
+    expect(mainImageRequest.request.method).toBe('PATCH');
+    expect(mainImageRequest.request.body).toEqual({});
+    mainImageRequest.flush(null, { status: 204, statusText: 'No Content' });
+
+    service.deleteProductImage('listing-id', 'image-id').subscribe();
+    const deleteRequest = http.expectOne(`${environment.apiUrl}/admin/products/listing-id/images/image-id`);
+    expect(deleteRequest.request.method).toBe('DELETE');
+    deleteRequest.flush(null, { status: 204, statusText: 'No Content' });
   });
 
   it('creates listings with only the AdminProductDto properties', () => {

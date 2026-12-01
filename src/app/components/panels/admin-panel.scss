@@ -48,9 +48,14 @@
 .panel-filters input,.panel-filters select,.inline-field select,.category-admin-row input { min-height:38px;padding:7px 10px;color:#17362a;background:#f8faf8;border:1px solid #dde7df;border-radius:8px;font:inherit;font-size:.75rem; }
 .category-create button,.category-admin-row button,.pagination button,.archive-button { min-height:36px;padding:0 11px;color:#34794a;background:#edf5ec;border:1px solid #dce9dc;border-radius:8px;font-size:.7rem;font-weight:800;cursor:pointer; }
 .category-create button:disabled,.category-admin-row button:disabled,.pagination button:disabled,.archive-button:disabled { opacity:.5;cursor:not-allowed; }
-.category-admin-row { gap:8px; }
+.category-create { display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end; }
+.category-create label { min-width:0; }
+.category-create input { width:100%;min-width:0; }
+.category-admin-row { display:grid;grid-template-columns:minmax(0,1fr) 100px 120px 78px;gap:8px; }
+.category-admin-row>strong { justify-self:center; }
+.category-admin-row button { white-space:nowrap; }
 .category-admin-row button:last-child,.archive-button { color:#9a4c40;background:#fff0ed;border-color:#f1d2cb; }
-.category-admin-row input { flex:1; }
+.category-admin-row input { width:100%;min-width:0; }
 .admin-user-row { grid-template-columns:minmax(180px,1.5fr) minmax(70px,.6fr) minmax(100px,.8fr) minmax(100px,.8fr) 90px 90px; }
 .admin-listings article { grid-template-columns:44px minmax(180px,1.5fr) 90px 110px minmax(110px,.8fr) 54px; }
 .admin-form { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;margin:12px 0 18px;padding:16px;background:#f8faf8;border:1px solid #e5ece6;border-radius:10px; }
@@ -183,8 +188,15 @@
   .admin-form .wide { grid-column:auto; }
   .product-editor,.data-card { min-width:0; }
   .table { max-width:100%; overflow-x:visible; }
-  .category-admin-row { flex-wrap:wrap; }
-  .category-admin-row input { min-width:0; }
+  .category-create { grid-template-columns:minmax(0,1fr); }
+  .category-create button { width:100%; }
+  .category-admin-row { grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:8px 0; }
+  .category-admin-row>span:first-child { grid-column:1; }
+  .category-admin-row>strong { grid-column:2;justify-self:end; }
+  .category-admin-row>button:first-of-type { grid-column:1; }
+  .category-admin-row>button:last-of-type { grid-column:2; }
+  .category-admin-row>input:first-child { grid-column:1/-1; }
+  .category-admin-row>span:first-of-type { grid-column:1; }
   .pagination { align-items:flex-start; flex-direction:column; }
   .vip-listing-select,.vip-provider-select { width:100%; max-width:none; }
   .topup-form { display:grid; grid-template-columns:minmax(0,1fr); }

@@ -536,6 +536,37 @@ describe('AdminPanelComponent', () => {
     confirm.mockRestore();
   });
 
+  it('rejects invalid, oversized, and over-limit image selections without dropping the current selection', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    const selected = new File(['selected'], 'selected.jpg', { type: 'image/jpeg' });
+    component.imageFiles.set([selected]);
+    const selectFiles = (files: File[]) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      Object.defineProperty(input, 'files', { configurable: true, value: files });
+      component.selectImageFiles({ target: input } as unknown as Event);
+    };
+
+    selectFiles([new File(['not an image'], 'notes.txt', { type: 'text/plain' })]);
+    expect(component.error()).toBe(component.i18n.t('admin.errors.imageType'));
+    expect(component.imageFiles()).toEqual([selected]);
+
+    selectFiles([new File([new Uint8Array(8 * 1024 * 1024 + 1)], 'large.png', { type: 'image/png' })]);
+    expect(component.error()).toBe(component.i18n.t('admin.errors.imageType'));
+    expect(component.imageFiles()).toEqual([selected]);
+
+    component.productImages.set(Array.from({ length: 6 }, (_, index) => ({
+      id: `image-${index}`,
+      url: `/images/${index}.jpg`,
+      sortOrder: index,
+      isMain: index === 0
+    })));
+    selectFiles([new File(['another'], 'another.jpg', { type: 'image/jpeg' })]);
+    expect(component.error()).toBe(component.i18n.t('admin.errors.imageLimit'));
+    expect(component.imageFiles()).toEqual([selected]);
+  });
+
   it('uses 320px panel layout rules instead of fixed-width desktop rows', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
     fixture.detectChanges();
@@ -551,5 +582,7 @@ describe('AdminPanelComponent', () => {
     expect(styles).toContain('max-width: 720px');
     expect(styles).toContain('grid-template-columns: minmax(0, 1fr)');
     expect(styles).toContain('min-width: 0');
+    expect(styles).toContain('.category-admin-row');
+    expect(styles).toContain('grid-template-columns: minmax(0, 1fr) 100px 120px 78px');
   });
 });
