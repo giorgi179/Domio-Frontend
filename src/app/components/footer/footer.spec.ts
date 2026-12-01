@@ -66,6 +66,14 @@ describe('Footer', () => {
     expect(fixture.nativeElement.textContent).toContain('Privacy policy');
   });
 
+  it('wraps long footer links within their mobile grid columns', () => {
+    const email = fixture.nativeElement.querySelector('.footer-group a[href^="mailto:"]') as HTMLAnchorElement;
+
+    expect(email).not.toBeNull();
+    expect(getComputedStyle(email).minWidth).toBe('0px');
+    expect(getComputedStyle(email).overflowWrap).toBe('anywhere');
+  });
+
   it('hides sign-in and registration calls to action for authenticated users', () => {
     fixture.componentInstance.i18n.setLanguage('en');
     authenticated.set(true);

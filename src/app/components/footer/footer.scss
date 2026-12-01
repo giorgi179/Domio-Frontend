@@ -287,10 +287,12 @@
 
   a,
   button {
+    min-width: 0;
     color: #b7cfc0;
     font-size: 0.8rem;
     line-height: 1.55;
     text-decoration: none;
+    overflow-wrap: anywhere;
     transition: color 140ms ease;
   }
 
