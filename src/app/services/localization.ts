@@ -459,6 +459,7 @@ const translations = {
   , 'admin.errors.userUpdate': { ka: 'მომხმარებლის განახლება ვერ მოხერხდა.', en: 'Could not update {email}. Please try again.', ru: 'Не удалось обновить {email}. Попробуйте снова.' }
   , 'admin.errors.vipUpdate': { ka: 'VIP წევრობის განახლება ვერ მოხერხდა: {email}.', en: 'Could not update VIP membership for {email}.', ru: 'Не удалось обновить VIP-членство {email}.' }
   , 'admin.errors.roleUpdate': { ka: '{email}-ის როლის შეცვლა ვერ მოხერხდა.', en: 'Could not change the role for {email}.', ru: 'Не удалось изменить роль {email}.' }
+  , 'admin.success.agentRoleUpdated': { ka: 'როლი შეიცვალა. აგენტს წვდომის მისაღებად გამოსვლა და ხელახლა შესვლა დასჭირდება.', en: 'Role updated. The user must sign out and back in to get Agent access.', ru: 'Роль изменена. Чтобы получить доступ агента, пользователю нужно выйти и войти снова.' }
   , 'admin.errors.verifyUpdate': { ka: '{email}-ის დადასტურების განახლება ვერ მოხერხდა.', en: 'Could not update verification for {email}.', ru: 'Не удалось обновить подтверждение {email}.' }
   , 'admin.errors.listingUpdate': { ka: 'განცხადების სტატუსის განახლება ვერ მოხერხდა: {title}.', en: 'Could not update listing “{title}”.', ru: 'Не удалось обновить статус объявления «{title}».' }
   , 'admin.errors.loadListingDetail': { ka: 'განცხადების ჩატვირთვა ვერ მოხერხდა: {title}.', en: 'Could not load listing “{title}”.', ru: 'Не удалось загрузить объявление «{title}».' }

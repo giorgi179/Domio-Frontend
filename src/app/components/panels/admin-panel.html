@@ -20,6 +20,7 @@
     </header>
 
     @if (error()) { <p class="panel-error" role="alert">{{ error() }}</p> }
+    @if (roleSuccess()) { <p class="agent-success" role="status">{{ roleSuccess() }}</p> }
     @if (productSuccess()) { <p class="agent-success" role="status">{{ productSuccess() }}</p> }
 
     @if (loading()) {

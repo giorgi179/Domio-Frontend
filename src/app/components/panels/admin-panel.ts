@@ -113,6 +113,7 @@ export class AdminPanelComponent implements OnInit {
   readonly editingCategoryId = signal<string | null>(null);
   readonly editedCategoryName = signal('');
   readonly error = signal('');
+  readonly roleSuccess = signal('');
   readonly productFieldErrors = signal<Record<string, string[]>>({});
   readonly search = signal('');
   readonly categorySearch = signal('');
@@ -399,10 +400,14 @@ export class AdminPanelComponent implements OnInit {
     }
     this.savingUserId.set(user.id);
     this.error.set('');
+    this.roleSuccess.set('');
     this.admin.setUserRole(user.id, role)
       .pipe(finalize(() => this.savingUserId.set(null)))
       .subscribe({
-        next: () => this.users.update(items => items.map(item => item.id === user.id ? { ...item, role } : item)),
+        next: () => {
+          this.users.update(items => items.map(item => item.id === user.id ? { ...item, role } : item));
+          if (role === 'Agent') this.roleSuccess.set(this.i18n.t('admin.success.agentRoleUpdated'));
+        },
         error: () => {
           select?.setValue(user.role);
           this.error.set(this.i18n.format('admin.errors.roleUpdate', { email: user.email }));

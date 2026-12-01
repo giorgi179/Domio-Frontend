@@ -143,6 +143,7 @@ describe('AdminPanelComponent', () => {
 
     expect(setUserRole).toHaveBeenCalledWith(user.id, 'Agent');
     expect(component.users()).toEqual([expect.objectContaining({ id: user.id, role: 'Agent' })]);
+    expect(component.roleSuccess()).toBe(component.i18n.t('admin.success.agentRoleUpdated'));
   });
 
   it('routes dashboard View all actions to their real management views', () => {
