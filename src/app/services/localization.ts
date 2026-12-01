@@ -339,7 +339,6 @@ const translations = {
   , 'admin.noMatchingUsers': { ka: 'ფილტრებით მომხმარებლები ვერ მოიძებნა.', en: 'No users match these filters.', ru: 'По этим фильтрам пользователи не найдены.' }
   , 'admin.userManagement': { ka: 'მომხმარებლების მართვა', en: 'User management', ru: 'Управление пользователями' }
   , 'admin.createUser': { ka: 'მომხმარებლის შექმნა', en: 'Create user', ru: 'Создать пользователя' }
-  , 'admin.agentRoleAssignmentHint': { ka: 'არსებულ ანგარიშს აგენტის როლს ვერ მიანიჭებთ. ახალი აგენტი შექმენით „მომხმარებლის შექმნა“ ფორმით.', en: 'Existing accounts cannot be promoted to Agent. Create a new Agent account using Create user.', ru: 'Существующему аккаунту нельзя назначить роль агента. Создайте новый аккаунт агента через «Создать пользователя».' }
   , 'admin.closeForm': { ka: 'ფორმის დახურვა', en: 'Close form', ru: 'Закрыть форму' }
   , 'admin.accountType': { ka: 'ანგარიშის ტიპი', en: 'Account type', ru: 'Тип аккаунта' }
   , 'admin.adminRole': { ka: 'ადმინისტრატორი', en: 'Admin', ru: 'Администратор' }

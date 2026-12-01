@@ -112,10 +112,7 @@ describe('AdminPanelComponent', () => {
     expect(component.activeFilterOptions().map(option => option.value)).toEqual(['all', 'active', 'inactive']);
     expect(component.verifiedFilterOptions().map(option => option.value)).toEqual(['all', 'verified', 'unverified']);
     expect(component.vipLevelOptions().map(option => option.value)).toEqual(component.vipLevels);
-    expect(component.roleOptions('Customer').map(option => option.value)).toEqual(
-      component.roles.filter(role => role !== 'Agent')
-    );
-    expect(component.roleOptions('Agent').map(option => option.value)).toEqual(component.roles);
+    expect(component.roleOptions().map(option => option.value)).toEqual(component.roles);
     expect(component.listingStatusOptions().map(option => option.value)).toEqual(component.listingStatuses);
 
     component.selectSection('users');
@@ -124,7 +121,7 @@ describe('AdminPanelComponent', () => {
     expect(fixture.nativeElement.querySelectorAll('.panel-filters select')).toHaveLength(0);
   });
 
-  it('prevents assigning Agent through the role-change endpoint and explains how to register one', () => {
+  it('allows assigning Agent through the role-change endpoint', () => {
     const component = fixture.componentInstance;
     const user = {
       id: 'user-id',
@@ -139,11 +136,13 @@ describe('AdminPanelComponent', () => {
       vipExpiresAt: null,
       createdAt: '2026-01-01T00:00:00Z'
     };
+    component.users.set([user]);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
 
     component.setUserRole(user, 'Agent');
 
-    expect(setUserRole).not.toHaveBeenCalled();
-    expect(component.error()).toBe(component.i18n.t('admin.agentRoleAssignmentHint'));
+    expect(setUserRole).toHaveBeenCalledWith(user.id, 'Agent');
+    expect(component.users()).toEqual([expect.objectContaining({ id: user.id, role: 'Agent' })]);
   });
 
   it('routes dashboard View all actions to their real management views', () => {
