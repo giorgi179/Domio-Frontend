@@ -419,6 +419,17 @@
 
 }
 
+@media (max-width: 520px) {
+  .footer-main {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.5rem;
+  }
+
+  .contact-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
 @media (max-width: 360px) {
   .footer-shell {
     width: calc(100% - 1.25rem);
