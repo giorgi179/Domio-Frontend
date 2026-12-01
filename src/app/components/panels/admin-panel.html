@@ -196,6 +196,7 @@
                     </div>
                     <label class="admin-image-drop">
                       <input type="file" accept="image/jpeg,image/png,image/webp" multiple (change)="selectImageFiles($event)">
+                      <span class="image-drop-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></span>
                       <strong>{{ i18n.t('admin.selectImages') }}</strong>
                       <small>{{ i18n.t('admin.imageRequirements') }}</small>
                     </label>
