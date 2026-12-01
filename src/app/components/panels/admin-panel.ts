@@ -134,43 +134,32 @@ export class AdminPanelComponent implements OnInit {
     { value: 'USD', label: 'USD' },
     { value: 'EUR', label: 'EUR' }
   ];
-  get userCreateKindOptions(): CustomSelectOption[] {
-    return [
+  readonly userCreateKindOptions = (): CustomSelectOption[] => [
       { value: 'admin', label: this.i18n.t('admin.adminRole') },
       { value: 'agent', label: this.i18n.t('admin.agentRole') },
       { value: 'support', label: this.i18n.t('admin.supportRole') },
       { value: 'staff', label: this.i18n.t('admin.staffSupport') }
     ];
-  }
-  get roleFilterOptions(): CustomSelectOption[] {
-    return [
+  readonly roleFilterOptions = (): CustomSelectOption[] => [
       { value: '', label: this.i18n.t('admin.allRoles') },
       ...this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }))
     ];
-  }
-  get activeFilterOptions(): CustomSelectOption[] {
-    return [
+  readonly activeFilterOptions = (): CustomSelectOption[] => [
       { value: 'all', label: this.i18n.t('admin.allAccounts') },
       { value: 'active', label: this.i18n.t('admin.active') },
       { value: 'inactive', label: this.i18n.t('admin.inactive') }
     ];
-  }
-  get verifiedFilterOptions(): CustomSelectOption[] {
-    return [
+  readonly verifiedFilterOptions = (): CustomSelectOption[] => [
       { value: 'all', label: this.i18n.t('admin.allVerification') },
       { value: 'verified', label: this.i18n.t('admin.verified') },
       { value: 'unverified', label: this.i18n.t('admin.unverified') }
     ];
-  }
-  get vipLevelOptions(): CustomSelectOption[] {
-    return this.vipLevels.map(level => ({ value: level, label: this.i18n.vipLevelName(level) }));
-  }
-  get roleOptions(): CustomSelectOption[] {
-    return this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }));
-  }
-  get listingStatusOptions(): CustomSelectOption[] {
-    return this.listingStatuses.map(status => ({ value: status, label: this.i18n.listingStatusName(status) }));
-  }
+  readonly vipLevelOptions = (): CustomSelectOption[] =>
+    this.vipLevels.map(level => ({ value: level, label: this.i18n.vipLevelName(level) }));
+  readonly roleOptions = (): CustomSelectOption[] =>
+    this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }));
+  readonly listingStatusOptions = (): CustomSelectOption[] =>
+    this.listingStatuses.map(status => ({ value: status, label: this.i18n.listingStatusName(status) }));
   readonly dealOptions = () => this.dealTypes.map(type => ({
     value: type,
     label: this.i18n.dealTypeName(type)

@@ -83,7 +83,7 @@
           @if (creatingUser()) {
             <form class="admin-form" (submit)="createUser(); $event.preventDefault()">
               <label>{{ i18n.t('admin.accountType') }}
-                <app-custom-select [options]="userCreateKindOptions" [value]="userCreateKind()" [ariaLabel]="i18n.t('admin.accountType')" (valueChange)="setUserCreateKind($event)" />
+                <app-custom-select [options]="userCreateKindOptions()" [value]="userCreateKind()" [ariaLabel]="i18n.t('admin.accountType')" (valueChange)="setUserCreateKind($event)" />
               </label>
               <label>{{ i18n.t('common.email') }}<input type="email" required maxlength="256" [value]="userCreateForm().email" (input)="updateUserCreateField('email', $any($event.target).value)"></label>
               <label>{{ i18n.t('admin.firstName') }}<input type="text" required maxlength="100" [value]="userCreateForm().firstName" (input)="updateUserCreateField('firstName', $any($event.target).value)"></label>
@@ -95,9 +95,9 @@
           }
           <div class="panel-filters">
             <label>{{ i18n.t('admin.searchUsers') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('admin.searchIdentity')"></label>
-            <label>{{ i18n.t('admin.roleFilter') }}<app-custom-select [options]="roleFilterOptions" [value]="roleFilter()" [ariaLabel]="i18n.t('admin.roleFilter')" (valueChange)="onRoleChange($event)" /></label>
-            <label>{{ i18n.t('admin.accountStatus') }}<app-custom-select [options]="activeFilterOptions" [value]="activeFilter()" [ariaLabel]="i18n.t('admin.accountStatus')" (valueChange)="onActiveChange($event)" /></label>
-            <label>{{ i18n.t('admin.verification') }}<app-custom-select [options]="verifiedFilterOptions" [value]="verifiedFilter()" [ariaLabel]="i18n.t('admin.verification')" (valueChange)="onVerifiedChange($event)" /></label>
+            <label>{{ i18n.t('admin.roleFilter') }}<app-custom-select [options]="roleFilterOptions()" [value]="roleFilter()" [ariaLabel]="i18n.t('admin.roleFilter')" (valueChange)="onRoleChange($event)" /></label>
+            <label>{{ i18n.t('admin.accountStatus') }}<app-custom-select [options]="activeFilterOptions()" [value]="activeFilter()" [ariaLabel]="i18n.t('admin.accountStatus')" (valueChange)="onActiveChange($event)" /></label>
+            <label>{{ i18n.t('admin.verification') }}<app-custom-select [options]="verifiedFilterOptions()" [value]="verifiedFilter()" [ariaLabel]="i18n.t('admin.verification')" (valueChange)="onVerifiedChange($event)" /></label>
           </div>
           <div class="panel-filters vip-duration"><label>{{ i18n.t('admin.vipDuration') }}<input type="number" min="1" max="3650" [value]="vipExpiryDays()" (input)="vipExpiryDays.set(+$any($event.target).value)"></label><p class="panel-note">{{ i18n.t('admin.vipDurationNote') }}</p></div>
           <div class="table">
@@ -106,10 +106,10 @@
                 <div class="identity"><span>{{ user.firstName.charAt(0) || 'U' }}</span><div><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }} · {{ user.phone || i18n.t('admin.noPhone') }}</small></div></div>
                 <span class="role">{{ i18n.roleName(user.role) }}</span>
                 <label class="inline-field">{{ i18n.t('admin.vipLevel') }}
-                  <app-custom-select #vipSelect [options]="vipLevelOptions" [value]="user.vipLevel" [ariaLabel]="i18n.t('admin.vipLevel')" [disabled]="savingUserId() === user.id" (valueChange)="setVip(user, $event, vipSelect)" />
+                  <app-custom-select #vipSelect [options]="vipLevelOptions()" [value]="user.vipLevel" [ariaLabel]="i18n.t('admin.vipLevel')" [disabled]="savingUserId() === user.id" (valueChange)="setVip(user, $event, vipSelect)" />
                 </label>
                 <label class="inline-field">{{ i18n.t('admin.role') }}
-                  <app-custom-select #roleSelect [options]="roleOptions" [value]="user.role" [ariaLabel]="i18n.t('admin.role')" [disabled]="savingUserId() === user.id" (valueChange)="setUserRole(user, $event, roleSelect)" />
+                  <app-custom-select #roleSelect [options]="roleOptions()" [value]="user.role" [ariaLabel]="i18n.t('admin.role')" [disabled]="savingUserId() === user.id" (valueChange)="setUserRole(user, $event, roleSelect)" />
                 </label>
                 <button class="status" [class.off]="!user.isVerified" [disabled]="savingUserId() === user.id" type="button" (click)="setUserVerified(user)">{{ user.isVerified ? i18n.t('admin.verified') : i18n.t('admin.unverified') }}</button>
                 <button class="status" [class.off]="!user.isActive" [disabled]="savingUserId() === user.id" type="button" (click)="toggleUser(user)">
@@ -240,7 +240,7 @@
                 <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
                 <strong>{{ product.price | number:'1.0-0' }} {{ product.currency }}</strong>
                 <label class="inline-field">{{ i18n.t('admin.status') }}
-                  <app-custom-select #listingStatusSelect [options]="listingStatusOptions" [value]="product.status || 'Draft'" [ariaLabel]="i18n.t('admin.status')" [disabled]="savingProductId() === product.id" (valueChange)="setProductStatus(product, $event, listingStatusSelect)" />
+                  <app-custom-select #listingStatusSelect [options]="listingStatusOptions()" [value]="product.status || 'Draft'" [ariaLabel]="i18n.t('admin.status')" [disabled]="savingProductId() === product.id" (valueChange)="setProductStatus(product, $event, listingStatusSelect)" />
                 </label>
                 <button type="button" [disabled]="productSaving()" (click)="editProduct(product)">{{ i18n.t('common.edit') }}</button>
               </article>
