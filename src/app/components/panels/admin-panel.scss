@@ -1057,3 +1057,82 @@
   .agent-theme .vip-package { min-height: 0; }
   .agent-theme .vip-package > p { min-height: 0; }
 }
+
+/* ==========================================================================
+   Professional polish: dropdowns, field captions and status actions
+   Kept at the end of the file so it wins the cascade over the base rules.
+   ========================================================================== */
+
+/* Native <select> fallback (product form, account-type picker, agent form):
+   custom chevron, comfortable padding and a visible focus ring. */
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 38px !important;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%2334794a' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 8 5 5 5-5'/%3E%3C/svg%3E") !important;
+  background-repeat: no-repeat !important;
+  background-position: right 12px center !important;
+  background-size: 14px !important;
+  cursor: pointer;
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+select:hover:not(:disabled) { border-color: #b9d3bc; }
+select:focus { outline: 0; border-color: #3c8b49; box-shadow: 0 0 0 3px rgb(60 139 73 / 12%); }
+select:disabled { opacity: .6; cursor: not-allowed; }
+select option { padding: 10px 12px; color: #17362a; font-size: .82rem; }
+
+/* Custom select inside rows and filters */
+app-custom-select { display: block; min-width: 0; }
+.panel-filters app-custom-select { min-width: 170px; }
+.inline-field { min-width: 0; gap: 6px; }
+.field-caption { color: #718176; font-size: .68rem; font-weight: 800; letter-spacing: .02em; }
+.inline-field.is-busy { opacity: .55; pointer-events: none; }
+
+/* Status actions (verified / active): pill with a state dot, never truncated */
+.row-actions { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.row-actions .status {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+  width: auto; min-height: 34px; padding: 0 14px;
+  border: 1px solid #d3e8d2; border-radius: 999px;
+  font-size: .7rem; font-weight: 800; white-space: nowrap; cursor: pointer;
+  transition: transform 150ms ease, filter 150ms ease;
+}
+.row-actions .status::before {
+  content: ''; width: 7px; height: 7px; flex: 0 0 7px; border-radius: 50%; background: currentColor;
+}
+.row-actions .status.off { border-color: #efd3cb; }
+.row-actions .status:hover:not(:disabled) { transform: translateY(-1px); filter: brightness(.97); }
+.row-actions .status:disabled { opacity: .55; cursor: wait; }
+
+/* Desktop: roomy columns so nothing is squeezed together */
+@media (min-width: 721px) {
+  .table { overflow-x: auto; }
+  .admin-user-row {
+    grid-template-columns: minmax(230px, 1.6fr) 110px minmax(150px, 1fr) minmax(150px, 1fr) auto;
+    gap: 16px;
+    min-width: 960px;
+    padding: 14px 0;
+  }
+  .admin-listings article {
+    grid-template-columns: 44px minmax(200px, 1.5fr) 110px 130px minmax(170px, 1fr) auto;
+    gap: 16px;
+    padding: 12px 0;
+  }
+  .admin-listings article > button {
+    min-height: 36px; padding: 0 16px;
+    color: #34794a; background: #edf5ec; border: 1px solid #dce9dc;
+    border-radius: 8px; font-weight: 800; cursor: pointer;
+  }
+  .admin-listings article > button:disabled { opacity: .5; cursor: not-allowed; }
+}
+
+/* Mobile */
+@media (max-width: 720px) {
+  .row-actions { justify-content: flex-start; flex-wrap: wrap; }
+  .row-actions .status { flex: 1 1 140px; }
+  .panel-filters app-custom-select { min-width: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  select, .row-actions .status { transition: none; }
+}
