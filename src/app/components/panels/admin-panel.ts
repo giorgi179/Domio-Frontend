@@ -123,15 +123,54 @@ export class AdminPanelComponent implements OnInit {
   readonly totalCount = signal(0);
   readonly pageSize = PAGE_SIZE;
   readonly vipLevels: VipLevel[] = ['Basic', 'Bronze', 'Silver', 'Gold', 'Platinum', 'Diamond'];
+  readonly roles: string[] = ['Customer', 'Admin', 'Agent', 'Support'];
   readonly propertyTypes = LISTING_PROPERTY_TYPES;
   readonly dealTypes = LISTING_DEAL_TYPES;
   readonly conditions = LISTING_CONDITIONS;
   readonly statuses = ['Draft', 'Pending', 'Active', 'Reserved', 'Sold', 'Rented', 'Expired', 'Rejected', 'Archived'];
+  readonly listingStatuses = this.statuses;
   readonly currencyOptions: CustomSelectOption[] = [
     { value: 'GEL', label: 'GEL' },
     { value: 'USD', label: 'USD' },
     { value: 'EUR', label: 'EUR' }
   ];
+  get userCreateKindOptions(): CustomSelectOption[] {
+    return [
+      { value: 'admin', label: this.i18n.t('admin.adminRole') },
+      { value: 'agent', label: this.i18n.t('admin.agentRole') },
+      { value: 'support', label: this.i18n.t('admin.supportRole') },
+      { value: 'staff', label: this.i18n.t('admin.staffSupport') }
+    ];
+  }
+  get roleFilterOptions(): CustomSelectOption[] {
+    return [
+      { value: '', label: this.i18n.t('admin.allRoles') },
+      ...this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }))
+    ];
+  }
+  get activeFilterOptions(): CustomSelectOption[] {
+    return [
+      { value: 'all', label: this.i18n.t('admin.allAccounts') },
+      { value: 'active', label: this.i18n.t('admin.active') },
+      { value: 'inactive', label: this.i18n.t('admin.inactive') }
+    ];
+  }
+  get verifiedFilterOptions(): CustomSelectOption[] {
+    return [
+      { value: 'all', label: this.i18n.t('admin.allVerification') },
+      { value: 'verified', label: this.i18n.t('admin.verified') },
+      { value: 'unverified', label: this.i18n.t('admin.unverified') }
+    ];
+  }
+  get vipLevelOptions(): CustomSelectOption[] {
+    return this.vipLevels.map(level => ({ value: level, label: this.i18n.vipLevelName(level) }));
+  }
+  get roleOptions(): CustomSelectOption[] {
+    return this.roles.map(role => ({ value: role, label: this.i18n.roleName(role) }));
+  }
+  get listingStatusOptions(): CustomSelectOption[] {
+    return this.listingStatuses.map(status => ({ value: status, label: this.i18n.listingStatusName(status) }));
+  }
   readonly dealOptions = () => this.dealTypes.map(type => ({
     value: type,
     label: this.i18n.dealTypeName(type)
@@ -356,9 +395,9 @@ export class AdminPanelComponent implements OnInit {
     });
   }
 
-  setUserRole(user: AdminUser, role: string, select?: HTMLSelectElement): void {
-    if (!['Customer', 'Admin', 'Agent', 'Support'].includes(role) || role === user.role) {
-      if (select) select.value = user.role;
+  setUserRole(user: AdminUser, role: string, select?: CustomSelectComponent): void {
+    if (!this.roles.includes(role) || role === user.role) {
+      select?.setValue(user.role);
       return;
     }
     if (!window.confirm(this.i18n.format('admin.confirm.changeRole', {
@@ -366,7 +405,7 @@ export class AdminPanelComponent implements OnInit {
       from: this.i18n.roleName(user.role),
       to: this.i18n.roleName(role)
     }))) {
-      if (select) select.value = user.role;
+      select?.setValue(user.role);
       return;
     }
     this.savingUserId.set(user.id);
@@ -376,7 +415,7 @@ export class AdminPanelComponent implements OnInit {
       .subscribe({
         next: () => this.users.update(items => items.map(item => item.id === user.id ? { ...item, role } : item)),
         error: () => {
-          if (select) select.value = user.role;
+          select?.setValue(user.role);
           this.error.set(this.i18n.format('admin.errors.roleUpdate', { email: user.email }));
         }
       });
@@ -395,22 +434,22 @@ export class AdminPanelComponent implements OnInit {
       });
   }
 
-  setVip(user: AdminUser, value: string, select?: HTMLSelectElement): void {
+  setVip(user: AdminUser, value: string, select?: CustomSelectComponent): void {
     if (!this.vipLevels.includes(value as VipLevel)) {
-      if (select) select.value = user.vipLevel;
+      select?.setValue(user.vipLevel);
       return;
     }
     const vipLevel = value as VipLevel;
     const days = this.vipExpiryDays();
     if (vipLevel !== 'Basic' && (!Number.isInteger(days) || days < 1 || days > 3650)) {
       this.error.set(this.i18n.t('admin.errors.vipDays'));
-      if (select) select.value = user.vipLevel;
+      select?.setValue(user.vipLevel);
       return;
     }
     if (!window.confirm(vipLevel === 'Basic'
       ? this.i18n.format('admin.confirm.removeVip', { email: user.email })
       : this.i18n.format('admin.confirm.assignVip', { email: user.email, level: this.i18n.vipLevelName(vipLevel), days }))) {
-      if (select) select.value = user.vipLevel;
+      select?.setValue(user.vipLevel);
       return;
     }
     const vipExpiresAt = vipLevel === 'Basic' ? null : new Date(Date.now() + days * 24 * 60 * 60 * 1000).toISOString();
@@ -423,13 +462,13 @@ export class AdminPanelComponent implements OnInit {
         item.id === user.id ? { ...item, vipLevel, vipExpiresAt } : item
       )),
       error: () => {
-        if (select) select.value = user.vipLevel;
+        select?.setValue(user.vipLevel);
         this.error.set(this.i18n.format('admin.errors.vipUpdate', { email: user.email }));
       }
     });
   }
 
-  setProductStatus(product: AdminProduct, value: string, select?: HTMLSelectElement): void {
+  setProductStatus(product: AdminProduct, value: string, select?: CustomSelectComponent): void {
     const status = value;
     if (status === product.status) return;
     const title = product.title ?? this.i18n.t('catalog.property');
@@ -439,7 +478,7 @@ export class AdminPanelComponent implements OnInit {
         ? this.i18n.format('admin.confirm.reactivateListing', { title })
         : this.i18n.format('admin.confirm.changeListingStatus', { title, status: this.i18n.listingStatusName(status) });
     if (!window.confirm(prompt)) {
-      if (select) select.value = product.status ?? 'Draft';
+      select?.setValue(product.status ?? 'Draft');
       return;
     }
     this.error.set('');
@@ -451,7 +490,7 @@ export class AdminPanelComponent implements OnInit {
         items.map(item => item.id === product.id ? { ...item, status } : item)
       ),
       error: () => {
-        if (select) select.value = product.status ?? 'Draft';
+        select?.setValue(product.status ?? 'Draft');
         this.error.set(this.i18n.format('admin.errors.listingUpdate', { title: product.title ?? product.id }));
       }
     });

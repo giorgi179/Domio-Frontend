@@ -104,6 +104,21 @@ describe('AdminPanelComponent', () => {
     expect(users).toHaveBeenLastCalledWith('', '', 1, 20, false, undefined, undefined);
   });
 
+  it('provides custom-select options for Admin filters, roles, VIP levels, and listing statuses', () => {
+    const component = fixture.componentInstance;
+    expect(component.roleFilterOptions.map(option => option.value)).toEqual(['', 'Customer', 'Admin', 'Agent', 'Support']);
+    expect(component.activeFilterOptions.map(option => option.value)).toEqual(['all', 'active', 'inactive']);
+    expect(component.verifiedFilterOptions.map(option => option.value)).toEqual(['all', 'verified', 'unverified']);
+    expect(component.vipLevelOptions.map(option => option.value)).toEqual(component.vipLevels);
+    expect(component.roleOptions.map(option => option.value)).toEqual(component.roles);
+    expect(component.listingStatusOptions.map(option => option.value)).toEqual(component.listingStatuses);
+
+    component.selectSection('users');
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelectorAll('.panel-filters app-custom-select')).toHaveLength(3);
+    expect(fixture.nativeElement.querySelectorAll('.panel-filters select')).toHaveLength(0);
+  });
+
   it('routes dashboard View all actions to their real management views', () => {
     fixture.detectChanges();
     fixture.nativeElement.querySelector('.users-card .card-heading button').click();

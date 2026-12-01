@@ -180,6 +180,10 @@ export class CustomSelectComponent {
     this.close();
   }
 
+  setValue(value: string): void {
+    this.value = value;
+  }
+
   optionId(index: number): string {
     return `${this.uniqueId}-option-${index}`;
   }

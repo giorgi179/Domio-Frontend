@@ -63,6 +63,15 @@ describe('CustomSelectComponent', () => {
     expect(trigger.getAttribute('aria-expanded')).toBe('false');
   });
 
+  it('can restore the selected value when the parent rejects a change', () => {
+    component.selectOption({ value: 'rent', label: 'Rent' });
+    component.setValue('sale');
+    fixture.detectChanges();
+
+    const trigger = fixture.nativeElement.querySelector('[role="combobox"]') as HTMLButtonElement;
+    expect(trigger.textContent).toContain('Sale');
+  });
+
   it('does not open when disabled', () => {
     fixture.componentRef.setInput('disabled', true);
     fixture.detectChanges();

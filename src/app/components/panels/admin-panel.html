@@ -83,10 +83,7 @@
           @if (creatingUser()) {
             <form class="admin-form" (submit)="createUser(); $event.preventDefault()">
               <label>{{ i18n.t('admin.accountType') }}
-                <select [value]="userCreateKind()" (change)="setUserCreateKind($any($event.target).value)">
-                  <option value="admin">{{ i18n.t('admin.adminRole') }}</option><option value="agent">{{ i18n.t('admin.agentRole') }}</option>
-                  <option value="support">{{ i18n.t('admin.supportRole') }}</option><option value="staff">{{ i18n.t('admin.staffSupport') }}</option>
-                </select>
+                <app-custom-select [options]="userCreateKindOptions" [value]="userCreateKind()" [ariaLabel]="i18n.t('admin.accountType')" (valueChange)="setUserCreateKind($event)" />
               </label>
               <label>{{ i18n.t('common.email') }}<input type="email" required maxlength="256" [value]="userCreateForm().email" (input)="updateUserCreateField('email', $any($event.target).value)"></label>
               <label>{{ i18n.t('admin.firstName') }}<input type="text" required maxlength="100" [value]="userCreateForm().firstName" (input)="updateUserCreateField('firstName', $any($event.target).value)"></label>
@@ -98,9 +95,9 @@
           }
           <div class="panel-filters">
             <label>{{ i18n.t('admin.searchUsers') }}<input type="search" [value]="search()" (input)="onSearch($any($event.target).value)" [placeholder]="i18n.t('admin.searchIdentity')"></label>
-            <label>{{ i18n.t('admin.roleFilter') }}<select [value]="roleFilter()" (change)="onRoleChange($any($event.target).value)"><option value="">{{ i18n.t('admin.allRoles') }}</option><option value="Customer">{{ i18n.roleName('Customer') }}</option><option value="Admin">{{ i18n.roleName('Admin') }}</option><option value="Agent">{{ i18n.roleName('Agent') }}</option><option value="Support">{{ i18n.roleName('Support') }}</option></select></label>
-            <label>{{ i18n.t('admin.accountStatus') }}<select [value]="activeFilter()" (change)="onActiveChange($any($event.target).value)"><option value="all">{{ i18n.t('admin.allAccounts') }}</option><option value="active">{{ i18n.t('admin.active') }}</option><option value="inactive">{{ i18n.t('admin.inactive') }}</option></select></label>
-            <label>{{ i18n.t('admin.verification') }}<select [value]="verifiedFilter()" (change)="onVerifiedChange($any($event.target).value)"><option value="all">{{ i18n.t('admin.allVerification') }}</option><option value="verified">{{ i18n.t('admin.verified') }}</option><option value="unverified">{{ i18n.t('admin.unverified') }}</option></select></label>
+            <label>{{ i18n.t('admin.roleFilter') }}<app-custom-select [options]="roleFilterOptions" [value]="roleFilter()" [ariaLabel]="i18n.t('admin.roleFilter')" (valueChange)="onRoleChange($event)" /></label>
+            <label>{{ i18n.t('admin.accountStatus') }}<app-custom-select [options]="activeFilterOptions" [value]="activeFilter()" [ariaLabel]="i18n.t('admin.accountStatus')" (valueChange)="onActiveChange($event)" /></label>
+            <label>{{ i18n.t('admin.verification') }}<app-custom-select [options]="verifiedFilterOptions" [value]="verifiedFilter()" [ariaLabel]="i18n.t('admin.verification')" (valueChange)="onVerifiedChange($event)" /></label>
           </div>
           <div class="panel-filters vip-duration"><label>{{ i18n.t('admin.vipDuration') }}<input type="number" min="1" max="3650" [value]="vipExpiryDays()" (input)="vipExpiryDays.set(+$any($event.target).value)"></label><p class="panel-note">{{ i18n.t('admin.vipDurationNote') }}</p></div>
           <div class="table">
@@ -109,14 +106,10 @@
                 <div class="identity"><span>{{ user.firstName.charAt(0) || 'U' }}</span><div><strong>{{ user.firstName }} {{ user.lastName }}</strong><small>{{ user.email }} · {{ user.phone || i18n.t('admin.noPhone') }}</small></div></div>
                 <span class="role">{{ i18n.roleName(user.role) }}</span>
                 <label class="inline-field">{{ i18n.t('admin.vipLevel') }}
-                  <select [value]="user.vipLevel" [disabled]="savingUserId() === user.id" (change)="setVip(user, $any($event.target).value, $any($event.target))">
-                    @for (level of vipLevels; track level) { <option [value]="level">{{ i18n.vipLevelName(level) }}</option> }
-                  </select>
+                  <app-custom-select #vipSelect [options]="vipLevelOptions" [value]="user.vipLevel" [ariaLabel]="i18n.t('admin.vipLevel')" [disabled]="savingUserId() === user.id" (valueChange)="setVip(user, $event, vipSelect)" />
                 </label>
                 <label class="inline-field">{{ i18n.t('admin.role') }}
-                  <select [value]="user.role" [disabled]="savingUserId() === user.id" (change)="setUserRole(user, $any($event.target).value, $any($event.target))">
-                    @for (role of ['Customer', 'Admin', 'Agent', 'Support']; track role) { <option [value]="role">{{ i18n.roleName(role) }}</option> }
-                  </select>
+                  <app-custom-select #roleSelect [options]="roleOptions" [value]="user.role" [ariaLabel]="i18n.t('admin.role')" [disabled]="savingUserId() === user.id" (valueChange)="setUserRole(user, $event, roleSelect)" />
                 </label>
                 <button class="status" [class.off]="!user.isVerified" [disabled]="savingUserId() === user.id" type="button" (click)="setUserVerified(user)">{{ user.isVerified ? i18n.t('admin.verified') : i18n.t('admin.unverified') }}</button>
                 <button class="status" [class.off]="!user.isActive" [disabled]="savingUserId() === user.id" type="button" (click)="toggleUser(user)">
@@ -247,11 +240,7 @@
                 <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
                 <strong>{{ product.price | number:'1.0-0' }} {{ product.currency }}</strong>
                 <label class="inline-field">{{ i18n.t('admin.status') }}
-                  <select [value]="product.status || 'Draft'" [disabled]="savingProductId() === product.id" (change)="setProductStatus(product, $any($event.target).value, $any($event.target))">
-                    @for (status of ['Draft', 'Pending', 'Active', 'Reserved', 'Sold', 'Rented', 'Expired', 'Rejected', 'Archived']; track status) {
-                      <option [value]="status">{{ i18n.listingStatusName(status) }}</option>
-                    }
-                  </select>
+                  <app-custom-select #listingStatusSelect [options]="listingStatusOptions" [value]="product.status || 'Draft'" [ariaLabel]="i18n.t('admin.status')" [disabled]="savingProductId() === product.id" (valueChange)="setProductStatus(product, $event, listingStatusSelect)" />
                 </label>
                 <button type="button" [disabled]="productSaving()" (click)="editProduct(product)">{{ i18n.t('common.edit') }}</button>
               </article>
