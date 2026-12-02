@@ -1,7 +1,7 @@
 import { AfterViewInit, Component, DestroyRef, ElementRef, OnInit, QueryList, ViewChildren, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Router, RouterLink } from '@angular/router';
-import { Subscription, finalize, interval, take } from 'rxjs';
+import { Subscription, finalize, interval, switchMap, take, tap } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { LocalizationService } from '../../services/localization';
 
@@ -102,24 +102,34 @@ export class VerifyComponent implements OnInit, AfterViewInit {
   }
 
   submit(): void {
-    if (!this.complete() || this.loading()) return;
+    if (!this.complete() || this.loading() || this.success()) return;
     this.loading.set(true);
     this.error.set('');
 
+    let verificationSucceeded = false;
     this.auth
       .verifyEmail(this.digits().join(''))
-      .pipe(finalize(() => this.loading.set(false)))
-      .subscribe({
-        next: () => {
+      .pipe(
+        tap(() => {
+          verificationSucceeded = true;
           this.success.set(true);
-          setTimeout(() => this.router.navigate(['/auth/login']), 900);
-        },
-        error: e => this.error.set(this.i18n.apiError(e, 'errors.codeInvalid'))
+        }),
+        switchMap(() => this.auth.loginAfterVerification()),
+        finalize(() => this.loading.set(false))
+      )
+      .subscribe({
+        next: response => void this.router.navigateByUrl(
+          this.auth.panelPathForRole(response.data.user.role) ?? '/auth/account'
+        ),
+        error: e => this.error.set(this.i18n.apiError(
+          e,
+          verificationSucceeded ? 'errors.verifiedLogin' : 'errors.codeInvalid'
+        ))
       });
   }
 
   resend(): void {
-    if (this.resending() || this.seconds() > 0) return;
+    if (this.success() || this.resending() || this.seconds() > 0) return;
     this.resending.set(true);
     this.error.set('');
     this.auth.resendCode().pipe(finalize(() => this.resending.set(false))).subscribe({

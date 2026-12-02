@@ -259,6 +259,7 @@ const translations = {
   'errors.googleRegister': { ka: 'Google-ით რეგისტრაცია ვერ მოხერხდა. სცადეთ ხელახლა.', en: 'Google sign-up failed. Please try again.', ru: 'Не удалось зарегистрироваться через Google. Попробуйте снова.' },
   'errors.googleToken': { ka: 'Google-იდან ვერ მივიღეთ ავტორიზაციის token.', en: 'Could not get an authentication token from Google.', ru: 'Не удалось получить токен авторизации от Google.' },
   'errors.codeInvalid': { ka: 'კოდი არასწორია. შეამოწმეთ და სცადეთ ხელახლა.', en: 'The code is incorrect. Check it and try again.', ru: 'Неверный код. Проверьте его и попробуйте снова.' },
+  'errors.verifiedLogin': { ka: 'ელფოსტა დადასტურდა, მაგრამ ავტომატურად შესვლა ვერ მოხერხდა. გთხოვთ, შეხვიდეთ ანგარიშში.', en: 'Your email was verified, but automatic sign-in failed. Please log in.', ru: 'Электронная почта подтверждена, но автоматический вход не выполнен. Войдите в аккаунт.' },
   'errors.codeSend': { ka: 'კოდის გაგზავნა ვერ მოხერხდა.', en: 'Could not send the code.', ru: 'Не удалось отправить код.' },
   'errors.registrationFailed': { ka: 'რეგისტრაცია ვერ მოხერხდა. სცადეთ ხელახლა.', en: 'Registration failed. Please try again.', ru: 'Не удалось зарегистрироваться. Попробуйте снова.' },
   'errors.sessionExpired': { ka: 'სესია დასრულდა. გთხოვთ, ხელახლა შეხვიდეთ ანგარიშში.', en: 'Your session has expired. Please log in again.', ru: 'Срок действия сессии истёк. Войдите снова.' },
