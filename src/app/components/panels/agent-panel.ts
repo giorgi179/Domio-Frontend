@@ -198,26 +198,32 @@ export class AgentPanelComponent implements OnInit {
   selectListingImages(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
     const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
     if (files.some(file => !allowed.has(file.type) || file.size > 8 * 1024 * 1024)) {
       this.error.set(this.i18n.t('admin.errors.imageType'));
-      input.value = '';
       return;
     }
-    if (files.length < 1 || files.length > 6) {
+    const currentFiles = this.imageFiles();
+    if (currentFiles.length + files.length > 6) {
       this.error.set(this.i18n.t('agent.errors.imageCount'));
-      input.value = '';
       return;
     }
     this.error.set('');
-    this.imageFiles.set(files);
-    const previews: string[] = [];
-    for (const file of files) {
+    const firstNewFileIndex = currentFiles.length;
+    this.imageFiles.set([...currentFiles, ...files]);
+    for (const [index, file] of files.entries()) {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          previews.push(reader.result);
-          if (previews.length === files.length) this.imagePreviews.set(previews);
+        const fileIndex = firstNewFileIndex + index;
+        const preview = reader.result;
+        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+          this.imagePreviews.update(current => {
+            const previews = [...current];
+            previews[fileIndex] = preview;
+            return previews;
+          });
         }
       };
       reader.readAsDataURL(file);
@@ -252,27 +258,32 @@ export class AgentPanelComponent implements OnInit {
   selectManagedListingImages(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    input.value = '';
+    if (!files.length) return;
     const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
     if (files.some(file => !allowed.has(file.type) || file.size > 8 * 1024 * 1024)) {
       this.error.set(this.i18n.t('admin.errors.imageType'));
-      input.value = '';
       return;
     }
-    if (files.length + this.managedImages().length > 6) {
+    const currentFiles = this.imageFiles();
+    if (files.length + currentFiles.length + this.managedImages().length > 6) {
       this.error.set(this.i18n.t('admin.errors.imageLimit'));
-      input.value = '';
       return;
     }
-    if (!files.length) return;
     this.error.set('');
-    this.imageFiles.set(files);
-    const previews: string[] = [];
-    for (const file of files) {
+    const firstNewFileIndex = currentFiles.length;
+    this.imageFiles.set([...currentFiles, ...files]);
+    for (const [index, file] of files.entries()) {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          previews.push(reader.result);
-          if (previews.length === files.length) this.imagePreviews.set(previews);
+        const fileIndex = firstNewFileIndex + index;
+        const preview = reader.result;
+        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+          this.imagePreviews.update(current => {
+            const previews = [...current];
+            previews[fileIndex] = preview;
+            return previews;
+          });
         }
       };
       reader.readAsDataURL(file);

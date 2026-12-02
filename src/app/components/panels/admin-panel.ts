@@ -865,35 +865,36 @@ export class AdminPanelComponent implements OnInit {
   selectImageFiles(event: Event): void {
     const input = event.target as HTMLInputElement;
     const files = Array.from(input.files ?? []);
+    input.value = '';
     if (!files.length) return;
     const allowed = new Set(['image/jpeg', 'image/png', 'image/webp']);
     if (files.some(file => !allowed.has(file.type) || file.size > 8 * 1024 * 1024)) {
       this.error.set(this.i18n.t('admin.errors.imageType'));
-      input.value = '';
       return;
     }
-    if (files.length + this.productImages().length > 6) {
+    const currentFiles = this.imageFiles();
+    if (currentFiles.length + files.length + this.productImages().length > 6) {
       this.error.set(this.i18n.t('admin.errors.imageLimit'));
-      input.value = '';
       return;
     }
     if (files.length < 1 || files.length > 6) {
       this.error.set(this.i18n.t('admin.errors.imageCount'));
-      input.value = '';
       return;
     }
     this.error.set('');
-    this.imageFiles.set(files);
-    input.value = '';
-    const previews = new Array<string>(files.length);
-    let loaded = 0;
+    const previewStartIndex = currentFiles.length;
+    this.imageFiles.set([...currentFiles, ...files]);
+    this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
     files.forEach((file, index) => {
       const reader = new FileReader();
       reader.onload = () => {
-        if (typeof reader.result === 'string') {
-          previews[index] = reader.result;
-          loaded += 1;
-          if (loaded === files.length) this.imagePreviews.set(previews);
+        const preview = reader.result;
+        if (typeof preview === 'string') {
+          this.imagePreviews.update(previews => {
+            const updated = [...previews];
+            updated[previewStartIndex + index] = preview;
+            return updated;
+          });
         }
       };
       reader.readAsDataURL(file);
