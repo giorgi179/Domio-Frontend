@@ -197,10 +197,10 @@
                       <strong>{{ i18n.t('admin.selectImages') }}</strong>
                       <small>{{ i18n.t('admin.imageRequirements') }}</small>
                     </label>
-                    @if (imagePreviews().length) {
+                    @if (imageFiles().length) {
                       <div class="admin-preview-grid">
                         @for (file of imageFiles(); track $index) {
-                          <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('admin.imagePreview')"><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+                          <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('admin.imagePreview')"><button type="button" class="preview-remove" [disabled]="productSaving()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
                         }
                       </div>
                       <button type="button" class="admin-image-clear" (click)="imageFiles.set([]); imagePreviews.set([])">{{ i18n.t('common.remove') }}</button>
@@ -223,10 +223,10 @@
                         <button type="button" [disabled]="productSaving() || imageFiles().length === 0" (click)="uploadImages()">{{ i18n.t('admin.uploadImages') }} {{ imageFiles().length || '' }}</button>
                       }
                     </div>
-                    @if (imagePreviews().length) {
+                    @if (imageFiles().length) {
                       <div class="admin-preview-grid">
                         @for (file of imageFiles(); track $index) {
-                          <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('admin.imagePreview')"><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+                          <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('admin.imagePreview')"><button type="button" class="preview-remove" [disabled]="productSaving()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
                         }
                       </div>
                     }

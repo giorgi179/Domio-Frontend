@@ -192,6 +192,7 @@ export class AgentPanelComponent implements OnInit {
     this.fieldErrors.set({});
     if (!this.adding()) {
       this.imageFiles.set([]);
+      this.imagePreviews.set([]);
     }
   }
 
@@ -211,14 +212,14 @@ export class AgentPanelComponent implements OnInit {
       return;
     }
     this.error.set('');
-    const firstNewFileIndex = currentFiles.length;
     this.imageFiles.set([...currentFiles, ...files]);
-    for (const [index, file] of files.entries()) {
+    this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
+    for (const file of files) {
       const reader = new FileReader();
       reader.onload = () => {
-        const fileIndex = firstNewFileIndex + index;
         const preview = reader.result;
-        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+        const fileIndex = this.imageFiles().indexOf(file);
+        if (typeof preview === 'string' && fileIndex >= 0) {
           this.imagePreviews.update(current => {
             const previews = [...current];
             previews[fileIndex] = preview;
@@ -228,6 +229,11 @@ export class AgentPanelComponent implements OnInit {
       };
       reader.readAsDataURL(file);
     }
+  }
+
+  removeImageFile(index: number): void {
+    this.imageFiles.update(files => files.filter((_, fileIndex) => fileIndex !== index));
+    this.imagePreviews.update(previews => previews.filter((_, previewIndex) => previewIndex !== index));
   }
 
   clearListingImages(): void {
@@ -271,14 +277,14 @@ export class AgentPanelComponent implements OnInit {
       return;
     }
     this.error.set('');
-    const firstNewFileIndex = currentFiles.length;
     this.imageFiles.set([...currentFiles, ...files]);
-    for (const [index, file] of files.entries()) {
+    this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
+    for (const file of files) {
       const reader = new FileReader();
       reader.onload = () => {
-        const fileIndex = firstNewFileIndex + index;
         const preview = reader.result;
-        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+        const fileIndex = this.imageFiles().indexOf(file);
+        if (typeof preview === 'string' && fileIndex >= 0) {
           this.imagePreviews.update(current => {
             const previews = [...current];
             previews[fileIndex] = preview;

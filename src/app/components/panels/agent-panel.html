@@ -77,10 +77,13 @@
             <small>{{ i18n.t('agent.imageDropText') }}</small>
           </label>
         }
-        @if (imagePreviews().length) {
+        @if (imageFiles().length) {
           <div class="agent-preview-grid">
-            @for (preview of imagePreviews(); track $index) {
-              <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+            @for (file of imageFiles(); track $index) {
+              <article>
+                <img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('agent.imagePreview')" />
+                <button type="button" class="preview-remove" [disabled]="imageUploading()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button>
+              </article>
             }
           </div>
           <div class="agent-image-actions agent-upload-actions">
@@ -131,17 +134,17 @@
             <strong>{{ i18n.t('agent.imageDropTitle') }}</strong>
             <small>{{ i18n.t('agent.imageDropText') }}</small>
           </label>
-          @if (imagePreviews().length) {
+          @if (imageFiles().length) {
             <div class="agent-preview-grid">
-              @for (preview of imagePreviews(); track $index) {
-                <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+              @for (file of imageFiles(); track $index) {
+                <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('agent.imagePreview')" /></article>
               }
             </div>
           }
           @if (imageFiles().length) {
             <div class="agent-image-files">
-              @for (file of imageFiles(); track file.name) {
-                <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+              @for (file of imageFiles(); track $index) {
+                <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small><button type="button" class="preview-remove" [disabled]="saving() || imageUploading()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button></article>
               }
             </div>
           }

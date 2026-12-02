@@ -882,23 +882,29 @@ export class AdminPanelComponent implements OnInit {
       return;
     }
     this.error.set('');
-    const previewStartIndex = currentFiles.length;
     this.imageFiles.set([...currentFiles, ...files]);
     this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
-    files.forEach((file, index) => {
+    files.forEach(file => {
       const reader = new FileReader();
       reader.onload = () => {
         const preview = reader.result;
         if (typeof preview === 'string') {
+          const fileIndex = this.imageFiles().indexOf(file);
+          if (fileIndex < 0) return;
           this.imagePreviews.update(previews => {
             const updated = [...previews];
-            updated[previewStartIndex + index] = preview;
+            updated[fileIndex] = preview;
             return updated;
           });
         }
       };
       reader.readAsDataURL(file);
     });
+  }
+
+  removeImageFile(index: number): void {
+    this.imageFiles.update(files => files.filter((_, fileIndex) => fileIndex !== index));
+    this.imagePreviews.update(previews => previews.filter((_, previewIndex) => previewIndex !== index));
   }
 
   uploadImages(): void {
