@@ -6,7 +6,8 @@
 .panel-brand strong { font-size:1.05rem; }
 .sidebar nav { display:grid;gap:7px; }
 .sidebar nav a,.sidebar nav button { min-height:44px;display:flex;align-items:center;gap:11px;padding:0 12px;color:#aec2b4;background:transparent;border:0;border-radius:9px;text-decoration:none;text-align:left;font:inherit;font-size:.82rem;font-weight:700;cursor:pointer; }
-.sidebar nav a span,.sidebar nav button span { width:22px;text-align:center;font-size:1rem; }
+.sidebar nav .panel-nav-icon { font-size:1rem; }
+.sidebar nav .panel-nav-label { min-width:0; }
 .sidebar nav a:hover,.sidebar nav a.active,.sidebar nav button:hover,.sidebar nav button.active { color:#fff;background:rgba(185,221,150,.13);box-shadow:inset 3px 0 #b9dd96; }
 .panel-main { min-width:0;padding:24px clamp(18px,3vw,42px) 50px; }
 .panel-header { min-height:78px;display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:22px;border-bottom:1px solid #dde7df; }
@@ -158,9 +159,10 @@
   .panel-brand { height:auto; min-width:0; margin:0; }
   .panel-brand strong { font-size:.95rem; }
   .sidebar nav { display:flex; flex-wrap:wrap; gap:5px; }
-  .sidebar nav a,.sidebar nav button { flex:1 1 30%; min-width:0; justify-content:center; padding:8px 6px; font-size:.72rem; line-height:1.25; text-align:center; white-space:normal; }
+  .sidebar nav a,.sidebar nav button { display:grid; flex:1 1 30%; grid-template-columns:22px minmax(0,1fr); align-items:center; justify-content:stretch; gap:8px; min-width:0; padding:8px 10px; font-size:.72rem; line-height:1.25; text-align:left; white-space:normal; }
   .sidebar nav a:not(.active),.sidebar nav button:not(.active) { font-size:.72rem; }
-  .sidebar nav a span,.sidebar nav button span { width:auto; flex:none; font-size:1rem; }
+  .sidebar nav .panel-nav-icon { width:22px; height:22px; justify-self:center; }
+  .sidebar nav .panel-nav-label { min-width:0; overflow-wrap:anywhere; text-align:start; }
   .panel-main { min-width:0; padding:16px 12px 36px; }
   .panel-header { flex-wrap:wrap; gap:10px; padding-bottom:12px; }
   .panel-header>div:first-child { min-width:0; }
@@ -214,7 +216,8 @@
 
 @media (max-width:420px) {
   .sidebar { padding:10px; }
-  .sidebar nav a,.sidebar nav button { flex:1 1 calc(50% - 5px); }
+  .sidebar nav a,.sidebar nav button { flex:1 1 calc(50% - 5px); min-height:58px; padding:8px; }
+  .sidebar nav .panel-nav-label { font-size:.68rem; }
   .panel-main { padding:12px 8px 30px; }
   .panel-header h1 { font-size:1.25rem; overflow-wrap:anywhere; }
   .panel-header>div:last-child { width:100%; justify-content:flex-start; margin-left:0; }
