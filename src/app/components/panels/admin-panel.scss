@@ -59,7 +59,9 @@
 .category-admin-row button:last-of-type { justify-self:end; }
 .category-admin-row button:last-child,.archive-button { color:#9a4c40;background:#fff0ed;border-color:#f1d2cb; }
 .category-admin-row input { width:100%;min-width:0; }
-.admin-user-row { grid-template-columns:minmax(180px,1.5fr) minmax(70px,.6fr) minmax(100px,.8fr) minmax(100px,.8fr) 90px 90px; }
+.admin-user-row { grid-template-columns:minmax(180px,1.5fr) minmax(70px,.6fr) minmax(100px,.8fr) minmax(100px,.8fr) 90px 90px auto; }
+.delete-user { min-height:34px;padding:0 12px;color:#9a4c40;background:#fff0ed;border:1px solid #f1d2cb;border-radius:8px;font-size:.7rem;font-weight:800;cursor:pointer; }
+.delete-user:disabled { opacity:.55;cursor:wait; }
 .admin-listings article { grid-template-columns:44px minmax(180px,1.5fr) 90px 110px minmax(110px,.8fr) 54px; }
 .admin-form { display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:12px;margin:12px 0 18px;padding:16px;background:#f8faf8;border:1px solid #e5ece6;border-radius:10px; }
 .admin-form label { display:grid;gap:5px;color:#718176;font-size:.68rem;font-weight:800; }
@@ -180,6 +182,7 @@
   .admin-user-row .inline-field { grid-column:1; min-width:0; }
   .admin-user-row .inline-field select { width:100%; min-width:0; }
   .admin-user-row button.status { width:100%; min-height:40px; padding:8px; white-space:normal; }
+  .admin-user-row .delete-user { width:100%; min-height:40px; white-space:normal; }
   .listing-table article,.admin-listings article { grid-template-columns:40px minmax(0,1fr); gap:8px; padding:10px 0; }
   .listing-table article>div:nth-child(2) { grid-column:2; min-width:0; overflow-wrap:anywhere; }
   .listing-table article>span,.listing-table article>strong { display:block; grid-column:1/-1; min-width:0; overflow-wrap:anywhere; }
@@ -1108,9 +1111,9 @@ app-custom-select { display: block; min-width: 0; }
 @media (min-width: 721px) {
   .table { overflow-x: auto; }
   .admin-user-row {
-    grid-template-columns: minmax(230px, 1.6fr) 110px minmax(150px, 1fr) minmax(150px, 1fr) auto;
+    grid-template-columns: minmax(230px, 1.6fr) 110px minmax(150px, 1fr) minmax(150px, 1fr) auto auto auto;
     gap: 16px;
-    min-width: 960px;
+    min-width: 1030px;
     padding: 14px 0;
   }
   .admin-listings article {

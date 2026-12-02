@@ -83,6 +83,7 @@ export class AdminPanelComponent implements OnInit {
   readonly categories = signal<AdminCategory[]>([]);
   readonly loading = signal(true);
   readonly savingUserId = signal<string | null>(null);
+  readonly deletingUserId = signal<string | null>(null);
   readonly savingProductId = signal<string | null>(null);
   readonly savingCategory = signal(false);
   readonly savingUser = signal(false);
@@ -383,6 +384,34 @@ export class AdminPanelComponent implements OnInit {
       ),
       error: () => this.error.set(this.i18n.format('admin.errors.userUpdate', { email: user.email }))
     });
+  }
+
+  deleteUser(user: AdminUser): void {
+    if (this.deletingUserId() !== null || this.savingUserId() === user.id) return;
+    if (!window.confirm(this.i18n.format('admin.confirm.deleteUser', { email: user.email }))) return;
+
+    this.deletingUserId.set(user.id);
+    this.savingUserId.set(user.id);
+    this.error.set('');
+    this.admin.deleteUser(user.id)
+      .pipe(finalize(() => {
+        this.deletingUserId.set(null);
+        this.savingUserId.set(null);
+      }))
+      .subscribe({
+        next: () => {
+          this.users.update(items => items.filter(item => item.id !== user.id));
+          const remaining = Math.max(0, this.totalCount() - 1);
+          this.totalCount.set(remaining);
+          const nextPage = this.page() > 1 && (this.page() - 1) * PAGE_SIZE >= remaining
+            ? this.page() - 1
+            : this.page();
+          this.loadUsers(nextPage);
+        },
+        error: error => this.error.set(error instanceof HttpErrorResponse
+          ? this.i18n.apiError(error, 'admin.errors.userDelete')
+          : this.i18n.t('admin.errors.userDelete'))
+      });
   }
 
   setUserRole(user: AdminUser, role: string, select?: CustomSelectComponent): void {

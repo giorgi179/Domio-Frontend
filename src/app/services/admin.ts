@@ -47,6 +47,10 @@ export class AdminService {
     return this.http.post<AdminUser>(`${this.api}/admin/users/support`, dto);
   }
 
+  deleteUser(id: string): Observable<unknown> {
+    return this.http.delete(`${this.api}/admin/users/${id}`);
+  }
+
   setUserActive(id: string, isActive: boolean): Observable<unknown> {
     return this.http.patch(`${this.api}/admin/users/${id}/active`, { isActive });
   }

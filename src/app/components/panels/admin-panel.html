@@ -116,6 +116,9 @@
                 <button class="status" [class.off]="!user.isActive" [disabled]="savingUserId() === user.id" type="button" (click)="toggleUser(user)">
                   {{ savingUserId() === user.id ? i18n.t('common.loading') : user.isActive ? i18n.t('admin.active') : i18n.t('admin.inactive') }}
                 </button>
+                <button class="delete-user" [disabled]="deletingUserId() !== null || savingUserId() === user.id" type="button" (click)="deleteUser(user)">
+                  {{ deletingUserId() === user.id ? i18n.t('admin.deletingUser') : i18n.t('admin.deleteUser') }}
+                </button>
               </div>
             } @empty { <p class="empty">{{ i18n.t('admin.noMatchingUsers') }}</p> }
           </div>

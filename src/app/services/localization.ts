@@ -444,6 +444,9 @@ const translations = {
   , 'admin.vipExpires': { ka: 'ვადა: {date}', en: 'Expires {date}', ru: 'Истекает {date}' }
   , 'admin.confirm.deactivateUser': { ka: 'გაუქმდეს {email}-ის წვდომა? სესიის განახლების ტოკენები გაუქმდება.', en: 'Deactivate {email}? They will lose access and their refresh sessions will be revoked.', ru: 'Деактивировать {email}? Доступ будет закрыт, токены обновления сессии отозваны.' }
   , 'admin.confirm.reactivateUser': { ka: 'ხელახლა გააქტიურდეს {email}?', en: 'Reactivate {email}?', ru: 'Повторно активировать {email}?' }
+  , 'admin.confirm.deleteUser': { ka: 'ამოიშალოს {email} მომხმარებლების სიიდან? ანგარიში გაუქმდება, ხოლო განცხადებები და მასთან დაკავშირებული ჩანაწერები შენარჩუნდება.', en: 'Remove {email} from the user list? The account will be deactivated, while their listings and related records are retained.', ru: 'Убрать {email} из списка пользователей? Аккаунт будет деактивирован, а объявления и связанные записи сохранятся.' }
+  , 'admin.deleteUser': { ka: 'წაშლა', en: 'Delete', ru: 'Удалить' }
+  , 'admin.deletingUser': { ka: 'იშლება…', en: 'Deleting…', ru: 'Удаление…' }
   , 'admin.confirm.changeRole': { ka: 'შეიცვალოს {email}-ის როლი {from}-დან {to}-ზე?', en: 'Change {email}’s role from {from} to {to}?', ru: 'Изменить роль {email} с «{from}» на «{to}»?' }
   , 'admin.confirm.verify': { ka: 'დადასტურდეს {email}?', en: 'Verify {email}?', ru: 'Подтвердить {email}?' }
   , 'admin.confirm.unverify': { ka: 'მოიხსნას {email}-ის დადასტურება?', en: 'Unverify {email}?', ru: 'Снять подтверждение {email}?' }
@@ -457,6 +460,7 @@ const translations = {
   , 'admin.confirm.createListing': { ka: 'შეიქმნას „{title}“?', en: 'Create “{title}”?', ru: 'Создать «{title}»?' }
   , 'admin.confirm.deleteImage': { ka: 'წაიშალოს განცხადების ეს ფოტო?', en: 'Delete this listing image?', ru: 'Удалить эту фотографию объявления?' }
   , 'admin.errors.userUpdate': { ka: 'მომხმარებლის განახლება ვერ მოხერხდა.', en: 'Could not update {email}. Please try again.', ru: 'Не удалось обновить {email}. Попробуйте снова.' }
+  , 'admin.errors.userDelete': { ka: 'მომხმარებლის წაშლა ვერ მოხერხდა. სცადეთ ხელახლა.', en: 'Could not delete the user. Please try again.', ru: 'Не удалось удалить пользователя. Попробуйте снова.' }
   , 'admin.errors.vipUpdate': { ka: 'VIP წევრობის განახლება ვერ მოხერხდა: {email}.', en: 'Could not update VIP membership for {email}.', ru: 'Не удалось обновить VIP-членство {email}.' }
   , 'admin.errors.roleUpdate': { ka: '{email}-ის როლის შეცვლა ვერ მოხერხდა.', en: 'Could not change the role for {email}.', ru: 'Не удалось изменить роль {email}.' }
   , 'admin.success.agentRoleUpdated': { ka: 'როლი შეიცვალა. აგენტს წვდომის მისაღებად გამოსვლა და ხელახლა შესვლა დასჭირდება.', en: 'Role updated. The user must sign out and back in to get Agent access.', ru: 'Роль изменена. Чтобы получить доступ агента, пользователю нужно выйти и войти снова.' }
