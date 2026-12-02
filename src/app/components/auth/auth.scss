@@ -5,6 +5,7 @@
   --sky1: #c6e4d1; --sky2: #9fd1b3; --sky3: #6fb68f;
   --err: #b3402f; --btn-ink: #ffffff;
 
+  color-scheme: light;
   position: relative;
   overflow-x: hidden;
   background: linear-gradient(180deg, var(--bg1), var(--bg2) 70%);
@@ -126,15 +127,6 @@
   }
 
   .door :focus-visible { outline: 3px solid var(--g2); outline-offset: 2px; }
-
-  @media (prefers-color-scheme: dark) {
-    color-scheme: dark;
-    --bg1: #12251c; --bg2: #0c1612; --surface: #15261e;
-    --ink: #e6f3ea; --muted: #92ab9c; --line: #25402f;
-    --g: #91d6a1; --g2: #68bd78; --tint: #1b3126;
-    --sky1: #1a3427; --sky2: #21412f; --sky3: #2a5039;
-    --err: #ef8b78; --btn-ink: #0c1612;
-  }
 
   @media (max-width: 560px) {
     .door { padding: 84px 20px 28px; border-radius: 160px 160px 24px 24px; }
