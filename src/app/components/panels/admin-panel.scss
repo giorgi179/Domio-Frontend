@@ -160,7 +160,6 @@
   .panel-brand strong { font-size:.95rem; }
   .sidebar nav { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
   .sidebar nav a,.sidebar nav button { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:22px auto; align-content:center; justify-items:center; gap:5px; min-width:0; min-height:68px; padding:8px 6px; font-size:.72rem; line-height:1.25; text-align:center; white-space:normal; }
-  .sidebar nav a:not(.active),.sidebar nav button:not(.active) { font-size:.72rem; }
   .sidebar nav .panel-nav-icon { width:22px; height:22px; justify-self:center; }
   .sidebar nav .panel-nav-label { display:block; width:100%; min-width:0; max-width:100%; overflow-wrap:anywhere; text-align:center; }
   .panel-main { min-width:0; padding:16px 12px 36px; }
