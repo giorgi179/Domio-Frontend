@@ -46,6 +46,14 @@ describe('AdminService', () => {
     request.flush({ items: [], page: 1, pageSize: 20, totalCount: 0 });
   });
 
+  it('deletes a user through the Admin user endpoint', () => {
+    service.deleteUser('user-id').subscribe();
+
+    const request = http.expectOne(`${environment.apiUrl}/admin/users/user-id`);
+    expect(request.request.method).toBe('DELETE');
+    request.flush(null, { status: 204, statusText: 'No Content' });
+  });
+
   it('uses the supported admin category CRUD routes', () => {
     service.categories().subscribe(categories => expect(categories).toEqual([]));
     const categoriesRequest = http.expectOne(`${environment.apiUrl}/admin/categories`);

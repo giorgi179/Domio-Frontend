@@ -42,6 +42,7 @@ describe('AdminPanelComponent', () => {
   let users: ReturnType<typeof vi.fn>;
   let products: ReturnType<typeof vi.fn>;
   let createAgentUser: ReturnType<typeof vi.fn>;
+  let deleteUser: ReturnType<typeof vi.fn>;
   let createProduct: ReturnType<typeof vi.fn>;
   let setProductStatus: ReturnType<typeof vi.fn>;
   let setUserRole: ReturnType<typeof vi.fn>;
@@ -53,6 +54,7 @@ describe('AdminPanelComponent', () => {
     users = vi.fn(() => of({ items: [], page: 1, pageSize: 20, totalCount: 0 }));
     products = vi.fn(() => of({ items: [], page: 1, pageSize: 20, totalCount: 0 }));
     createAgentUser = vi.fn(() => of({ id: 'agent-id' }));
+    deleteUser = vi.fn(() => of(null));
     createProduct = vi.fn(() => of('product-id'));
     setProductStatus = vi.fn(() => of(null));
     setUserRole = vi.fn(() => of(null));
@@ -78,6 +80,7 @@ describe('AdminPanelComponent', () => {
             setUserVip: () => of(null),
             setUserRole,
             setUserVerified: () => of(null),
+            deleteUser,
             createAgentUser,
             createProduct,
             product: productDetails,
@@ -144,6 +147,106 @@ describe('AdminPanelComponent', () => {
     expect(setUserRole).toHaveBeenCalledWith(user.id, 'Agent');
     expect(component.users()).toEqual([expect.objectContaining({ id: user.id, role: 'Agent' })]);
     expect(component.roleSuccess()).toBe(component.i18n.t('admin.success.agentRoleUpdated'));
+  });
+
+  it('asks before deleting a user and makes no request when deletion is cancelled', () => {
+    const component = fixture.componentInstance;
+    const user = {
+      id: 'user-id',
+      firstName: 'Alex',
+      lastName: 'Example',
+      email: 'alex@example.com',
+      phone: null,
+      role: 'Admin',
+      isActive: true,
+      isVerified: true,
+      vipLevel: 'Basic',
+      vipExpiresAt: null,
+      createdAt: '2026-01-01T00:00:00Z'
+    };
+    component.users.set([user]);
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+
+    component.deleteUser(user);
+
+    expect(confirm).toHaveBeenCalledWith(
+      component.i18n.format('admin.confirm.deleteUser', { email: user.email })
+    );
+    expect(deleteUser).not.toHaveBeenCalled();
+    expect(component.users()).toEqual([user]);
+    confirm.mockRestore();
+  });
+
+  it('prevents duplicate deletes and refreshes the user page only after success', () => {
+    const component = fixture.componentInstance;
+    const user = {
+      id: 'user-id',
+      firstName: 'Alex',
+      lastName: 'Example',
+      email: 'alex@example.com',
+      phone: null,
+      role: 'Customer',
+      isActive: true,
+      isVerified: true,
+      vipLevel: 'Basic',
+      vipExpiresAt: null,
+      createdAt: '2026-01-01T00:00:00Z'
+    };
+    const response = new Subject<null>();
+    component.selectSection('users');
+    component.users.set([user]);
+    component.totalCount.set(1);
+    deleteUser.mockReturnValue(response);
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+    const callsBeforeDelete = users.mock.calls.length;
+
+    component.deleteUser(user);
+    component.deleteUser(user);
+
+    expect(deleteUser).toHaveBeenCalledTimes(1);
+    expect(deleteUser).toHaveBeenCalledWith(user.id);
+    expect(component.deletingUserId()).toBe(user.id);
+    expect(component.users()).toEqual([user]);
+    expect(users).toHaveBeenCalledTimes(callsBeforeDelete);
+
+    response.next(null);
+    response.complete();
+
+    expect(component.deletingUserId()).toBeNull();
+    expect(component.users()).toEqual([]);
+    expect(component.totalCount()).toBe(0);
+    expect(users).toHaveBeenCalledTimes(callsBeforeDelete + 1);
+    expect(users).toHaveBeenLastCalledWith('', '', 1, 20, false, undefined, undefined);
+  });
+
+  it('surfaces the server error and preserves the user when deletion fails', () => {
+    const component = fixture.componentInstance;
+    const user = {
+      id: 'user-id',
+      firstName: 'Alex',
+      lastName: 'Example',
+      email: 'alex@example.com',
+      phone: null,
+      role: 'Admin',
+      isActive: true,
+      isVerified: true,
+      vipLevel: 'Basic',
+      vipExpiresAt: null,
+      createdAt: '2026-01-01T00:00:00Z'
+    };
+    component.i18n.setLanguage('en');
+    component.users.set([user]);
+    deleteUser.mockImplementation(() => throwError(() => new HttpErrorResponse({
+      status: 409,
+      error: { message: 'Cannot delete the last Admin.' }
+    })));
+    vi.spyOn(window, 'confirm').mockReturnValue(true);
+
+    component.deleteUser(user);
+
+    expect(component.error()).toBe('Cannot delete the last Admin.');
+    expect(component.users()).toEqual([user]);
+    expect(component.deletingUserId()).toBeNull();
   });
 
   it('routes dashboard View all actions to their real management views', () => {
