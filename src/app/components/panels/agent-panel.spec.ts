@@ -95,6 +95,62 @@ describe('AgentPanelComponent', () => {
     expect(products).toHaveBeenCalledTimes(2);
   });
 
+  it('appends listing photo selections and preserves them when the six-photo limit is exceeded', () => {
+    const component = fixture.componentInstance;
+    const selectFiles = (files: File[]) => {
+      const input = document.createElement('input');
+      Object.defineProperty(input, 'files', { value: files });
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: input });
+      component.selectListingImages(event);
+      expect(input.value).toBe('');
+    };
+    const files = Array.from({ length: 7 }, (_, index) =>
+      new File([`image-${index}`], `image-${index}.jpg`, { type: 'image/jpeg' })
+    );
+
+    selectFiles(files.slice(0, 2));
+    selectFiles(files.slice(2, 4));
+    expect(component.imageFiles()).toEqual(files.slice(0, 4));
+
+    selectFiles([new File(['unsupported'], 'unsupported.gif', { type: 'image/gif' })]);
+    expect(component.imageFiles()).toEqual(files.slice(0, 4));
+    expect(component.error()).toBeTruthy();
+
+    selectFiles(files.slice(4));
+    expect(component.imageFiles()).toEqual(files.slice(0, 4));
+    expect(component.error()).toBeTruthy();
+  });
+
+  it('appends photos for an existing listing without exceeding its remaining photo slots', () => {
+    const component = fixture.componentInstance;
+    component.managedImages.set(Array.from({ length: 4 }, (_, index) => ({
+      id: `existing-${index}`,
+      url: `https://example.test/${index}.jpg`,
+      sortOrder: index,
+      isMain: index === 0
+    })));
+    const selectFiles = (files: File[]) => {
+      const input = document.createElement('input');
+      Object.defineProperty(input, 'files', { value: files });
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: input });
+      component.selectManagedListingImages(event);
+      expect(input.value).toBe('');
+    };
+    const files = Array.from({ length: 3 }, (_, index) =>
+      new File([`image-${index}`], `image-${index}.jpg`, { type: 'image/jpeg' })
+    );
+
+    selectFiles(files.slice(0, 1));
+    selectFiles(files.slice(1, 2));
+    expect(component.imageFiles()).toEqual(files.slice(0, 2));
+
+    selectFiles(files.slice(2));
+    expect(component.imageFiles()).toEqual(files.slice(0, 2));
+    expect(component.error()).toBeTruthy();
+  });
+
   it('keeps pending external orders pending and does not change listing state optimistically', () => {
     const component = fixture.componentInstance;
     component.i18n.setLanguage('en');

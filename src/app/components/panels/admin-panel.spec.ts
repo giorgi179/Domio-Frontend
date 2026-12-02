@@ -674,8 +674,15 @@ describe('AdminPanelComponent', () => {
     const selectFiles = (files: File[]) => {
       const input = document.createElement('input');
       input.type = 'file';
+      let inputValue = 'C:\\fakepath\\selected.jpg';
+      Object.defineProperty(input, 'value', {
+        configurable: true,
+        get: () => inputValue,
+        set: (value: string) => { inputValue = value; }
+      });
       Object.defineProperty(input, 'files', { configurable: true, value: files });
       component.selectImageFiles({ target: input } as unknown as Event);
+      expect(input.value).toBe('');
     };
 
     selectFiles([new File(['not an image'], 'notes.txt', { type: 'text/plain' })]);
@@ -695,6 +702,37 @@ describe('AdminPanelComponent', () => {
     selectFiles([new File(['another'], 'another.jpg', { type: 'image/jpeg' })]);
     expect(component.error()).toBe(component.i18n.t('admin.errors.imageLimit'));
     expect(component.imageFiles()).toEqual([selected]);
+  });
+
+  it('appends later image selections and enforces the six-image total', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    const selectFiles = (files: File[]) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      let inputValue = 'C:\\fakepath\\selected.jpg';
+      Object.defineProperty(input, 'value', {
+        configurable: true,
+        get: () => inputValue,
+        set: (value: string) => { inputValue = value; }
+      });
+      Object.defineProperty(input, 'files', { configurable: true, value: files });
+      component.selectImageFiles({ target: input } as unknown as Event);
+      expect(input.value).toBe('');
+    };
+    const firstBatch = Array.from({ length: 5 }, (_, index) =>
+      new File([`image-${index}`], `image-${index}.jpg`, { type: 'image/jpeg' }));
+    const sixth = new File(['sixth'], 'sixth.jpg', { type: 'image/jpeg' });
+    const seventh = new File(['seventh'], 'seventh.jpg', { type: 'image/jpeg' });
+
+    selectFiles(firstBatch);
+    selectFiles([sixth]);
+    expect(component.imageFiles()).toEqual([...firstBatch, sixth]);
+    expect(component.error()).toBe('');
+
+    selectFiles([seventh]);
+    expect(component.imageFiles()).toEqual([...firstBatch, sixth]);
+    expect(component.error()).toBe(component.i18n.t('admin.errors.imageLimit'));
   });
 
   it('uses 320px panel layout rules instead of fixed-width desktop rows', () => {
