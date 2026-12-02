@@ -2,9 +2,9 @@
   <aside class="sidebar">
     <a class="panel-brand" routerLink="/auth/home"><span>A</span><strong>Domio {{ i18n.t('account.agent') }}</strong></a>
     <nav [attr.aria-label]="i18n.t('agent.nav')">
-      <button type="button" [class.active]="section() === 'workspace'" (click)="selectSection('workspace')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span>{{ i18n.t('agent.workspace') }}</button>
-      <button type="button" [class.active]="section() === 'listings'" (click)="selectSection('listings')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>{{ i18n.t('agent.listings') }}</button>
-      <button type="button" [class.active]="section() === 'vip'" (click)="selectSection('vip')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span>{{ i18n.t('agent.vip.title') }}</button>
+      <button type="button" [class.active]="section() === 'workspace'" (click)="selectSection('workspace')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7v9H3v-9Z"/><path d="M9 20v-6h6v6"/></svg></span><span class="panel-nav-label">{{ i18n.t('agent.workspace') }}</span></button>
+      <button type="button" [class.active]="section() === 'listings'" (click)="selectSection('listings')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span><span class="panel-nav-label">{{ i18n.t('agent.listings') }}</span></button>
+      <button type="button" [class.active]="section() === 'vip'" (click)="selectSection('vip')"><span class="panel-nav-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.5 6.1.9-4.4 4.3 1 6.1-5.4-2.9-5.4 2.9 1-6.1-4.4-4.3 6.1-.9Z"/></svg></span><span class="panel-nav-label">{{ i18n.t('agent.vip.title') }}</span></button>
     </nav>
   </aside>
   <main class="panel-main">
