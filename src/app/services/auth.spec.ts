@@ -110,6 +110,24 @@ describe('AuthService authentication requests', () => {
     expect(sessionStorage.getItem(AUTH_PENDING_EMAIL_STORAGE_KEY)).toBeNull();
   });
 
+  it('signs the new user in after verification using credentials held only in memory', () => {
+    registerPendingUser();
+    service.verifyEmail('241662').subscribe();
+    http.expectOne(`${environment.apiUrl}/User/verify-email`).flush({ message: 'verified' });
+
+    service.loginAfterVerification().subscribe();
+    const request = http.expectOne(`${environment.apiUrl}/Auth/login`);
+    expect(request.request.body).toEqual({
+      identifier: registration.email,
+      password: registration.password
+    });
+    request.flush({ message: 'ok', data: session });
+
+    expect(service.currentSession).toEqual(tokens);
+    expect(localStorage.getItem(AUTH_SESSION_STORAGE_KEY)).not.toBeNull();
+    expect(sessionStorage.getItem(AUTH_PENDING_EMAIL_STORAGE_KEY)).toBeNull();
+  });
+
   it('restores a pending verification email after a reload without storing the password', () => {
     registerPendingUser();
     expect(sessionStorage.getItem(AUTH_PENDING_EMAIL_STORAGE_KEY)).toBe(registration.email);

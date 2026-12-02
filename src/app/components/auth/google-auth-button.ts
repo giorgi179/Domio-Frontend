@@ -33,13 +33,42 @@ interface GoogleIdentityServices {
   };
 }
 
+interface GoogleAuthState {
+  initializedClients: WeakSet<GoogleIdentityServices>;
+  credentialHandlers: Set<(response: GoogleCredentialResponse) => void>;
+}
+
 declare global {
   interface Window {
     google?: GoogleIdentityServices;
+    __domioGoogleAuthState?: GoogleAuthState;
   }
 }
 
 let googleScriptLoad: Promise<void> | null = null;
+
+function getGoogleAuthState(): GoogleAuthState {
+  if (!window.__domioGoogleAuthState) {
+    window.__domioGoogleAuthState = {
+      initializedClients: new WeakSet(),
+      credentialHandlers: new Set()
+    };
+  }
+  return window.__domioGoogleAuthState;
+}
+
+function registerCredentialHandler(
+  handler: (response: GoogleCredentialResponse) => void
+): () => void {
+  const handlers = getGoogleAuthState().credentialHandlers;
+  handlers.add(handler);
+  return () => handlers.delete(handler);
+}
+
+function dispatchCredential(response: GoogleCredentialResponse): void {
+  const activeHandler = Array.from(getGoogleAuthState().credentialHandlers).pop();
+  activeHandler?.(response);
+}
 
 function loadGoogleIdentityServices(): Promise<void> {
   if (window.google) return Promise.resolve();
@@ -90,7 +119,10 @@ export class GoogleAuthButtonComponent implements AfterViewInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.destroyed = true;
+    this.unregisterCredentialHandler?.();
   }
+
+  private unregisterCredentialHandler: (() => void) | null = null;
 
   private initialize(): void {
     if (!isPlatformBrowser(this.platformId)) return;
@@ -101,24 +133,30 @@ export class GoogleAuthButtonComponent implements AfterViewInit, OnDestroy {
       return;
     }
 
+    this.unregisterCredentialHandler = registerCredentialHandler(response => {
+      if (!response.credential) {
+        this.loadError.emit(this.i18n.t('errors.googleToken'));
+        return;
+      }
+      this.credential.emit(response.credential);
+    });
+
     void loadGoogleIdentityServices()
       .then(() => {
         if (this.destroyed) return;
         const google = window.google;
         if (!google) throw new Error('Google Identity Services did not initialize.');
 
-        google.accounts.id.initialize({
-          client_id: environment.googleClientId,
-          context: this.context,
-          ux_mode: 'popup',
-          callback: response => {
-            if (!response.credential) {
-              this.loadError.emit(this.i18n.t('errors.googleToken'));
-              return;
-            }
-            this.credential.emit(response.credential);
-          }
-        });
+        const initializedClients = getGoogleAuthState().initializedClients;
+        if (!initializedClients.has(google)) {
+          google.accounts.id.initialize({
+            client_id: environment.googleClientId,
+            context: this.context,
+            ux_mode: 'popup',
+            callback: dispatchCredential
+          });
+          initializedClients.add(google);
+        }
         this.googleReady = true;
         this.renderButton(google, this.i18n.language());
       })

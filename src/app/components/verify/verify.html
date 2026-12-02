@@ -20,11 +20,11 @@
     }
   </div>
 
-  <p class="status" [class.error]="error()" [class.success]="success()" aria-live="polite">
-    @if (success()) { {{ i18n.t('verify.success') }} } @else { {{ i18n.translateServerMessage(error()) }} }
+  <p class="status" [class.error]="error()" [class.success]="success() && !error()" aria-live="polite">
+    @if (error()) { {{ i18n.translateServerMessage(error()) }} } @else if (success()) { {{ i18n.t('verify.success') }} }
   </p>
 
-  <button class="btn" type="button" [disabled]="!complete() || loading()" (click)="submit()">
+  <button class="btn" type="button" [disabled]="!complete() || loading() || success()" (click)="submit()">
     {{ loading() ? i18n.t('verify.checking') : i18n.t('verify.confirm') }}
   </button>
 
@@ -32,7 +32,7 @@
     @if (seconds() > 0) {
       {{ i18n.t('verify.resendPrefix') }} <b>{{ countdown() }}</b>{{ i18n.t('verify.resendSuffix') }}
     } @else {
-      <button class="link text-button" type="button" [disabled]="resending()" (click)="resend()">
+      <button class="link text-button" type="button" [disabled]="resending() || success()" (click)="resend()">
         {{ resending() ? i18n.t('register.sending') : i18n.t('verify.resend') }}
       </button>
     }

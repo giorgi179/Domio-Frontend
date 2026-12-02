@@ -55,6 +55,7 @@ export class AuthService {
   private readonly api = environment.apiUrl;
 
   private pendingEmailValue: string | null = null;
+  private pendingRegistrationCredentials: Pick<RegisterUserDto, 'email' | 'password'> | null = null;
   private readonly sessionState = signal<AuthTokens | null>(null);
   private refreshRequest: Observable<LoginResponse> | null = null;
   private currentUserValue: CurrentUser | null = null;
@@ -103,7 +104,13 @@ export class AuthService {
   registerAction(dto: RegisterUserDto): Observable<unknown> {
     return this.http
       .post(`${this.api}/User/register-action`, dto)
-      .pipe(tap(() => this.savePendingEmail(dto.email)));
+      .pipe(tap(() => {
+        this.pendingRegistrationCredentials = {
+          email: dto.email.trim(),
+          password: dto.password
+        };
+        this.savePendingEmail(dto.email);
+      }));
   }
 
   /** კოდის ხელახლა გაგზავნა: POST /api/User/register-verification */
@@ -120,6 +127,13 @@ export class AuthService {
     return this.http
       .post(`${this.api}/User/verify-email`, dto)
       .pipe(tap(() => this.clearPendingEmail()));
+  }
+
+  loginAfterVerification(): Observable<LoginResponse> {
+    const credentials = this.pendingRegistrationCredentials;
+    this.pendingRegistrationCredentials = null;
+    if (!credentials) return throwError(() => new Error('NO_PENDING_CREDENTIALS'));
+    return this.login({ identifier: credentials.email, password: credentials.password });
   }
 
   checkIdentifier(identifier: string): Observable<CheckIdentifierResponse> {
@@ -203,6 +217,7 @@ export class AuthService {
     this.sessionState.set(null);
     this.currentRole.set(null);
     this.refreshRequest = null;
+    this.pendingRegistrationCredentials = null;
     if (isPlatformBrowser(this.platformId)) {
       localStorage.removeItem(AUTH_SESSION_STORAGE_KEY);
       localStorage.removeItem(AUTH_USER_ROLE_STORAGE_KEY);
@@ -211,6 +226,7 @@ export class AuthService {
 
   private saveSession(session: AuthSession): void {
     this.invalidateCurrentUser();
+    this.pendingRegistrationCredentials = null;
     const tokens: AuthTokens = {
       accessToken: session.accessToken,
       accessTokenExpiresAt: session.accessTokenExpiresAt,
