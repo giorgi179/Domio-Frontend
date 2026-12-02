@@ -24,6 +24,7 @@ export interface AdminUser {
   role: string;
   isActive: boolean;
   isVerified: boolean;
+  isDeleted?: boolean;
   vipLevel: VipLevel | string;
   vipExpiresAt: string | null;
   createdAt: string;
