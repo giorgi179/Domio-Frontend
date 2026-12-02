@@ -80,4 +80,15 @@ describe('CustomSelectComponent', () => {
     expect(trigger.disabled).toBe(true);
     expect(component.open()).toBe(false);
   });
+
+  it('keeps the dropdown anchored and within the viewport at widths up to 380px', () => {
+    const styles = Array.from(document.querySelectorAll('style'))
+      .map(style => style.textContent ?? '')
+      .find(text => text.includes('.custom-select-menu'));
+
+    expect(styles).toContain('max-width: 380px');
+    expect(styles).toContain('right: 0');
+    expect(styles).toContain('max-width: calc(100vw - 16px)');
+    expect(styles).not.toContain('position: fixed');
+  });
 });

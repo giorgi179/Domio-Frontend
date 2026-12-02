@@ -139,7 +139,7 @@ export interface CustomSelectOption {
     .custom-select-option.is-selected { font-weight: 800; }
     @keyframes option-enter { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     @media (max-width: 380px) {
-      .custom-select-menu { position: fixed; right: 8px; left: 8px; width: auto; max-height: calc(100dvh - 120px); }
+      .custom-select-menu { right: 0; left: auto; max-width: calc(100vw - 16px); max-height: calc(100dvh - 120px); }
     }
   `]
 })
