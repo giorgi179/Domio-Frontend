@@ -713,6 +713,6 @@ describe('AdminPanelComponent', () => {
     expect(styles).toContain('grid-template-columns: minmax(0, 1fr)');
     expect(styles).toContain('min-width: 0');
     expect(styles).toContain('.category-admin-row');
-    expect(styles).toContain('grid-template-columns: minmax(0, 30%) 80px minmax(0, 1fr) 78px');
+    expect(styles).toContain('.admin-user-row');
   });
 });

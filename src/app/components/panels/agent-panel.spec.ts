@@ -252,6 +252,7 @@ describe('AgentPanelComponent', () => {
     expect(panel.querySelector('.agent-form-grid')).toBeDefined();
     expect(styles).toContain('max-width: 420px');
     expect(styles).toContain('agent-form-grid');
+    expect(styles).toMatch(/\.agent-theme[^{}]*\.agent-form-grid[^{}]*\{[^}]*grid-template-columns:\s*repeat\(3,\s*minmax\(0,\s*1fr\)/);
     expect(styles).toContain('vip-package-grid');
   });
 });

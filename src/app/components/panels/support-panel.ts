@@ -11,7 +11,7 @@ import { SupportMessengerComponent } from '../support-messenger/support-messenge
   selector: 'app-support-panel',
   imports: [RouterLink, SupportMessengerComponent],
   templateUrl: './support-panel.html',
-  styleUrl: './admin-panel.scss'
+  styleUrls: ['./panel-shared.scss', './support-panel.scss', './panel-responsive.scss']
 })
 export class SupportPanelComponent implements OnInit {
   private readonly auth = inject(AuthService);

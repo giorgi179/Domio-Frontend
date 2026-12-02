@@ -67,7 +67,7 @@ const DEFAULT_FORM = {
   selector: 'app-agent-panel',
   imports: [RouterLink, FormsModule, DecimalPipe, CustomSelectComponent],
   templateUrl: './agent-panel.html',
-  styleUrl: './admin-panel.scss'
+  styleUrls: ['./panel-shared.scss', './agent-panel.scss', './panel-responsive.scss']
 })
 export class AgentPanelComponent implements OnInit {
   private readonly admin = inject(AdminService);

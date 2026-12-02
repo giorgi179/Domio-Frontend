@@ -66,7 +66,7 @@ interface SearchQuery {
   standalone: true,
   imports: [RouterLink, DatePipe, DecimalPipe, CustomSelectComponent],
   templateUrl: './admin-panel.html',
-  styleUrl: './admin-panel.scss'
+  styleUrls: ['./panel-shared.scss', './admin-panel.scss', './panel-responsive.scss']
 })
 export class AdminPanelComponent implements OnInit {
   private readonly admin = inject(AdminService);
