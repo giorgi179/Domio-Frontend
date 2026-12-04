@@ -10,8 +10,8 @@
       <form class="filter-bar" (submit)="$event.preventDefault(); applyFilters()">
         <label><span>{{ i18n.t('catalog.search') }}</span><input type="search" name="search" [ngModel]="search()" (ngModelChange)="search.set($event)" [placeholder]="i18n.t('catalog.searchPlaceholder')" /></label>
         <label><span>{{ i18n.t('catalog.city') }}</span><input type="text" name="city" [ngModel]="city()" (ngModelChange)="city.set($event)" [placeholder]="i18n.t('catalog.cityPlaceholder')" /></label>
-        <label><span>{{ i18n.t('catalog.deal') }}</span><select name="dealType" [ngModel]="dealType()" (ngModelChange)="dealType.set($event)"><option value="">{{ i18n.t('catalog.allDeals') }}</option>@for (type of dealTypes; track type) { <option [value]="type">{{ i18n.dealTypeName(type) }}</option> }</select></label>
-        <label><span>{{ i18n.t('catalog.type') }}</span><select name="propertyType" [ngModel]="propertyType()" (ngModelChange)="propertyType.set($event)"><option value="">{{ i18n.t('catalog.allTypes') }}</option>@for (type of propertyTypes; track type) { <option [value]="type">{{ i18n.propertyTypeName(type) }}</option> }</select></label>
+        <label><span>{{ i18n.t('catalog.deal') }}</span><app-custom-select name="dealType" [options]="dealFilterOptions()" [value]="dealType()" [ariaLabel]="i18n.t('catalog.deal')" (valueChange)="dealType.set($any($event))" /></label>
+        <label><span>{{ i18n.t('catalog.type') }}</span><app-custom-select name="propertyType" [options]="propertyFilterOptions()" [value]="propertyType()" [ariaLabel]="i18n.t('catalog.type')" (valueChange)="propertyType.set($any($event))" /></label>
         <button type="submit">{{ i18n.t('catalog.apply') }}</button>
       </form>
     </div>

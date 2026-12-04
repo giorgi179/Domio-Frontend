@@ -9,7 +9,7 @@
   position: relative;
   width: max-content;
   max-width: 100%;
-  color: #d3e2d6;
+  color: var(--home-color-gray-light);
 }
 
 .whatsapp-picker summary {
@@ -32,12 +32,12 @@
 }
 
 .whatsapp-picker summary:hover {
-  color: #c6e99f;
+  color: var(--home-color-gradient-accent);
   background: rgb(255 255 255 / 6%);
 }
 
 .whatsapp-picker summary:focus-visible {
-  outline: 3px solid #c6e99f;
+  outline: 3px solid var(--home-color-gradient-accent);
   outline-offset: 2px;
 }
 
@@ -45,7 +45,7 @@
   flex: 0 0 1.15rem;
   width: 1.15rem;
   height: 1.15rem;
-  stroke: #a9d87c;
+  stroke: var(--home-color-gradient-accent);
   stroke-linecap: round;
   stroke-linejoin: round;
   stroke-width: 1.6;
@@ -76,11 +76,11 @@
   max-height: min(14rem, calc(100vh - 1rem));
   overflow-y: auto;
   padding: 0.5rem;
-  color: #19382a;
+  color: var(--home-color-gray-dark);
   background: #fff;
-  border: 1px solid #dceadc;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 0.8rem;
-  box-shadow: 0 14px 32px rgb(3 20 12 / 22%);
+  box-shadow: 0 14px 32px rgb(16 24 40 / 18%);
 }
 
 .whatsapp-picker:not(.whatsapp-picker-card) .whatsapp-options {
@@ -91,7 +91,7 @@
 .whatsapp-options p {
   margin: 0;
   padding: 0.45rem 0.6rem 0.55rem;
-  color: #647a6b;
+  color: var(--home-color-gray-mid);
   font-size: 0.72rem;
 }
 
@@ -102,7 +102,7 @@
   gap: 0.9rem;
   min-height: 2.7rem;
   padding: 0.45rem 0.6rem;
-  color: #19382a;
+  color: var(--home-color-gray-dark);
   border-radius: 0.55rem;
   font-size: 0.79rem;
   font-weight: 700;
@@ -112,17 +112,17 @@
 
 .whatsapp-options a:hover,
 .whatsapp-options a:focus-visible {
-  color: #1d6034;
-  background: #edf6e9;
+  color: var(--home-color-primary);
+  background: rgb(15 104 234 / 8%);
 }
 
 .whatsapp-options a:focus-visible {
-  outline: 2px solid #3c8b49;
+  outline: 2px solid var(--home-color-primary);
   outline-offset: 1px;
 }
 
 .whatsapp-options small {
-  color: #568060;
+  color: var(--home-color-gray-mid);
   font-size: 0.67rem;
   font-weight: 600;
 }
@@ -131,24 +131,24 @@
   display: block;
   width: 100%;
   height: 100%;
-  color: #203d2c;
+  color: var(--home-color-gray-dark);
   background: #fff;
-  border: 1px solid #dceadc;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 0.95rem;
-  box-shadow: 0 8px 22px rgb(38 80 46 / 6%);
+  box-shadow: 0 8px 22px rgb(16 24 40 / 6%);
 }
 
 .whatsapp-picker-card summary {
   width: 100%;
   min-height: 5.5rem;
   padding: 1.2rem;
-  color: #203d2c;
+  color: var(--home-color-gray-dark);
   font-size: 0.87rem;
 }
 
 .whatsapp-picker-card summary:hover {
-  color: #1d6034;
-  background: #f7fbf6;
+  color: var(--home-color-primary);
+  background: var(--home-color-gray-light);
 }
 
 .whatsapp-picker-card .whatsapp-icon {
@@ -156,8 +156,8 @@
   height: 2.4rem;
   flex-basis: 2.4rem;
   padding: 0.45rem;
-  color: #317746;
-  background: #edf6e9;
+  color: var(--home-color-primary);
+  background: rgb(15 104 234 / 8%);
   border-radius: 0.7rem;
 }
 
@@ -178,5 +178,11 @@
   .whatsapp-options a {
     gap: 0.5rem;
     white-space: normal;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-chevron {
+    transition: none;
   }
 }

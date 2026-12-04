@@ -8,11 +8,12 @@ import { CatalogService } from '../../services/catalog';
 import { SeoService } from '../../services/seo';
 import { LISTING_DEAL_TYPES, LISTING_PROPERTY_TYPES, ListingDealType } from '../../models/listing-options';
 import { LocalizationService } from '../../services/localization';
+import { CustomSelectComponent } from '../shared/custom-select';
 
 @Component({
   standalone: true,
   selector: 'app-products-page',
-  imports: [FormsModule, RouterLink, DecimalPipe],
+  imports: [FormsModule, RouterLink, DecimalPipe, CustomSelectComponent],
   templateUrl: './products-page.html',
   styleUrl: './products-page.scss'
 })
@@ -34,6 +35,20 @@ export class ProductsPageComponent implements OnInit {
   readonly dealTypes = LISTING_DEAL_TYPES;
   readonly propertyType = signal('');
   readonly propertyTypes = LISTING_PROPERTY_TYPES;
+  readonly dealFilterOptions = () => [
+    { value: '', label: this.i18n.t('catalog.allDeals') },
+    ...this.dealTypes.map(type => ({
+      value: type,
+      label: this.i18n.dealTypeName(type)
+    }))
+  ];
+  readonly propertyFilterOptions = () => [
+    { value: '', label: this.i18n.t('catalog.allTypes') },
+    ...this.propertyTypes.map(type => ({
+      value: type,
+      label: this.i18n.propertyTypeName(type)
+    }))
+  ];
   readonly page = signal(1);
   readonly pageSize = 20;
   readonly pageCount = computed(() => Math.max(1, Math.ceil(this.totalCount() / this.pageSize)));

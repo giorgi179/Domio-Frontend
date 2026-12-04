@@ -365,6 +365,10 @@ export class AgentPanelComponent implements OnInit {
     this.updateForm(key, parsed);
   }
 
+  setCondition(value: string): void {
+    this.updateForm('condition', value ? value as AgentListingForm['condition'] : null);
+  }
+
   onSearch(value: string): void {
     this.search.set(value);
     this.loadListings(1);
@@ -456,10 +460,14 @@ export class AgentPanelComponent implements OnInit {
     return entry?.[1] ?? [];
   }
 
-  updateStatus(product: AdminProduct, status: ListingStatus, select?: HTMLSelectElement): void {
+  changeListingStatus(product: AdminProduct, status: ListingStatus, select: CustomSelectComponent): void {
+    this.updateStatus(product, status, () => select.setValue(product.status ?? 'Draft'));
+  }
+
+  updateStatus(product: AdminProduct, status: ListingStatus, revert?: () => void): void {
     if (status === product.status) return;
     if (status === 'Active' && product.status === 'Draft' && !product.promotionPackageCode) {
-      if (select) select.value = product.status;
+      revert?.();
       this.error.set(this.i18n.t('agent.errors.basicRequired'));
       return;
     }
@@ -470,7 +478,7 @@ export class AgentPanelComponent implements OnInit {
         ? this.i18n.format('agent.confirm.reactivate', { title })
         : this.i18n.format('agent.confirm.status', { title, status: this.i18n.listingStatusName(status) });
     if (!window.confirm(prompt)) {
-      if (select) select.value = product.status ?? 'Draft';
+      revert?.();
       return;
     }
     this.savingProductId.set(product.id);
@@ -482,7 +490,7 @@ export class AgentPanelComponent implements OnInit {
           items.map(item => item.id === product.id ? { ...item, status } : item)
         ),
         error: () => {
-          if (select) select.value = product.status ?? 'Draft';
+          revert?.();
           this.error.set(this.i18n.format('agent.errors.listingStatus', { title: product.title ?? product.id }));
         }
       });

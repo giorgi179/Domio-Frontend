@@ -1,30 +1,24 @@
-// OTP უჯრები — პატარა თაღოვანი ფანჯრები
-
+﻿// Six-digit email verification code fields.
 .otp {
   display: flex;
-  gap: 10px;
   justify-content: center;
-  margin: 22px 0 4px;
+  gap: 10px;
+  margin: 24px 0 6px;
 
   input {
     width: 100%;
-    max-width: 52px;
-    height: 68px;
+    max-width: 54px;
+    height: 62px;
     padding: 0;
-    text-align: center;
-    font: 600 24px/1 inherit;
-    font-family: inherit;
     color: var(--ink);
     background: var(--bg2);
-    border: 2px solid var(--line);
-    border-radius: 26px 26px 10px 10px;
-    transition: border-color 0.15s, box-shadow 0.15s;
+    border: 1.5px solid var(--line);
+    border-radius: 13px;
+    font: 700 1.4rem/1 var(--home-font-family, Inter, 'Noto Sans Georgian', system-ui, sans-serif);
+    text-align: center;
+    transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 
-    &:focus {
-      outline: none;
-      border-color: var(--g2);
-      box-shadow: 0 0 0 4px var(--tint);
-    }
+    &:focus { outline: none; border-color: var(--g); background: #fff; box-shadow: 0 0 0 3px rgb(15 104 234 / 16%); }
     &.filled { border-color: var(--g2); background: var(--tint); }
     &.ok { border-color: var(--g); }
   }
@@ -32,29 +26,9 @@
   &.bad input { border-color: var(--err); }
 }
 
-.status {
-  min-height: 20px;
-  margin: 8px 0 0;
-  text-align: center;
-  font-size: 13px;
-  &.error { color: var(--err); }
-  &.success { color: var(--g); font-weight: 600; }
-}
+.status { min-height: 20px; margin: 8px 0 0; color: var(--muted); font-size: .82rem; text-align: center; &.error { color: var(--err); } &.success { color: var(--g); font-weight: 650; } }
+.text-button:focus-visible { outline: 3px solid rgb(15 104 234 / 48%); outline-offset: 3px; }
 
-@media (max-width: 560px) {
-  .otp { gap: 6px; input { height: 60px; } }
-}
-
-@media (max-width: 360px) {
-  .otp {
-    gap: 4px;
-
-    input {
-      flex: 1 1 0;
-      min-width: 0;
-      max-width: none;
-      height: 54px;
-      font-size: 20px;
-    }
-  }
-}
+@media (max-width: 560px) { .otp { gap: 8px; input { max-width: 50px; height: 58px; } } }
+@media (max-width: 360px) { .otp { gap: 5px; input { flex: 1 1 0; min-width: 0; max-width: none; height: 52px; font-size: 1.2rem; } } }
+@media (prefers-reduced-motion: reduce) { .otp input { transition: none; } }

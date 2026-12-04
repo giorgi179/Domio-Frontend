@@ -2,6 +2,48 @@
 
 :root {
   --site-header-height: 4.5rem;
+
+  /* Reference colors sampled from the PlanPoint homepage. */
+  --home-color-primary: #0f68ea;
+  --home-color-secondary: #2e82e2;
+  --home-color-gradient-accent: #59b7ff;
+  --home-color-ink: #00051a;
+  --home-color-gray-light: #f2f4f7;
+  --home-color-gray-mid: #344054;
+  --home-color-gray-dark: #101828;
+  --home-color-white: #ffffff;
+  /* Brand-stop gradient: colors are observed; direction is a design choice, not measured. */
+  --home-gradient-brand: linear-gradient(135deg, var(--home-color-secondary), var(--home-color-gradient-accent));
+
+  /* Inter first, with Georgian-capable fallbacks for this application. */
+  --home-font-family: Inter, 'Noto Sans Georgian', 'Sylfaen', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Observed desktop homepage typography. */
+  --home-font-size-hero: 91.2px;
+  --home-line-height-hero: 91.2px;
+  --home-letter-spacing-hero: -5.76px;
+  --home-font-size-section: 57.6px;
+  --home-line-height-section: 63.36px;
+  --home-font-size-section-large: 67.2px;
+  --home-line-height-section-large: 67.2px;
+
+  /* Derived 8px spacing scale, anchored to the observed 96px section padding. */
+  --home-space-1: 8px;
+  --home-space-2: 16px;
+  --home-space-3: 24px;
+  --home-space-4: 32px;
+  --home-space-6: 48px;
+  --home-space-8: 64px;
+  --home-space-12: 96px;
+  --home-section-padding-desktop: 96px;
+
+  /* Observed CTA radius and dropdown shadow. */
+  --home-radius-cta: 76.8px;
+  --home-shadow-dropdown: 0 12px 16px -4px rgb(0 0 0 / 8%), 0 4px 6px -2px rgb(16 24 40 / 3%);
+
+  /* 200ms transition observed; easing was not recorded, so use CSS's standard ease. */
+  --home-motion-duration: 200ms;
+  --home-motion-easing: ease;
 }
 
 *,
@@ -21,9 +63,9 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   margin: 0;
-  color: #12262c;
+  color: var(--home-color-gray-dark);
   background: #fff;
-  font-family: 'Noto Sans Georgian', 'Sylfaen', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  font-family: var(--home-font-family);
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
@@ -46,47 +88,47 @@ select {
   min-height: 44px;
   appearance: none;
   -webkit-appearance: none;
-  color: #17362a;
+  color: var(--home-color-gray-dark);
   background-color: #fff;
   background-image:
-    linear-gradient(45deg, transparent 50%, #3c8b49 50%),
-    linear-gradient(135deg, #3c8b49 50%, transparent 50%);
+    linear-gradient(45deg, transparent 50%, var(--home-color-primary) 50%),
+    linear-gradient(135deg, var(--home-color-primary) 50%, transparent 50%);
   background-position:
     calc(100% - 15px) calc(50% - 2px),
     calc(100% - 10px) calc(50% - 2px);
   background-size: 5px 5px, 5px 5px;
   background-repeat: no-repeat;
-  border: 1px solid #cfe0d2;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 0.65rem;
   padding: 0.55rem 2rem 0.55rem 0.75rem;
   transition: border-color 150ms ease, box-shadow 150ms ease, background-color 150ms ease;
 }
 
 select:hover {
-  border-color: #9fc7a6;
+  border-color: var(--home-color-secondary);
 }
 
 select:focus-visible {
-  border-color: #3c8b49;
-  box-shadow: 0 0 0 3px rgb(60 139 73 / 14%);
+  border-color: var(--home-color-primary);
+  box-shadow: 0 0 0 3px rgb(15 104 234 / 14%);
   outline: 0;
 }
 
 select:disabled {
   cursor: not-allowed;
   opacity: 0.58;
-  background-color: #f1f5f1;
+  background-color: var(--home-color-gray-light);
 }
 
 select option,
 select optgroup {
-  color: #17362a;
+  color: var(--home-color-gray-dark);
   background: #fff;
 }
 
 select option:checked {
   color: #fff;
-  background: #34794a;
+  background: var(--home-color-primary);
 }
 
 button:disabled {
@@ -142,16 +184,25 @@ form {
 }
 
 :focus-visible {
-  outline: 3px solid #2f7e43;
+  outline: 3px solid var(--home-color-primary);
   outline-offset: 3px;
 }
 
 ::selection {
-  color: #216536;
-  background: #c8e8d7;
+  color: var(--home-color-ink);
+  background: rgb(15 104 234 / 18%);
 }
 
 @media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+
   html {
     scroll-behavior: auto;
   }
