@@ -3,7 +3,7 @@
 }
 
 .support-messenger {
-  color: #23322d;
+  color: var(--home-color-gray-dark);
 }
 
 .messenger-heading {
@@ -11,7 +11,7 @@
 }
 
 .messenger-heading > div > span {
-  color: #54806e;
+  color: var(--home-color-primary);
   font-size: .72rem;
   font-weight: 800;
   letter-spacing: .12em;
@@ -20,14 +20,14 @@
 
 .messenger-heading h2 {
   margin: .25rem 0;
-  color: #19372b;
+  color: var(--home-color-gray-dark);
   font-size: clamp(1.35rem, 3vw, 1.8rem);
 }
 
 .messenger-heading p,
 .messenger-signin p {
   margin: 0;
-  color: #687871;
+  color: var(--home-color-gray-mid);
   line-height: 1.55;
 }
 
@@ -36,10 +36,10 @@
 .messenger-conversations,
 .messenger-thread {
   min-width: 0;
-  border: 1px solid #e3ebe6;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 16px;
   background: #fff;
-  box-shadow: 0 12px 30px rgb(22 57 42 / 5%);
+  box-shadow: 0 12px 30px rgb(16 24 40 / 5%);
 }
 
 .messenger-signin {
@@ -56,8 +56,8 @@
   margin: 0 auto .8rem;
   place-items: center;
   border-radius: 50%;
-  background: #eaf3ed;
-  color: #2f7455;
+  background: rgb(15 104 234 / 9%);
+  color: var(--home-color-primary);
   font-size: 1.4rem;
 }
 
@@ -65,7 +65,7 @@
 .messenger-compose h3,
 .messenger-conversations h3 {
   margin: 0 0 .85rem;
-  color: #19372b;
+  color: var(--home-color-gray-dark);
   font-size: 1.05rem;
 }
 
@@ -83,10 +83,10 @@
   min-height: 42px;
   align-items: center;
   justify-content: center;
-  border: 1px solid #327654;
+  border: 1px solid var(--home-color-primary);
   border-radius: 9px;
   padding: .65rem 1rem;
-  background: #327654;
+  background: var(--home-color-primary);
   color: #fff;
   font: inherit;
   font-weight: 700;
@@ -96,7 +96,8 @@
 }
 
 .messenger-primary:hover:not(:disabled) {
-  background: #245c40;
+  background: var(--home-color-secondary);
+  color: var(--home-color-ink);
   transform: translateY(-1px);
 }
 
@@ -106,23 +107,23 @@
 }
 
 .messenger-secondary {
-  border-color: #cbd9d0;
+  border-color: var(--home-color-gray-light);
   background: #fff;
-  color: #2b674a;
+  color: var(--home-color-primary);
 }
 
 .messenger-secondary:hover {
-  background: #f3f8f4;
+  background: var(--home-color-gray-light);
 }
 
 .messenger-notice,
 .messenger-error {
   margin: 0 0 1rem;
-  border: 1px solid #b9dfc5;
+  border: 1px solid rgb(15 104 234 / 24%);
   border-radius: 10px;
   padding: .8rem 1rem;
-  background: #f0faf3;
-  color: #245c3e;
+  background: rgb(15 104 234 / 6%);
+  color: var(--home-color-gray-dark);
 }
 
 .messenger-notice p,
@@ -170,7 +171,7 @@
 .thread-reply label {
   display: grid;
   gap: .35rem;
-  color: #334940;
+  color: var(--home-color-gray-dark);
   font-size: .86rem;
   font-weight: 700;
 }
@@ -180,11 +181,11 @@
 .thread-reply textarea {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #d5e0d9;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 8px;
   padding: .7rem .75rem;
-  background: #fbfdfb;
-  color: #23322d;
+  background: #fff;
+  color: var(--home-color-gray-dark);
   font: inherit;
   font-weight: 400;
   resize: vertical;
@@ -193,7 +194,7 @@
 .messenger-compose input:focus,
 .messenger-compose textarea:focus,
 .thread-reply textarea:focus {
-  outline: 2px solid #75ad8e;
+  outline: 2px solid var(--home-color-primary);
   outline-offset: 1px;
 }
 
@@ -206,24 +207,24 @@
   display: grid;
   width: 100%;
   gap: .22rem;
-  border: 1px solid #e4ece7;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 10px;
   padding: .75rem;
   background: #fff;
-  color: #24342d;
+  color: var(--home-color-gray-dark);
   text-align: left;
   cursor: pointer;
 }
 
 .conversation-item:hover,
 .conversation-item.selected {
-  border-color: #8db9a0;
-  background: #f4faf6;
+  border-color: var(--home-color-primary);
+  background: rgb(15 104 234 / 6%);
 }
 
 .conversation-email,
 .message-email {
-  color: #64736c;
+  color: var(--home-color-gray-mid);
   overflow-wrap: anywhere;
 }
 
@@ -234,7 +235,7 @@
 
 .conversation-preview {
   overflow: hidden;
-  color: #75827c;
+  color: var(--home-color-gray-mid);
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -245,7 +246,7 @@
   align-items: center;
   gap: .5rem;
   margin-top: .35rem;
-  color: #7a8981;
+  color: var(--home-color-gray-mid);
   font-size: .72rem;
 }
 
@@ -273,18 +274,18 @@
   justify-content: space-between;
   align-items: start;
   gap: .6rem;
-  border-bottom: 1px solid #e9efeb;
+  border-bottom: 1px solid var(--home-color-gray-light);
   padding-bottom: .75rem;
 }
 
 .thread-heading h3 {
   margin: 0 0 .25rem;
-  color: #19372b;
+  color: var(--home-color-gray-dark);
 }
 
 .thread-heading p {
   margin: 0;
-  color: #687871;
+  color: var(--home-color-gray-mid);
   font-size: .8rem;
   overflow-wrap: anywhere;
 }
@@ -298,15 +299,15 @@
 }
 
 .thread-message {
-  border: 1px solid #e5ece7;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 10px;
   padding: .75rem;
-  background: #fafcfb;
+  background: #fff;
 }
 
 .thread-message.staff-message {
-  border-color: #cce2d2;
-  background: #f1f8f3;
+  border-color: rgb(15 104 234 / 24%);
+  background: rgb(15 104 234 / 6%);
 }
 
 .thread-message header {
@@ -314,17 +315,17 @@
   align-items: center;
   gap: .45rem;
   flex-wrap: wrap;
-  color: #32483d;
+  color: var(--home-color-gray-dark);
   font-size: .78rem;
 }
 
 .thread-message header span {
-  color: #708078;
+  color: var(--home-color-gray-mid);
 }
 
 .thread-message time {
   margin-left: auto;
-  color: #78867f;
+  color: var(--home-color-gray-mid);
   font-size: .72rem;
 }
 
@@ -349,16 +350,16 @@
   align-items: center;
   gap: .5rem;
   margin-top: .8rem;
-  color: #697970;
+  color: var(--home-color-gray-mid);
   font-size: .8rem;
 }
 
 .messenger-pagination button {
-  border: 1px solid #d5e0d9;
+  border: 1px solid var(--home-color-gray-light);
   border-radius: 7px;
   padding: .4rem .6rem;
   background: #fff;
-  color: #315d45;
+  color: var(--home-color-primary);
   cursor: pointer;
 }
 
@@ -375,7 +376,7 @@
   place-items: center;
   overflow: auto;
   padding: 1rem;
-  background: rgb(18 32 25 / 68%);
+  background: rgb(0 5 26 / 68%);
 }
 
 .messenger-login-close {
@@ -388,7 +389,7 @@
   border: 0;
   border-radius: 50%;
   background: #fff;
-  color: #263b30;
+  color: var(--home-color-gray-dark);
   font-size: 1.6rem;
   cursor: pointer;
 }
@@ -409,4 +410,15 @@
   .messenger-pagination { flex-wrap:wrap; }
   .messenger-pagination button { min-width:0; }
   .signin-actions > * { flex:1 1 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .messenger-primary,
+  .messenger-secondary {
+    transition: none;
+  }
+
+  .messenger-primary:hover:not(:disabled) {
+    transform: none;
+  }
 }
