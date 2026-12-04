@@ -735,6 +735,61 @@ describe('AdminPanelComponent', () => {
     expect(component.error()).toBe(component.i18n.t('admin.errors.imageLimit'));
   });
 
+  it('removes one selected listing photo and keeps its remaining previews aligned', () => {
+    const component = fixture.componentInstance;
+    component.i18n.setLanguage('en');
+    component.selectSection('listings');
+    component.openNewProduct();
+    const files = ['first.jpg', 'second.jpg', 'third.jpg'].map(name =>
+      new File([name], name, { type: 'image/jpeg' }));
+    const previews = ['first-preview', 'second-preview', 'third-preview'];
+    component.imageFiles.set(files);
+    component.imagePreviews.set(previews);
+    fixture.detectChanges();
+
+    const removeButtons = fixture.nativeElement.querySelectorAll('.admin-image-step .preview-remove');
+    expect(removeButtons).toHaveLength(3);
+    expect(removeButtons[1].getAttribute('aria-label')).toContain('second.jpg');
+    removeButtons[1].click();
+
+    expect(component.imageFiles()).toEqual([files[0], files[2]]);
+    expect(component.imagePreviews()).toEqual([previews[0], previews[2]]);
+  });
+
+  it('ignores a pending preview callback for a removed photo and keeps later previews aligned', () => {
+    const component = fixture.componentInstance;
+    const readers: FileReader[] = [];
+    const readAsDataURL = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      readers.push(this);
+    });
+
+    try {
+      const input = document.createElement('input');
+      input.type = 'file';
+      Object.defineProperty(input, 'files', {
+        configurable: true,
+        value: [
+          new File(['first'], 'first.jpg', { type: 'image/jpeg' }),
+          new File(['second'], 'second.jpg', { type: 'image/jpeg' })
+        ]
+      });
+      component.selectImageFiles({ target: input } as unknown as Event);
+      component.removeImageFile(0);
+
+      const completeReader = (reader: FileReader, result: string) => {
+        Object.defineProperty(reader, 'result', { configurable: true, value: result });
+        reader.onload?.call(reader, new ProgressEvent('load') as ProgressEvent<FileReader>);
+      };
+      completeReader(readers[0], 'removed-preview');
+      completeReader(readers[1], 'remaining-preview');
+
+      expect(component.imageFiles().map(file => file.name)).toEqual(['second.jpg']);
+      expect(component.imagePreviews()).toEqual(['remaining-preview']);
+    } finally {
+      readAsDataURL.mockRestore();
+    }
+  });
+
   it('uses 320px panel layout rules instead of fixed-width desktop rows', () => {
     Object.defineProperty(window, 'innerWidth', { configurable: true, value: 320 });
     fixture.detectChanges();

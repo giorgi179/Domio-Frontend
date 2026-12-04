@@ -129,6 +129,34 @@
   opacity: 1;
 }
 
+.filter-bar app-custom-select {
+  width: 100%;
+  min-width: 0;
+}
+
+.filter-bar app-custom-select .custom-select-trigger {
+  min-height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  font-size: .82rem;
+  background: transparent;
+  box-shadow: none;
+}
+
+.filter-bar app-custom-select .custom-select-trigger:focus-visible,
+.filter-bar app-custom-select.is-open .custom-select-trigger {
+  border: 0;
+  box-shadow: 0 0 0 2px rgb(15 104 234 / 16%);
+  outline: 0;
+}
+
+.filter-bar app-custom-select .custom-select-menu {
+  min-width: min(17rem, calc(100vw - 2rem));
+  left: 0;
+  right: auto;
+}
+
 .filter-bar input:focus-visible,
 .filter-bar select:focus-visible {
   outline: 2px solid var(--home-color-primary);

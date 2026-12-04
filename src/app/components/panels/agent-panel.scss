@@ -192,6 +192,8 @@
 .agent-theme .agent-image-files { display: grid; gap: 6px; margin: 10px 0; }
 .agent-theme .agent-image-files article { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; padding: 8px 10px; background: var(--panel-surface-soft); border: 1px solid var(--panel-blue-soft); border-radius: 9px; font-size: .72rem; }
 .agent-theme .agent-image-files article span { min-width: 0; overflow-wrap: anywhere; }
+.agent-theme .agent-image-files .preview-remove { width: 30px; min-height: 30px; padding: 0; color: #99483d; background: #fff1ee; border: 1px solid #f0d1cb; border-radius: 50%; font-size: 1.15rem; font-weight: 800; line-height: 1; cursor: pointer; }
+.agent-theme .agent-image-files .preview-remove:disabled { opacity: .5; cursor: not-allowed; }
 .agent-theme .agent-image-grid,
 .agent-theme .agent-preview-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 170px), 1fr)); gap: 10px; }
 .agent-theme .agent-image-card { position: relative; min-width: 0; overflow: hidden; background: #fff; border: 1px solid var(--panel-line); border-radius: 12px; box-shadow: 0 8px 20px rgb(0 5 26 / 6%); }

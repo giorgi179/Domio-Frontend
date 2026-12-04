@@ -151,6 +151,61 @@ describe('AgentPanelComponent', () => {
     expect(component.error()).toBeTruthy();
   });
 
+  it('removes one pending photo and keeps its preview aligned for an existing listing', () => {
+    const component = fixture.componentInstance;
+    component.selectSection('listings');
+    component.managedListingId.set('listing-id');
+    const files = ['first.jpg', 'second.jpg', 'third.jpg'].map(name =>
+      new File([name], name, { type: 'image/jpeg' }));
+    const previews = ['first-preview', 'second-preview', 'third-preview'];
+    component.imageFiles.set(files);
+    component.imagePreviews.set(previews);
+    fixture.detectChanges();
+
+    const removeButtons = fixture.nativeElement.querySelectorAll('.agent-preview-grid .preview-remove');
+    expect(removeButtons).toHaveLength(3);
+    expect(removeButtons[1].getAttribute('aria-label')).toContain('second.jpg');
+    removeButtons[1].click();
+
+    expect(component.imageFiles()).toEqual([files[0], files[2]]);
+    expect(component.imagePreviews()).toEqual([previews[0], previews[2]]);
+  });
+
+  it('ignores a pending preview callback for a removed photo and keeps later previews aligned', () => {
+    const component = fixture.componentInstance;
+    const readers: FileReader[] = [];
+    const readAsDataURL = vi.spyOn(FileReader.prototype, 'readAsDataURL').mockImplementation(function (this: FileReader) {
+      readers.push(this);
+    });
+
+    try {
+      const input = document.createElement('input');
+      Object.defineProperty(input, 'files', {
+        configurable: true,
+        value: [
+          new File(['first'], 'first.jpg', { type: 'image/jpeg' }),
+          new File(['second'], 'second.jpg', { type: 'image/jpeg' })
+        ]
+      });
+      const event = new Event('change');
+      Object.defineProperty(event, 'target', { value: input });
+      component.selectListingImages(event);
+      component.removeImageFile(0);
+
+      const completeReader = (reader: FileReader, result: string) => {
+        Object.defineProperty(reader, 'result', { configurable: true, value: result });
+        reader.onload?.call(reader, new ProgressEvent('load') as ProgressEvent<FileReader>);
+      };
+      completeReader(readers[0], 'removed-preview');
+      completeReader(readers[1], 'remaining-preview');
+
+      expect(component.imageFiles().map(file => file.name)).toEqual(['second.jpg']);
+      expect(component.imagePreviews()).toEqual(['remaining-preview']);
+    } finally {
+      readAsDataURL.mockRestore();
+    }
+  });
+
   it('keeps pending external orders pending and does not change listing state optimistically', () => {
     const component = fixture.componentInstance;
     component.i18n.setLanguage('en');

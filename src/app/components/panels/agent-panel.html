@@ -77,10 +77,13 @@
             <small>{{ i18n.t('agent.imageDropText') }}</small>
           </label>
         }
-        @if (imagePreviews().length) {
+        @if (imageFiles().length) {
           <div class="agent-preview-grid">
-            @for (preview of imagePreviews(); track $index) {
-              <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+            @for (file of imageFiles(); track $index) {
+              <article>
+                <img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('agent.imagePreview')" />
+                <button type="button" class="preview-remove" [disabled]="imageUploading()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button>
+              </article>
             }
           </div>
           <div class="agent-image-actions agent-upload-actions">
@@ -110,14 +113,14 @@
           <label><span>{{ i18n.t('admin.deposit') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="1000000000" step="any" [ngModel]="form().deposit" (ngModelChange)="updateOptionalNumber('deposit',$event)" name="deposit" [attr.aria-invalid]="fieldMessages('Deposit').length ? 'true' : null" />@for (message of fieldMessages('Deposit'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.area') }} *</span><input type="number" min="0.01" step="any" [ngModel]="form().areaM2" (ngModelChange)="updateForm('areaM2',$event)" name="area" required [attr.aria-invalid]="fieldMessages('AreaM2').length ? 'true' : null" />@for (message of fieldMessages('AreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.landArea') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0.01" max="99999999.99" step="any" [ngModel]="form().landAreaM2" (ngModelChange)="updateOptionalNumber('landAreaM2',$event)" name="landAreaM2" [attr.aria-invalid]="fieldMessages('LandAreaM2').length ? 'true' : null" />@for (message of fieldMessages('LandAreaM2'); track $index) { <small class="field-error">{{ message }}</small> }</label>
-          <label><span>{{ i18n.t('agent.condition') }} <small>{{ i18n.t('common.optional') }}</small></span><select [ngModel]="form().condition" (ngModelChange)="updateForm('condition',$event)" name="condition" [attr.aria-invalid]="fieldMessages('Condition').length ? 'true' : null"><option [ngValue]="null">{{ i18n.t('common.notSpecified') }}</option>@for (condition of conditions; track condition) { <option [value]="condition">{{ i18n.conditionName(condition) }}</option> }</select>@for (message of fieldMessages('Condition'); track $index) { <small class="field-error">{{ message }}</small> }</label>
+          <label><span>{{ i18n.t('agent.condition') }} <small>{{ i18n.t('common.optional') }}</small></span><app-custom-select name="condition" [invalid]="fieldMessages('Condition').length ? 'true' : null" [options]="conditionOptions()" [value]="form().condition || ''" [ariaLabel]="i18n.t('agent.condition')" (valueChange)="setCondition($event)" />@for (message of fieldMessages('Condition'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.rooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().rooms" (ngModelChange)="updateForm('rooms',$event)" name="rooms" [attr.aria-invalid]="fieldMessages('Rooms').length ? 'true' : null" />@for (message of fieldMessages('Rooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.bedrooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().bedrooms" (ngModelChange)="updateForm('bedrooms',$event)" name="bedrooms" [attr.aria-invalid]="fieldMessages('Bedrooms').length ? 'true' : null" />@for (message of fieldMessages('Bedrooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.bathrooms') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="100" [ngModel]="form().bathrooms" (ngModelChange)="updateOptionalNumber('bathrooms',$event)" name="bathrooms" [attr.aria-invalid]="fieldMessages('Bathrooms').length ? 'true' : null" />@for (message of fieldMessages('Bathrooms'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.floor') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="0" max="300" [ngModel]="form().floor" (ngModelChange)="updateForm('floor',$event)" name="floor" [attr.aria-invalid]="fieldMessages('Floor').length ? 'true' : null" />@for (message of fieldMessages('Floor'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.totalFloors') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="1" max="300" [ngModel]="form().totalFloors" (ngModelChange)="updateForm('totalFloors',$event)" name="totalFloors" [attr.aria-invalid]="fieldMessages('TotalFloors').length ? 'true' : null" />@for (message of fieldMessages('TotalFloors'); track $index) { <small class="field-error">{{ message }}</small> }</label>
           <label><span>{{ i18n.t('agent.yearBuilt') }} <small>{{ i18n.t('common.optional') }}</small></span><input type="number" min="1800" [max]="currentYearPlusFive" [ngModel]="form().yearBuilt" (ngModelChange)="updateOptionalNumber('yearBuilt',$event)" name="yearBuilt" [attr.aria-invalid]="fieldMessages('YearBuilt').length ? 'true' : null" />@for (message of fieldMessages('YearBuilt'); track $index) { <small class="field-error">{{ message }}</small> }</label>
-          <label><span>{{ i18n.t('agent.category') }} *</span><select [ngModel]="form().categoryId" (ngModelChange)="updateForm('categoryId',$event)" name="category" required [attr.aria-invalid]="fieldMessages('CategoryId').length ? 'true' : null"><option [ngValue]="null">{{ i18n.t('agent.selectCategory') }}</option>@for (category of categories(); track category.id) { <option [value]="category.id">{{ i18n.propertyTypeName(category.categoryName) }}</option> }</select>@for (message of fieldMessages('CategoryId'); track $index) { <small class="field-error">{{ message }}</small> }@if (!categories().length) { <small class="panel-note">{{ i18n.t('agent.noCategories') }}</small> }</label>
+          <label><span>{{ i18n.t('agent.category') }} *</span><app-custom-select name="category" [invalid]="fieldMessages('CategoryId').length ? 'true' : null" [options]="categoryOptions()" [value]="form().categoryId || ''" [ariaLabel]="i18n.t('agent.category')" [disabled]="!categories().length" (valueChange)="updateForm('categoryId', $event || null)" />@for (message of fieldMessages('CategoryId'); track $index) { <small class="field-error">{{ message }}</small> }@if (!categories().length) { <small class="panel-note">{{ i18n.t('agent.noCategories') }}</small> }</label>
         </div>
         <p class="panel-note">{{ i18n.t('agent.draftNote') }}</p>
         <div class="agent-create-media">
@@ -131,17 +134,17 @@
             <strong>{{ i18n.t('agent.imageDropTitle') }}</strong>
             <small>{{ i18n.t('agent.imageDropText') }}</small>
           </label>
-          @if (imagePreviews().length) {
+          @if (imageFiles().length) {
             <div class="agent-preview-grid">
-              @for (preview of imagePreviews(); track $index) {
-                <img [src]="preview" [alt]="i18n.t('agent.imagePreview')" />
+              @for (file of imageFiles(); track $index) {
+                <article><img [src]="imagePreviews()[$index] || ''" [alt]="i18n.t('agent.imagePreview')" /></article>
               }
             </div>
           }
           @if (imageFiles().length) {
             <div class="agent-image-files">
-              @for (file of imageFiles(); track file.name) {
-                <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small></article>
+              @for (file of imageFiles(); track $index) {
+                <article><span>{{ file.name }}</span><small>{{ (file.size / 1048576).toFixed(1) }} MB</small><button type="button" class="preview-remove" [disabled]="saving() || imageUploading()" [attr.aria-label]="i18n.t('common.remove') + ' ' + i18n.t('admin.image') + ': ' + file.name" (click)="removeImageFile($index)">×</button></article>
               }
             </div>
           }
@@ -192,7 +195,7 @@
                 <div><strong>{{ product.title || i18n.t('catalog.untitled') }}</strong><small>{{ product.city }} · {{ product.district }}</small></div>
                 <span>{{ i18n.propertyTypeName(product.propertyType) }}</span>
                 <strong>{{ product.price }} {{ product.currency }}</strong>
-                <label class="inline-field">{{ i18n.t('common.status') }}<select [value]="product.status || 'Draft'" [disabled]="savingProductId() === product.id" (change)="updateStatus(product, $any($event.target).value, $any($event.target))">@for (status of statuses; track status) { <option [value]="status">{{ i18n.listingStatusName(status) }}</option> }</select></label>
+                <label class="inline-field">{{ i18n.t('common.status') }}<app-custom-select #listingStatusSelect [options]="statusOptions()" [value]="product.status || 'Draft'" [ariaLabel]="i18n.t('common.status')" [disabled]="savingProductId() === product.id" (valueChange)="changeListingStatus(product, $any($event), listingStatusSelect)" /></label>
                 <button type="button" class="media-manage-button" (click)="openListingImages(product)">{{ i18n.t('agent.managePhotos') }}</button>
                 <button type="button" class="vip-manage-button" (click)="manageVipFor(product)">{{ i18n.t('agent.vip.manage') }}</button>
                 <button type="button" class="archive-button" [disabled]="savingProductId() === product.id" (click)="archive(product)">{{ product.status === 'Archived' ? i18n.t('agent.reactivate') : i18n.t('agent.deactivate') }}</button>

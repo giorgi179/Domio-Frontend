@@ -192,6 +192,7 @@ export class AgentPanelComponent implements OnInit {
     this.fieldErrors.set({});
     if (!this.adding()) {
       this.imageFiles.set([]);
+      this.imagePreviews.set([]);
     }
   }
 
@@ -211,14 +212,14 @@ export class AgentPanelComponent implements OnInit {
       return;
     }
     this.error.set('');
-    const firstNewFileIndex = currentFiles.length;
     this.imageFiles.set([...currentFiles, ...files]);
-    for (const [index, file] of files.entries()) {
+    this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
+    for (const file of files) {
       const reader = new FileReader();
       reader.onload = () => {
-        const fileIndex = firstNewFileIndex + index;
         const preview = reader.result;
-        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+        const fileIndex = this.imageFiles().indexOf(file);
+        if (typeof preview === 'string' && fileIndex >= 0) {
           this.imagePreviews.update(current => {
             const previews = [...current];
             previews[fileIndex] = preview;
@@ -228,6 +229,11 @@ export class AgentPanelComponent implements OnInit {
       };
       reader.readAsDataURL(file);
     }
+  }
+
+  removeImageFile(index: number): void {
+    this.imageFiles.update(files => files.filter((_, fileIndex) => fileIndex !== index));
+    this.imagePreviews.update(previews => previews.filter((_, previewIndex) => previewIndex !== index));
   }
 
   clearListingImages(): void {
@@ -271,14 +277,14 @@ export class AgentPanelComponent implements OnInit {
       return;
     }
     this.error.set('');
-    const firstNewFileIndex = currentFiles.length;
     this.imageFiles.set([...currentFiles, ...files]);
-    for (const [index, file] of files.entries()) {
+    this.imagePreviews.update(previews => [...previews, ...new Array<string>(files.length).fill('')]);
+    for (const file of files) {
       const reader = new FileReader();
       reader.onload = () => {
-        const fileIndex = firstNewFileIndex + index;
         const preview = reader.result;
-        if (typeof preview === 'string' && this.imageFiles()[fileIndex] === file) {
+        const fileIndex = this.imageFiles().indexOf(file);
+        if (typeof preview === 'string' && fileIndex >= 0) {
           this.imagePreviews.update(current => {
             const previews = [...current];
             previews[fileIndex] = preview;
@@ -357,6 +363,10 @@ export class AgentPanelComponent implements OnInit {
   updateOptionalNumber(key: 'landAreaM2' | 'rooms' | 'bedrooms' | 'bathrooms' | 'floor' | 'totalFloors' | 'yearBuilt' | 'pledgeAmount' | 'deposit', value: string): void {
     const parsed = value === '' ? null : Number(value);
     this.updateForm(key, parsed);
+  }
+
+  setCondition(value: string): void {
+    this.updateForm('condition', value ? value as AgentListingForm['condition'] : null);
   }
 
   onSearch(value: string): void {
@@ -450,10 +460,14 @@ export class AgentPanelComponent implements OnInit {
     return entry?.[1] ?? [];
   }
 
-  updateStatus(product: AdminProduct, status: ListingStatus, select?: HTMLSelectElement): void {
+  changeListingStatus(product: AdminProduct, status: ListingStatus, select: CustomSelectComponent): void {
+    this.updateStatus(product, status, () => select.setValue(product.status ?? 'Draft'));
+  }
+
+  updateStatus(product: AdminProduct, status: ListingStatus, revert?: () => void): void {
     if (status === product.status) return;
     if (status === 'Active' && product.status === 'Draft' && !product.promotionPackageCode) {
-      if (select) select.value = product.status;
+      revert?.();
       this.error.set(this.i18n.t('agent.errors.basicRequired'));
       return;
     }
@@ -464,7 +478,7 @@ export class AgentPanelComponent implements OnInit {
         ? this.i18n.format('agent.confirm.reactivate', { title })
         : this.i18n.format('agent.confirm.status', { title, status: this.i18n.listingStatusName(status) });
     if (!window.confirm(prompt)) {
-      if (select) select.value = product.status ?? 'Draft';
+      revert?.();
       return;
     }
     this.savingProductId.set(product.id);
@@ -476,7 +490,7 @@ export class AgentPanelComponent implements OnInit {
           items.map(item => item.id === product.id ? { ...item, status } : item)
         ),
         error: () => {
-          if (select) select.value = product.status ?? 'Draft';
+          revert?.();
           this.error.set(this.i18n.format('agent.errors.listingStatus', { title: product.title ?? product.id }));
         }
       });

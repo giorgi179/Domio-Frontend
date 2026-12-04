@@ -76,8 +76,8 @@ export interface CustomSelectOption {
       padding: 9px 11px;
       color: var(--home-color-gray-dark);
       background: #fff;
-      border: 1px solid var(--home-color-gray-light);
-      border-radius: 10px;
+      border: 1px solid #e4e7ec;
+      border-radius: 9px;
       font: inherit;
       font-size: .88rem;
       font-weight: 700;
@@ -87,7 +87,7 @@ export interface CustomSelectOption {
     }
     .custom-select-trigger span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
     .custom-select-trigger svg { width: 15px; height: 15px; flex: 0 0 auto; stroke: var(--home-color-primary); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--home-motion-duration) var(--home-motion-easing); }
-    .is-open .custom-select-trigger { border-color: var(--home-color-primary); box-shadow: 0 0 0 3px rgb(15 104 234 / 12%); }
+    .is-open .custom-select-trigger { border-color: var(--home-color-primary); box-shadow: 0 0 0 3px rgb(15 104 234 / 10%); }
     .is-open .custom-select-trigger svg { transform: rotate(180deg); }
     .custom-select-trigger:focus-visible { outline: 3px solid var(--home-color-primary); outline-offset: 2px; }
     .custom-select-trigger[aria-invalid='true'] {
@@ -102,16 +102,15 @@ export interface CustomSelectOption {
       right: 0;
       z-index: 60;
       display: grid;
-      gap: 3px;
+      gap: 2px;
       width: max(100%, 13rem);
       max-height: 18rem;
-      padding: 6px;
+      padding: 5px;
       overflow-y: auto;
-      background: linear-gradient(180deg, #fff, var(--home-color-gray-light));
-      border: 1px solid var(--home-color-gray-light);
-      border-top: 3px solid var(--home-color-primary);
-      border-radius: 10px 10px 13px 13px;
-      box-shadow: var(--home-shadow-dropdown);
+      background: #fff;
+      border: 1px solid #dfe5ee;
+      border-radius: 12px;
+      box-shadow: 0 12px 28px rgb(16 24 40 / 12%);
       animation: option-enter 140ms ease both;
     }
     .custom-select-option {
@@ -120,12 +119,12 @@ export interface CustomSelectOption {
       align-items: center;
       gap: 8px;
       width: 100%;
-      min-height: 42px;
-      padding: 8px 9px;
+      min-height: 40px;
+      padding: 8px 10px;
       color: var(--home-color-gray-mid);
       background: transparent;
       border: 0;
-      border-radius: 7px;
+      border-radius: 8px;
       font: inherit;
       font-size: .86rem;
       text-align: left;
@@ -134,8 +133,8 @@ export interface CustomSelectOption {
     .custom-select-option span { min-width: 0; overflow-wrap: anywhere; }
     .custom-select-option svg { width: 18px; height: 18px; stroke: var(--home-color-primary); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .custom-select-option:hover,
-    .custom-select-option.is-active,
-    .custom-select-option.is-selected { color: var(--home-color-primary); background: rgb(15 104 234 / 8%); }
+    .custom-select-option.is-active { color: var(--home-color-primary); background: rgb(15 104 234 / 7%); }
+    .custom-select-option.is-selected { color: var(--home-color-primary); background: rgb(15 104 234 / 10%); }
     .custom-select-option.is-selected { font-weight: 800; }
     @keyframes option-enter { from { opacity: 0; transform: translateY(-5px); } to { opacity: 1; transform: translateY(0); } }
     @media (max-width: 380px) {
